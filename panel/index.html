@@ -114,7 +114,7 @@ const CFG = {apiKey:'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain:'santi
 const ADMIN = 'destek@izeagames.com';
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app), db = FB.getFirestore(app);
 const GROUPS = {
-  eko:'💰 Ekonomi ve kazanç', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform'
+  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
@@ -146,6 +146,15 @@ const FIELDS = [
   ['prRate','pres','🏅 1 prestij puanı kaç ₺','Reformda ve satın almada baz fiyat.',1e8,1e10,1e8,1e9,'Reformda fazla paranın kaç lirasının 1 puana döneceği. Aynı değer "Paranı prestije dönüştür"deki fiyatın tabanıdır (servetin %1’i ile bunun büyüğü alınır). Yükseltirsen puan kazanmak zorlaşır.'],
   ['prReformMax','pres','🏅 Reformda en fazla prestij','Reformda tek oyuncunun alabileceği en yüksek puan.',10,400,10,100,'Çok zengin hesapların (açıktan para kazananlar dahil) reformda binlerce puan alıp hemen Elmas rozete çıkmasını engeller. 100 puan Altın rozete denk gelir. Elmas 400 puandan başlar.'],
   ['prBuyMul','pres','💰 Prestij satın alma fiyatı','Paradan prestij fiyat çarpanı.',.2,5,.1,1,'Oyun içinde para verip prestij puanı alma fiyatını çarpar. Aldıkça fiyat zaten %12 artıyor. 2 yaparsan her puan iki kat pahalı. Zenginlerin parasını çekmek için düşük tut, prestijin değerini korumak için yükselt.']
+  ,['fabMul','fab','🏭 Fabrika fiyatları','Fabrika kurulum ve geliştirme fiyatı çarpanı.',.3,3,.05,1,'4 fabrikanın kurulum (400 Mn, 900 Mn, 2,2 Mr, 5 Mr) ve seviye atlama fiyatlarını çarpar. Günlük gider ve tamir de fiyata bağlı olduğu için onlar da değişir. Zaten kurulu fabrikalar etkilenmez, sadece yeni alımlar.'],
+  ['fabProd','fab','⚙️ Fabrika üretim hızı','Günlük üretim çarpanı.',.3,4,.1,1,'Seviye başına günde 3 birim üretilir (seviye 5 = 15). 2 yaparsan iki kat üretir. Hammadde yetmezse üretim yine hammaddeyle sınırlı kalır.'],
+  ['matBonus','fab','⚡ Malzeme başına hız bonusu','Her malzeme türünün inşaata verdiği hız.',0,.1,.01,.05,'Depoda yeterli malzeme varsa yeni inşaat her tür için bu kadar hızlanır (4 tür × 0,05 = %20). Makinelerle birlikte toplam hız her zaman en fazla %40 olur. 0 yaparsan malzeme sadece pazarda satılan bir ürüne döner.'],
+  ['matPrice','fab','🛒 Hammadde ve malzeme fiyatları','Pazar, tedarikçi ve hurda fiyat çarpanı.',.3,3,.05,1,'Pazarda alış-satış fiyatlarını, tedarikçi sözleşmesi ücretini ve hurda partisi fiyatını birlikte değiştirir. Fabrika kârı fazla geliyorsa düşür, oyuncular fabrikayı kârsız buluyorsa yükselt.'],
+  ['etutMul','fab','🧭 Etüt, ocak ve keşif ücretleri','Hammadde arama maliyet çarpanı.',.3,4,.1,1,'Jeolojik etüt (20 Mn), ocak ruhsatı (40–70 Mn) ve keşif ekibi (10/25/60 Mn) ücretlerini çarpar.'],
+  ['fabUpkeep','fab','💸 Fabrika günlük gideri','Günlük işletme gideri çarpanı.',0,5,.1,1,'Her fabrika her gün kurulum fiyatının binde 0,8\u2019i kadar gider yazar. 0 yaparsan gider olmaz. Zenginlerden para çekmek için yükseltebilirsin.'],
+  ['fabBreak','fab','⚠️ Fabrika arıza sıklığı','Fabrika arıza ihtimali çarpanı.',0,5,.1,1,'Her fabrika her gün %1 ihtimalle arızalanır ve tamir edilene kadar üretim durur (tamir: fiyatın %5\u2019i). Genel arıza ayarı da bunu çarpar.'],
+  ['iflasMiss','banka','⚖️ İcra için gecikme sınırı','Kaç taksit gecikince banka icra başlatır.',1,12,1,3,'Toplam gecikmiş taksit sayısı bu sınıra ulaşınca banka; hisseleri, depodaki malzemeyi, iş makinelerini, fabrikaları ve boş arsaları el koyup satar, borcu kapatır. Borç yine kapanmazsa oyuncu iflas eder ve sıfırdan başlar (prestij puanları kalır). Her gecikmede oyuncuya uyarı çıkar.'],
+  ['iflasNegDays','banka','📉 Eksi kasa süresi (gün)','Kasa kaç gün eksi kalırsa icra başlar.',5,180,5,45,'Kredi olmasa bile kasa sürekli eksideyse (gider, maaş, fabrika gideri) bu kadar oyun günü sonra icra başlar. Böylece kimse sonsuz eksiye gidemez. Sürenin üçte birinde ve üçte ikisinde uyarı çıkar. 1 oyun günü yaklaşık 18 saniye.']
 ];
 let cur = {};
 const $ = id => document.getElementById(id);
