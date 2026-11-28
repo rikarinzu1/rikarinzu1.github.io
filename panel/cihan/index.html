@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Cihan Devleti · Kontrol Paneli</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+body{background:#0b1828;color:#e9eff8;min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;background:#081321;border-bottom:1px solid #e9b94944}
+header h1{font-size:18px;font-weight:900;letter-spacing:.5px}header h1 span{color:#e9b949}
+header .sp{flex:1}header small{color:#9fb0c6;font-size:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;font-weight:800;color:#fff;background:#2a3d58}
+.gold{background:linear-gradient(180deg,#f3cf6a,#c98f1d);color:#2a1a00}.green{background:linear-gradient(180deg,#3fd47a,#1f9a51)}.red{background:#8a2532}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.card{background:#10223a;border:1px solid #ffffff14;border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;color:#f6d77a;margin-bottom:4px}.card>p{font-size:12.5px;color:#9fb0c6;margin-bottom:10px;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.f{background:#0b1828;border:1px solid #ffffff12;border-radius:10px;padding:9px 10px}
+.f label{display:block;font-size:12.5px;font-weight:800}.f small{display:block;font-size:11px;color:#8ea0b8;margin:2px 0 6px;line-height:1.35}
+.f .row{display:flex;gap:8px;align-items:center}.f input[type=range]{flex:1;accent-color:#e9b949}
+.u{white-space:nowrap;font-size:12px;color:#9fb0c6;font-weight:700}.f input[type=number]{width:70px;background:#081321;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:5px 7px;font-weight:800}
+.f .hint{font-size:11px;color:#7fd39a;margin-top:4px;font-weight:700}
+.tg{display:flex;align-items:center;justify-content:space-between}.tg input{width:42px;height:22px;accent-color:#3ccf6e}
+textarea,input[type=text]{width:100%;background:#081321;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:8px;font-size:13px}
+textarea{min-height:90px;resize:vertical}
+.bar{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;background:#081321ee;border-top:1px solid #e9b94944}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#login,#setup{max-width:560px;margin:60px auto;text-align:center}
+#login p,#setup p{color:#9fb0c6;font-size:13.5px;line-height:1.5;margin:10px 0 16px}
+#msg{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#13263f;border:1px solid #e9b949;padding:9px 16px;border-radius:10px;font-weight:800;display:none;z-index:9}
+.hidden{display:none!important}code{background:#081321;padding:2px 6px;border-radius:6px;font-size:12px}
+</style></head><body>
+<header><h1>IZEA Games · <span>Cihan Devleti Paneli</span></h1><div class="sp"></div><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
+<div id="setup" class="card hidden" style="display:none"><h2>İlk kurulum</h2><p>Firebase konsolunda <b>izea-panel</b> projesinin <b>Proje ayarları → Genel → Uygulamalarınız</b> bölümündeki <code>firebaseConfig</code> kod bloğunu olduğu gibi kopyalayıp aşağıya yapıştır. Bu işlem sadece bir kez yapılır.</p>
+<textarea id="cfgIn" placeholder="const firebaseConfig = { apiKey: ... };"></textarea><br><br><button class="gold" id="cfgSave">Kaydet ve devam et</button></div>
+<div id="login" class="card hidden"><h2>Giriş yap</h2><p>Panele sadece yetkili IZEA Games hesapları girebilir.</p><button class="gold" id="inBtn">Google ile giriş yap</button><p><a href="../" style="color:#7fb4ff;font-size:12px">← Şantiye Holding paneline dön</a></p></div>
+<main id="app" class="hidden">
+ <div class="card"><h2>Cihan Devleti · Oyun ayarları</h2><p>Burada yaptığın değişiklikler oyuncuların oyununa bir sonraki açılışta uygulanır. "Kaydet"e basmadan hiçbir şey değişmez. Son kayıt: <b id="last">—</b></p>
+ <div class="presets"><b style="align-self:center;font-size:12.5px">Olay sıklığı hazır ayarları:</b><button data-p="calm">😌 Sakin</button><button data-p="normal">🙂 Normal</button><button data-p="chaos">🔥 Kaotik</button><button class="red" id="defBtn">Tümünü varsayılana döndür</button></div></div>
+ <div id="groups"></div>
+</main>
+<div class="bar hidden" id="bar"><small id="dirty" style="align-self:center;color:#f2c230;font-weight:800"></small><button class="green" id="saveBtn">💾 Kaydet ve yayınla</button></div>
+<div id="msg"></div>
+<script src="../fb.js"></script>
+<script>
+(async () => {
+const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
+const ALLOWED = ['destek@izeagames.com', 'hamibiyikli@gmail.com'];
+const DOC = ['config', 'cihan-devleti'];
+const DEF = {
+  monthSec: 5, startMoney: 300, incomeMult: 1, dipCostMult: 1, armyCostMult: 1, svcCostMult: 1, projCostMult: 1,
+  evEvent: .07, evPhone: .06, evCrisis: .03, evPoach: .03, crimeEv: 1, crisesOn: true,
+  disastersOn: true, fireSummer: .07, fireMid: .02, fireWinter: .003, quake: .012, floodWet: .025, floodDry: .006,
+  epidemicOn: true, epidemic: .012, rivalOn: true, rivalMin: 10, rivalMax: 18, rivalCap: 18,
+  electYears: 5, oppYears: 2, adMinutes: 5, adMult: 2, offlineHours: 4, dailyMult: 1, questMult: 1,
+  chatOn: true, chatRate: .25, feudRate: 1, escalate: .25, news: [], announce: { id: '', title: '', text: '' }
+};
+const $ = s => document.querySelector(s);
+// [anahtar, başlık, açıklama, tür, min, max, adım, birim]
+const GROUPS = [
+ ['⏱️ Oyun hızı ve başlangıç', 'Oyunun temel temposu. 1 oyun ayının kaç saniye sürdüğü bütün olay sıklıklarını da etkiler.', [
+  ['monthSec', 'Bir oyun ayı (saniye)', 'Düşük = oyun hızlı akar.', 'n', 2, 20, .5, 'sn'], ['startMoney', 'Başlangıç parası', 'Yeni başlayan oyuncunun hazinesi.', 'n', 0, 100000, 50, '₺'],
+  ['offlineHours', 'Çevrimdışı kazanç sınırı', 'Oyun kapalıyken en fazla kaç saatlik gelir birikir.', 'n', 0, 48, 1, 'saat'], ['electYears', 'Seçim aralığı', 'Kaç yılda bir seçim yapılır.', 'n', 2, 10, 1, 'yıl'], ['oppYears', 'Muhalefet süresi', 'Seçim kaybedilince kaç yıl muhalefette kalınır.', 'n', 1, 5, 1, 'yıl']]],
+ ['💰 Ekonomi dengesi', 'Çarpanlar. 1 = varsayılan, 2 = iki katı, 0,5 = yarısı.', [
+  ['incomeMult', 'Gelir çarpanı', 'Bütün gelirler bununla çarpılır.', 'n', .1, 10, .05, '×'], ['dipCostMult', 'Diplomasi maliyeti', 'Ticaret anlaşması, dizi ihracatı vb.', 'n', .1, 10, .05, '×'],
+  ['svcCostMult', 'Kamu hizmeti maliyeti', '', 'n', .1, 10, .05, '×'], ['armyCostMult', 'Ordu maliyeti', '', 'n', .1, 10, .05, '×'], ['projCostMult', 'Dev proje maliyeti', '', 'n', .1, 10, .05, '×'],
+  ['questMult', 'Görev ödülü', '', 'n', .1, 10, .05, '×'], ['dailyMult', 'Günlük ödül', '', 'n', .1, 10, .05, '×'], ['adMinutes', 'Reklam bonusu süresi', '"Gelir ×2" butonunun süresi.', 'n', 1, 60, 1, 'dk'], ['adMult', 'Reklam gelir çarpanı', '', 'n', 1, 5, .5, '×']]],
+ ['🎲 Olay sıklıkları', 'Her oyun ayında olayın çıkma ihtimali. Altında oyuncunun bunu ortalama ne sıklıkla göreceği yazar.', [
+  ['evEvent', 'Rastgele olaylar', 'Meclis kedisi, Nobel, olimpiyat gibi karar ekranları.', 'p', 0, .5, .005], ['evPhone', 'Telefon diplomasisi', 'Ülkelerin seni araması.', 'p', 0, .5, .005],
+  ['crisesOn', 'Sınır krizleri açık', '', 't'], ['evCrisis', 'Sınır krizi', '', 'p', 0, .3, .005], ['evPoach', 'Rakip bloğun üye ayartması', '', 'p', 0, .3, .005], ['crimeEv', 'Asayiş/hukuk olay çarpanı', '1 = normal.', 'n', 0, 5, .1, '×']]],
+ ['🔥 Afetler ve salgın', 'Mevsime bağlı doğal afetler ve küresel salgınlar.', [
+  ['disastersOn', 'Afetler açık', '', 't'], ['fireSummer', 'Orman yangını · yaz', '', 'p', 0, .5, .005], ['fireMid', 'Orman yangını · ilkbahar/sonbahar', '', 'p', 0, .3, .005], ['fireWinter', 'Orman yangını · kış', '', 'p', 0, .1, .001],
+  ['quake', 'Deprem', '', 'p', 0, .2, .001], ['floodWet', 'Sel · ilkbahar/sonbahar', '', 'p', 0, .3, .005], ['floodDry', 'Sel · yaz/kış', '', 'p', 0, .1, .001],
+  ['epidemicOn', 'Salgınlar açık', '', 't'], ['epidemic', 'Yeni salgın başlaması', '', 'p', 0, .1, .001]]],
+ ['🟣 Rakip blok', 'Dünyada Türkiye\'ye rakip büyüyen birlik.', [
+  ['rivalOn', 'Rakip blok açık', '', 't'], ['rivalMin', 'Genişleme aralığı (en kısa)', 'Kaç ayda bir yeni ülke alır.', 'n', 2, 60, 1, 'ay'], ['rivalMax', 'Genişleme aralığı (en uzun)', '', 'n', 2, 80, 1, 'ay'], ['rivalCap', 'En fazla üye (Çağ I)', 'Her çağda 6 artar.', 'n', 3, 80, 1, 'ülke']]],
+ ['💬 Ülkeler arası yazışma', 'Dünya Liderleri grubundaki sahte sohbetler, kavgalar ve gaza getirmeler.', [
+  ['chatOn', 'Yazışmalar açık', '', 't'], ['chatRate', 'Konuşma başlama ihtimali', 'Her ay yeni bir konuşma başlama ihtimali.', 'p', 0, 1, .01], ['feudRate', 'Kavga ağırlığı', 'Yüksek = ülkeler birbirini daha çok gaza getirir.', 'n', 0, 5, .1, '×'], ['escalate', 'Krize dönüşme ihtimali', 'Kızışan kavganın diplomatik krize ve arabuluculuk kararına dönüşmesi.', 'p', 0, 1, .01]]]];
+let cfg = { ...DEF }, saved = '', db, user;
+function freq(p) { if (!p) return 'Hiç çıkmaz'; const s = cfg.monthSec / p; return s < 60 ? `Ortalama ${Math.round(s)} saniyede bir` : s < 3600 ? `Ortalama ${(s / 60).toFixed(1).replace('.', ',')} dakikada bir` : `Ortalama ${(s / 3600).toFixed(1).replace('.', ',')} saatte bir`; }
+function render() {
+  $('#groups').innerHTML = GROUPS.map(([t, d, fs]) => `<div class="card"><h2>${t}</h2><p>${d}</p><div class="grid">${fs.map(([k, n, h, ty, mn, mx, st, u]) => ty === 't' ? `<div class="f tg"><label>${n}</label><input type="checkbox" data-k="${k}" ${cfg[k] ? 'checked' : ''}></div>` :
+    `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<div class="row"><input type="range" min="${mn}" max="${mx}" step="${st}" value="${cfg[k]}" data-k="${k}"><input type="number" min="${mn}" max="${mx}" step="${st}" value="${ty === 'p' ? +(cfg[k] * 100).toFixed(2) : cfg[k]}" data-k="${k}" data-p="${ty === 'p' ? 1 : 0}"><span class="u">${ty === 'p' ? '%' : u || ''}</span></div>${ty === 'p' ? `<div class="hint" data-h="${k}">${freq(cfg[k])}</div>` : ''}</div>`).join('')}</div></div>`).join('') +
+  `<div class="card"><h2>📰 Son dakika bandı</h2><p>Her satır bir haber. Oyundaki kayan "SON DAKİKA" bandına eklenir.</p><textarea id="news">${(cfg.news || []).join('\n')}</textarea></div>
+  <div class="card"><h2>📢 Oyuncuya duyuru</h2><p>Oyuncu oyunu açınca bir kez gösterilir. Yeni bir duyuru için kimliği değiştir (örneğin duyuru-2).</p><div class="grid"><div class="f"><label>Duyuru kimliği</label><input type="text" id="aId" value="${cfg.announce.id || ''}"></div><div class="f"><label>Başlık</label><input type="text" id="aTitle" value="${cfg.announce.title || ''}"></div></div><br><textarea id="aText" placeholder="Duyuru metni (boş bırakırsan gösterilmez)">${cfg.announce.text || ''}</textarea></div>`;
+  document.querySelectorAll('[data-k]').forEach(el => el.oninput = () => {
+    const k = el.dataset.k; let v = el.type === 'checkbox' ? el.checked : +el.value; if (el.dataset.p === '1') v = v / 100; cfg[k] = v;
+    document.querySelectorAll(`[data-k="${k}"]`).forEach(o => { if (o !== el && o.type !== 'checkbox') o.value = o.dataset.p === '1' ? +(v * 100).toFixed(2) : v; });
+    document.querySelectorAll('[data-h]').forEach(hh => hh.textContent = freq(cfg[hh.dataset.h])); mark();
+  });
+  ['news', 'aId', 'aTitle', 'aText'].forEach(id => $('#' + id).oninput = () => { collect(); mark(); });
+  mark();
+}
+function collect() { cfg.news = $('#news').value.split('\n').map(s => s.trim()).filter(Boolean); cfg.announce = { id: $('#aId').value.trim(), title: $('#aTitle').value.trim(), text: $('#aText').value.trim() }; }
+function mark() { $('#dirty').textContent = JSON.stringify(cfg) !== saved ? 'Kaydedilmemiş değişiklikler var' : ''; }
+function msg(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(m._t); m._t = setTimeout(() => m.style.display = 'none', 2600); }
+const PRESETS = { calm: { evEvent: .03, evPhone: .03, evCrisis: .01, evPoach: .01, fireSummer: .03, quake: .005, floodWet: .01, epidemic: .005, chatRate: .12, feudRate: .5, escalate: .1 },
+  normal: { evEvent: .07, evPhone: .06, evCrisis: .03, evPoach: .03, fireSummer: .07, quake: .012, floodWet: .025, epidemic: .012, chatRate: .25, feudRate: 1, escalate: .25 },
+  chaos: { evEvent: .16, evPhone: .12, evCrisis: .08, evPoach: .07, fireSummer: .18, quake: .04, floodWet: .06, epidemic: .03, chatRate: .6, feudRate: 2.5, escalate: .6 } };
+document.querySelectorAll('[data-p]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { collect(); Object.assign(cfg, PRESETS[b.dataset.p]); render(); msg('Hazır ayar uygulandı · kaydetmeyi unutma'); }; });
+$('#defBtn').onclick = () => { cfg = JSON.parse(JSON.stringify(DEF)); render(); msg('Varsayılanlar yüklendi · kaydetmeyi unutma'); };
+// ---- Firebase (Şantiye Holding panelinin kurulumu) ----
+async function readCfg() { const t = await (await fetch('../index.html', { cache: 'no-store' })).text(); const m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/); const o = {}; if (m) for (const x of m[1].matchAll(/(\w+)\s*:\s*'([^']*)'/g)) o[x[1]] = x[2]; return o.apiKey ? o : null; }
+const fb = await readCfg();
+if (!fb) { document.body.insertAdjacentHTML('beforeend', '<div class="card" style="max-width:560px;margin:60px auto">Firebase yapılandırması okunamadı.</div>'); return; }
+const app = initializeApp(fb, 'cihan-panel'), auth = getAuth(app); db = getFirestore(app);
+$('#inBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => msg('Giriş başarısız: ' + e.code));
+$('#outBtn').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  user = u; $('#outBtn').classList.toggle('hidden', !u); $('#who').textContent = u ? u.email : '';
+  if (!u) { $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#bar').classList.add('hidden'); return; }
+  if (!ALLOWED.includes(u.email)) { msg('Bu hesabın yetkisi yok'); signOut(auth); return; }
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden');
+  try { const s = await getDoc(doc(db, ...DOC)); if (s.exists()) { const d = s.data(); cfg = { ...DEF, ...JSON.parse(d.json || '{}') }; $('#last').textContent = d.updatedAt ? new Date(d.updatedAt).toLocaleString('tr-TR') + ' · ' + (d.by || '') : '—'; } } catch (e) { msg('Ayarlar okunamadı: ' + e.code); }
+  saved = JSON.stringify(cfg); render();
+});
+$('#saveBtn').onclick = async () => { collect(); try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); saved = JSON.stringify(cfg); mark(); $('#last').textContent = new Date(now).toLocaleString('tr-TR') + ' · ' + user.email; msg('✅ Kaydedildi ve yayınlandı'); } catch (e) { msg('Kaydedilemedi: ' + e.code); } };
+})();
+</script></body></html>
