@@ -51,7 +51,7 @@ const DEF = {
   disastersOn: true, fireSummer: .07, fireMid: .02, fireWinter: .003, quake: .012, floodWet: .025, floodDry: .006,
   epidemicOn: true, epidemic: .012, rivalOn: true, rivalMin: 10, rivalMax: 18, rivalCap: 18,
   electYears: 5, oppYears: 2, adMinutes: 5, adMult: 2, offlineHours: 4, dailyMult: 1, questMult: 1,
-  chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' }
+  minRent: .035, chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' }
 };
 const $ = s => document.querySelector(s);
 // [anahtar, başlık, açıklama, tür, min, max, adım, birim]
@@ -62,7 +62,7 @@ const GROUPS = [
  ['💰 Ekonomi dengesi', 'Çarpanlar. 1 = varsayılan, 2 = iki katı, 0,5 = yarısı.', [
   ['incomeMult', 'Gelir çarpanı', 'Bütün gelirler bununla çarpılır.', 'n', .1, 10, .05, '×'], ['dipCostMult', 'Diplomasi maliyeti', 'Ticaret anlaşması, dizi ihracatı vb.', 'n', .1, 10, .05, '×'],
   ['svcCostMult', 'Kamu hizmeti maliyeti', '', 'n', .1, 10, .05, '×'], ['armyCostMult', 'Ordu maliyeti', '', 'n', .1, 10, .05, '×'], ['projCostMult', 'Dev proje maliyeti', '', 'n', .1, 10, .05, '×'],
-  ['questMult', 'Görev ödülü', '', 'n', .1, 10, .05, '×'], ['dailyMult', 'Günlük ödül', '', 'n', .1, 10, .05, '×']]],
+  ['minRent', 'Bakan kirası', 'Bir yıldızlı bakanın aylık kirası, sektör gelirinin bu oranı. 5 yıldızlı bakan 5 katını öder. 0,035 = %3,5.', 'n', 0, .3, .005, ''], ['questMult', 'Görev ödülü', '', 'n', .1, 10, .05, '×'], ['dailyMult', 'Günlük ödül', '', 'n', .1, 10, .05, '×']]],
  ['📺 Reklamlar', 'Reklamsız paketi alan oyuncuya ara reklam hiç gösterilmez, ödüllü bonuslar reklamsız gelir.', [
   ['interMin', 'Ara reklam sıklığı', 'Oyun süresinde kaç dakikada bir ara reklam girer. 0 = kapalı.', 'n', 0, 30, 1, 'dk'], ['interIntel', 'İstihbarat raporunda ara reklam', 'İstihbarat raporu alınca önce reklam girer.', 't'],
   ['adCashMin', 'Reklam parası (en az)', '"Reklam izle, para kazan" en az bu kadar verir.', 'n', 100, 1000000, 100, '₺'], ['adCashMins', 'Reklam parası (gelir karşılığı)', 'Kaç dakikalık gelir kadar para verir (en az değerden büyükse).', 'n', .5, 30, .5, 'dk'],
