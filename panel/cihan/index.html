@@ -51,7 +51,7 @@ const DEF = {
   disastersOn: true, fireSummer: .07, fireMid: .02, fireWinter: .003, quake: .012, floodWet: .025, floodDry: .006,
   epidemicOn: true, epidemic: .012, rivalOn: true, rivalMin: 10, rivalMax: 18, rivalCap: 18,
   electYears: 5, oppYears: 2, adMinutes: 5, adMult: 2, offlineHours: 4, dailyMult: 1, questMult: 1,
-  minRent: .035, unlockSec: 35, unlockSvc: 10, unlockArmy: 10, unlockAsup: 3, unlockInst: 10, chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' }
+  minRent: .035, adTest: false, adFallback: true, invMinRel: 45, invCost: 3, invCD: 10, worldMinMem: 3, worldPass: 50, unlockSec: 35, unlockSvc: 10, unlockArmy: 10, unlockAsup: 3, unlockInst: 10, chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' }
 };
 const $ = s => document.querySelector(s);
 // [anahtar, başlık, açıklama, tür, min, max, adım, birim]
@@ -64,12 +64,15 @@ const GROUPS = [
   ['svcCostMult', 'Kamu hizmeti maliyeti', '', 'n', .1, 10, .05, '×'], ['armyCostMult', 'Ordu maliyeti', '', 'n', .1, 10, .05, '×'], ['projCostMult', 'Dev proje maliyeti', '', 'n', .1, 10, .05, '×'],
   ['minRent', 'Bakan maaşı', 'Bir yıldızlı bakanın aylık maaşı, sektör gelirinin bu oranı. 5 yıldızlı bakan 5 katını alır. 0,035 = %3,5. Atama ücreti ayrıca bir kere ödenir.', 'n', 0, .3, .005, ''], ['questMult', 'Görev ödülü', '', 'n', .1, 10, .05, '×'], ['dailyMult', 'Günlük ödül', '', 'n', .1, 10, .05, '×']]],
  ['📺 Reklamlar', 'Reklamsız paketi alan oyuncuya ara reklam hiç gösterilmez, ödüllü bonuslar reklamsız gelir.', [
-  ['interMin', 'Ara reklam sıklığı', 'Oyun süresinde kaç dakikada bir ara reklam girer. 0 = kapalı.', 'n', 0, 30, 1, 'dk'], ['interIntel', 'İstihbarat raporunda ara reklam', 'İstihbarat raporu alınca önce reklam girer.', 't'],
+  ['adTest', 'Test reklamları', 'Açıkken Google\'ın test reklamları gösterilir. TestFlight\'ta reklamların çalıştığını görmek için aç, App Store\'a çıkmadan önce kapat.', 't'], ['adFallback', 'Reklam yoksa ödülü yine ver', 'Reklam 7 saniyede yüklenemezse oyuncu ödülü yine alır.', 't'], ['interMin', 'Ara reklam sıklığı', 'Oyun süresinde kaç dakikada bir ara reklam girer. 0 = kapalı.', 'n', 0, 30, 1, 'dk'], ['interIntel', 'İstihbarat raporunda ara reklam', 'İstihbarat raporu alınca önce reklam girer.', 't'],
   ['adCashMin', 'Reklam parası (en az)', '"Reklam izle, para kazan" en az bu kadar verir.', 'n', 100, 1000000, 100, '₺'], ['adCashMins', 'Reklam parası (gelir karşılığı)', 'Kaç dakikalık gelir kadar para verir (en az değerden büyükse).', 'n', .5, 30, .5, 'dk'],
   ['adCashCd', 'Reklam parası bekleme', 'İki para reklamı arası en az süre.', 'n', 0, 600, 10, 'sn'], ['adMinutes', 'Gelir ×2 süresi', '', 'n', 1, 60, 1, 'dk'], ['adMult', 'Reklam gelir çarpanı', '', 'n', 1, 5, .5, '×']]],
  ['🔓 Açılma kuralları', 'Bir birim, listede kendinden önceki birim bu seviyeye gelmeden açılmaz. Daha önce yatırım yapılmış birimler açık kalır.', [
   ['unlockSec', 'Ekonomi sektörleri', 'Örn. 35: Tarım 35. seviyeye gelince Hayvancılık açılır.', 'n', 1, 200, 1, 'sv'], ['unlockSvc', 'Kamu hizmetleri', 'Her grupta bir önceki hizmet bu seviyeye gelince sonraki açılır (en fazla 30).', 'n', 1, 30, 1, 'sv'],
   ['unlockArmy', 'Ordu kuvvetleri', '', 'n', 1, 100, 1, 'sv'], ['unlockAsup', 'Ordu destek birimleri', 'En fazla 15.', 'n', 1, 15, 1, 'sv'], ['unlockInst', 'Kurum birimleri', 'Asayiş, hukuk, itfaiye, sağlık birimleri (en fazla 40).', 'n', 1, 40, 1, 'sv']]],
+ ['🤝 Birlik ve Dünya Meclisi', 'Ülkeleri Birliğe doğrudan davet etme ve Dünya Meclisi oylamaları.', [
+  ['invMinRel', 'Davet için en az ilişki', '', 'n', 0, 100, 1, ''], ['invCost', 'Davet ücreti', 'Aylık gelirin katı.', 'n', 0, 50, .5, '×'], ['invCD', 'Ret sonrası bekleme', '', 'n', 0, 60, 1, 'ay'],
+  ['worldMinMem', 'Meclis için en az üye', 'Dünya Meclisi kurmak için Birlikteki en az ülke sayısı.', 'n', 0, 50, 1, 'ülke'], ['worldPass', 'Kabul eşiği', 'Kararın geçmesi için gereken evet oranı.', 'n', 10, 90, 1, '%']]],
  ['🗳️ Karar ekranları', 'İki seçenekli karar ekranlarının ne kadar sık geleceği. Olay ihtimalleri aşağıda; bu ayarlar üst sınırdır.', [
   ['decGap', 'İki karar ekranı arası', 'Bir karar ekranından sonra yenisi en az bu kadar bekler. Afet uyarıları bunun üçte biri kadar bekler.', 'n', 0, 600, 5, 'sn'], ['decFirst', 'Oyun açılınca ilk karar', 'Oyuna girdikten sonra ilk karar ekranı en erken bu sürede gelir.', 'n', 0, 600, 5, 'sn'],
   ['decQueueMax', 'Bekleyen karar sınırı', 'Sırada en fazla bu kadar karar bekler, fazlası atılır.', 'n', 1, 6, 1, 'adet']]],
