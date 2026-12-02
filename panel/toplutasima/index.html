@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Toplu Taşıma · Kontrol Paneli</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+body{background:#0c1a1f;color:#e9eff8;min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;background:#071216;border-bottom:1px solid #ffc53144}
+header h1{font-size:18px;font-weight:900;letter-spacing:.5px}header h1 span{color:#ffc531}
+header .sp{flex:1}header small{color:#9fb0c6;font-size:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;font-weight:800;color:#fff;background:#2a3d58}
+.gold{background:linear-gradient(180deg,#f3cf6a,#c98f1d);color:#2a1a00}.green{background:linear-gradient(180deg,#3fd47a,#1f9a51)}.red{background:#8a2532}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.card{background:#102a30;border:1px solid #ffffff14;border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;color:#f6d77a;margin-bottom:4px}.card>p{font-size:12.5px;color:#9fb0c6;margin-bottom:10px;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.f{background:#0c1a1f;border:1px solid #ffffff12;border-radius:10px;padding:9px 10px}
+.f label{display:block;font-size:12.5px;font-weight:800}.f small{display:block;font-size:11px;color:#8ea0b8;margin:2px 0 6px;line-height:1.35}
+.f .row{display:flex;gap:8px;align-items:center}.f input[type=range]{flex:1;accent-color:#ffc531}
+.u{white-space:nowrap;font-size:12px;color:#9fb0c6;font-weight:700}.f input[type=number]{width:70px;background:#071216;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:5px 7px;font-weight:800}
+.f .hint{font-size:11px;color:#7fd39a;margin-top:4px;font-weight:700}
+.tg{display:flex;align-items:center;justify-content:space-between}.tg input{width:42px;height:22px;accent-color:#3ccf6e}
+textarea,input[type=text]{width:100%;background:#071216;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:8px;font-size:13px}
+textarea{min-height:90px;resize:vertical}
+.bar{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;background:#071216ee;border-top:1px solid #ffc53144}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#login,#setup{max-width:560px;margin:60px auto;text-align:center}
+#login p,#setup p{color:#9fb0c6;font-size:13.5px;line-height:1.5;margin:10px 0 16px}
+#msg{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#13263f;border:1px solid #ffc531;padding:9px 16px;border-radius:10px;font-weight:800;display:none;z-index:9}
+.hidden{display:none!important}code{background:#071216;padding:2px 6px;border-radius:6px;font-size:12px}
+.gl{width:100%;border-collapse:collapse;margin-top:10px}.gl td,.gl th{padding:7px 6px;border-bottom:1px solid #ffffff14;font-size:12.5px;text-align:left}.gl th{color:#9fb0c6}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.chk label{font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center}.chk input{width:auto}
+.nav{display:flex;gap:8px;font-size:12px}.nav a{color:#9fe3df;text-decoration:none;border:1px solid #ffffff22;padding:5px 10px;border-radius:999px}
+</style></head><body>
+<header><h1>IZEA Games · <span>Toplu Taşıma Paneli</span></h1><div class="nav"><a href="../">Şantiye</a><a href="../cihan/">Cihan</a></div><div class="sp"></div><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
+<div id="login" class="card hidden"><h2>Giriş yap</h2><p>Panele sadece yetkili IZEA Games hesapları girebilir.</p><button class="gold" id="inBtn">Google ile giriş yap</button></div>
+<main id="app" class="hidden">
+ <div class="card"><h2>Toplu Taşıma · Oyun ayarları</h2><p>Değişiklikler oyuncunun oyununa en geç 5 dakika içinde ya da bir sonraki açılışta uygulanır. "Kaydet ve yayınla"ya basmadan hiçbir şey değişmez. 1 = normal değer. Son kayıt: <b id="last">—</b></p>
+ <div class="presets"><button class="red" id="defBtn">Tümünü varsayılana döndür</button></div></div>
+ <div id="groups"></div>
+</main>
+<div class="bar hidden" id="bar"><small id="dirty" style="align-self:center;color:#f2c230;font-weight:800"></small><button class="green" id="saveBtn">💾 Kaydet ve yayınla</button></div>
+<div id="msg"></div>
+<script src="../fb.js"></script>
+<script>
+(async () => {
+const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
+const ALLOWED = ['destek@izeagames.com', 'hamibiyikli@gmail.com'];
+const DOC = ['config', 'toplu-tasima'];
+const CUR_BUILD = 9; // App Store'daki son Toplu Taşıma build numarası
+const DEF = { startMoney: 18000, fareMult: 1, fuelPrice: 62, salaryMult: 1, fineMult: 1, vehCostMult: 1, upgCostMult: 1, docCostMult: 1, cityFeeMult: 1, xpMult: 1, linesPerLvl: 2,
+  dayMult: 1, rainMult: 1, eventGap: 1, police: .25, boostMin: 5, boostMult: 2, interDays: 2, adTest: true, minAppVer: 0, maint: { on: false, text: '' }, announce: { id: '', title: '', text: '' }, gifts: [] };
+const $ = s => document.querySelector(s);
+const GROUPS = [
+ ['⏱️ Tempo ve başlangıç', 'Oyunun temposu ve yeni oyuncunun başlangıcı.', [
+  ['startMoney', 'Başlangıç parası', 'Yeni oyuna başlayan oyuncunun kasası. Mevcut oyuncuları etkilemez.', 'n', 0, 1000000, 1000, '₺'],
+  ['dayMult', 'Gün akış hızı', 'Oyun saatinin ne kadar hızlı ilerlediği. 2 = günler iki kat kısa sürer, 0,5 = iki kat uzun.', 'n', .25, 4, .05, '×'],
+  ['linesPerLvl', 'Seviye başına yeni hat', '1. seviyede 1 hat; sonraki her seviyede bu kadar hat hakkı eklenir.', 'n', 1, 5, 1, 'hat'],
+  ['xpMult', 'Tecrübe (XP) çarpanı', 'Yüksek = oyuncu daha hızlı seviye atlar, araçlar daha erken açılır.', 'n', .1, 5, .05, '×']]],
+ ['💰 Ekonomi dengesi', 'Çarpanlar: 1 = varsayılan, 2 = iki katı, 0,5 = yarısı.', [
+  ['fareMult', 'Bilet geliri', 'Bütün hatlarda yolcu başı bilet geliri (izlenen ve şoförlü hatlar).', 'n', .1, 5, .05, '×'],
+  ['fuelPrice', 'Mazot litre fiyatı', 'Depo doldurmanın litre fiyatı.', 'n', 10, 300, 1, '₺/L'],
+  ['salaryMult', 'Şoför maaşları', 'Günlük şoför yevmiyeleri.', 'n', .1, 5, .05, '×'],
+  ['vehCostMult', 'Araç fiyatları', 'Galerideki bütün araçlar (peşinat ve leasing de buna göre).', 'n', .1, 5, .05, '×'],
+  ['upgCostMult', 'Geliştirme fiyatları', 'Sanayideki koltuk, klima, Wi‑Fi vb.', 'n', .1, 5, .05, '×'],
+  ['docCostMult', 'Evrak ücretleri', 'Ehliyet, muayene, sigorta, ruhsat vizesi yenileme ücretleri.', 'n', .1, 5, .05, '×'],
+  ['fineMult', 'Ceza tutarları', 'Polis çevirmesi, kaza, lastik vb. bütün cezalar.', 'n', 0, 5, .05, '×'],
+  ['cityFeeMult', 'Şehir ruhsatı', 'Yeni bir ile taşınırken ödenen şehir ruhsatı bedeli.', 'n', .1, 5, .05, '×']]],
+ ['🎲 Yol olayları', 'İzlenen hatta sefer sırasında çıkan olaylar.', [
+  ['eventGap', 'Olaylar arası süre', '1 = 40–85 saniyede bir olay (kaza, yol çalışması, ambulans, sıkışma, lastik). 2 = iki kat seyrek, 0,5 = iki kat sık.', 'n', .2, 5, .05, '×'],
+  ['police', 'Polis çevirmesi ihtimali', 'Her seferde yolda çevirme çıkma ihtimali (oyuncunun 3. seferinden sonra).', 'p', 0, 1, .01],
+  ['rainMult', 'Yağmur sıklığı', 'Mevsime göre yağmurlu gün ihtimalinin çarpanı. 0 = hiç yağmaz.', 'n', 0, 3, .05, '×']]],
+ ['📺 Reklamlar', 'Ödüllü reklam: bilet geliri artışı. Ara reklam: gün sonlarında.', [
+  ['adTest', 'Test reklamları', 'Açıkken Google\'ın test reklamları gösterilir. TestFlight\'ta açık kalsın; App Store\'a çıkınca KAPAT (gerçek reklam ve gelir için).', 't'],
+  ['boostMin', 'Bilet artışı süresi', 'Reklam izleyince bilet geliri artışı kaç dakika sürer.', 'n', 1, 60, 1, 'dk'],
+  ['boostMult', 'Bilet artışı çarpanı', '', 'n', 1, 5, .5, '×'],
+  ['interDays', 'Ara reklam sıklığı', 'Kaç günde bir gün sonunda ara reklam girer. 0 = kapalı.', 'n', 0, 10, 1, 'gün']]],
+ ['🚀 Zorunlu güncelleme', 'Eski sürümle oynanmasını engeller.', [
+  ['minAppVer', 'En düşük oyun sürümü (build no)', 'Bundan eski build ile açan oyuncular "Yeni sürüm hazır" ekranında kalır ve App Store\'a yönlendirilir. 0 = kapalı. Yeni sürüm App Store\'da YAYINDAYKEN yükselt, incelemedeyken yükseltme. Bu paneli destekleyen ilk sürüm: build ' + CUR_BUILD + '.', 'n', 0, 999, 1, '']]]];
+let cfg = JSON.parse(JSON.stringify(DEF)), saved = '', db, user;
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function giftRow(g, i) { const w = []; if (+g.money) w.push((+g.money > 0 ? '+' : '') + (+g.money).toLocaleString('tr-TR') + ' ₺'); if (+g.xp) w.push('+' + g.xp + ' XP'); if (+g.lvl) w.push('Seviye ' + g.lvl); if (g.fuel) w.push('depo'); if (g.docs) w.push('evrak'); if (g.debts) w.push('borç sil'); if (g.reset) w.push('<b style="color:#ff8a8d">SIFIRLA</b>');
+  return `<tr><td>${g.to === '*' ? '<b>Herkes</b>' : esc(g.to)}</td><td>${w.join(' · ') || '—'}</td><td>${esc(g.text)}</td><td>${g.at ? new Date(g.at).toLocaleString('tr-TR') : ''}</td><td><button class="red" data-del="${i}" style="padding:5px 10px">Sil</button></td></tr>`; }
+function render() {
+  $('#groups').innerHTML = GROUPS.map(([t, d, fs]) => `<div class="card"><h2>${t}</h2><p>${d}</p><div class="grid">${fs.map(([k, n, h, ty, mn, mx, st, u]) => ty === 't' ? `<div class="f"><div class="tg"><label>${n}</label><input type="checkbox" data-k="${k}" ${cfg[k] ? 'checked' : ''}></div>${h ? `<small>${h}</small>` : ''}</div>` :
+    `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<div class="row"><input type="range" min="${mn}" max="${mx}" step="${st}" value="${ty === 'p' ? cfg[k] : cfg[k]}" data-k="${k}"><input type="number" min="${ty === 'p' ? mn * 100 : mn}" max="${ty === 'p' ? mx * 100 : mx}" step="${ty === 'p' ? st * 100 : st}" value="${ty === 'p' ? +(cfg[k] * 100).toFixed(2) : cfg[k]}" data-k="${k}" data-p="${ty === 'p' ? 1 : 0}"><span class="u">${ty === 'p' ? '%' : u || ''}</span></div></div>`).join('')}</div></div>`).join('') +
+  `<div class="card"><h2>🛠️ Bakım modu</h2><p>Açıkken oyunu açan herkes "Kısa bir bakım arası" ekranında bekler, oynayamaz. Kapatınca 5 dakika içinde oyun açılır (oyuncu "Tekrar dene"ye basarsa hemen).</p><div class="f"><div class="tg"><label>Bakım modu açık</label><input type="checkbox" id="mOn" ${cfg.maint.on ? 'checked' : ''}></div><br><input type="text" id="mText" placeholder="Ekranda yazacak metin (boş bırakılırsa hazır metin)" value="${esc(cfg.maint.text)}"></div></div>
+  <div class="card"><h2>📢 Oyuncuya duyuru</h2><p>Oyuncu oyunu açınca bir kez gösterilir. Yeni bir duyuru için kimliği değiştir (örneğin duyuru-2). Metni boş bırakırsan gösterilmez.</p><div class="grid"><div class="f"><label>Duyuru kimliği</label><input type="text" id="aId" value="${esc(cfg.announce.id)}"></div><div class="f"><label>Başlık</label><input type="text" id="aTitle" value="${esc(cfg.announce.title)}"></div></div><br><textarea id="aText" placeholder="Duyuru metni">${esc(cfg.announce.text)}</textarea></div>
+  <div class="card"><h2>🎁 Hediye ve oyuncu müdahalesi</h2><p>Oyuncu kodu oyunda <b>Ayarlar</b> sekmesinin altında yazar (6 harf/rakam). "Herkes" seçilirse bütün oyunculara gider. Her hediye bir oyuncuya bir kez uygulanır; oyuncu oyundayken en geç 5 dakikada gelir. Eksi tutar yazarsan para düşülür.</p>
+   <div class="grid"><div class="f"><label>Kime</label><small>Oyuncu kodu ya da * (herkes)</small><input type="text" id="gTo" placeholder="ör. DXHJZK veya *" style="text-transform:uppercase"></div>
+   <div class="f"><label>Para</label><small>Kasaya eklenecek (eksi = düşülecek)</small><input type="text" id="gMoney" inputmode="numeric" placeholder="ör. 100000"></div>
+   <div class="f"><label>XP</label><small>Eklenecek tecrübe puanı</small><input type="text" id="gXp" inputmode="numeric" placeholder="0"></div>
+   <div class="f"><label>Seviyeyi ayarla</label><small>1–11 · boş = dokunma</small><input type="text" id="gLvl" inputmode="numeric" placeholder=""></div></div>
+   <div class="chk"><label><input type="checkbox" id="gFuel">Bütün depoları doldur</label><label><input type="checkbox" id="gDocs">Bütün evrakları 30 gün uzat</label><label><input type="checkbox" id="gDebts">Bütün borçları sil</label><label style="color:#ff8a8d"><input type="checkbox" id="gReset">İlerlemeyi sıfırla (geri alınamaz)</label></div>
+   <input type="text" id="gText" placeholder="Oyuncuya mesaj (ör. Hata bildirdiğin için teşekkürler!)"><br><br><button class="gold" id="gAdd">🎁 Listeye ekle</button> <small style="color:#9fb0c6">Ekledikten sonra "Kaydet ve yayınla"ya bas.</small>
+   <table class="gl"><thead><tr><th>Kime</th><th>Ne</th><th>Mesaj</th><th>Eklendi</th><th></th></tr></thead><tbody>${(cfg.gifts || []).map(giftRow).reverse().join('') || '<tr><td colspan="5" style="color:#9fb0c6">Henüz hediye yok.</td></tr>'}</tbody></table></div>`;
+  document.querySelectorAll('[data-k]').forEach(el => el.oninput = () => {
+    const k = el.dataset.k; let v = el.type === 'checkbox' ? el.checked : +el.value; if (el.dataset.p === '1') v = v / 100; cfg[k] = v;
+    document.querySelectorAll(`[data-k="${k}"]`).forEach(o => { if (o !== el && o.type !== 'checkbox') o.value = o.dataset.p === '1' ? +(v * 100).toFixed(2) : v; }); mark(); });
+  ['mOn', 'mText', 'aId', 'aTitle', 'aText'].forEach(id => $('#' + id).oninput = $('#' + id).onchange = () => { collect(); mark(); });
+  $('#gAdd').onclick = () => { collect(); const to = $('#gTo').value.trim().toUpperCase(); if (!to || !(to === '*' || /^[A-Z0-9]{6}$/.test(to))) return msg('Kime: 6 haneli oyuncu kodu ya da * yaz');
+    const g = { id: 'g' + Date.now(), to, money: +String($('#gMoney').value).replace(/[^\d-]/g, '') || 0, xp: +$('#gXp').value || 0, lvl: +$('#gLvl').value || 0, fuel: $('#gFuel').checked, docs: $('#gDocs').checked ? 30 : 0, debts: $('#gDebts').checked, reset: $('#gReset').checked, text: $('#gText').value.trim(), at: Date.now() };
+    if (g.reset && to === '*' && !confirm('BÜTÜN oyuncuların ilerlemesi sıfırlanacak. Emin misin?')) return;
+    cfg.gifts = [...(cfg.gifts || []), g].slice(-100); render(); msg('Listeye eklendi · kaydetmeyi unutma'); };
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { collect(); cfg.gifts.splice(+b.dataset.del, 1); render(); msg('Silindi · kaydetmeyi unutma'); });
+  mark();
+}
+function collect() { cfg.maint = { on: $('#mOn').checked, text: $('#mText').value.trim() }; cfg.announce = { id: $('#aId').value.trim(), title: $('#aTitle').value.trim(), text: $('#aText').value.trim() }; }
+function mark() { $('#dirty').textContent = JSON.stringify(cfg) !== saved ? 'Kaydedilmemiş değişiklikler var' : ''; }
+function msg(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(m._t); m._t = setTimeout(() => m.style.display = 'none', 2600); }
+$('#defBtn').onclick = () => { const g = cfg.gifts; cfg = JSON.parse(JSON.stringify(DEF)); cfg.gifts = g; render(); msg('Varsayılanlar yüklendi (hediyeler korundu) · kaydetmeyi unutma'); };
+async function readCfg() { const t = await (await fetch('../index.html', { cache: 'no-store' })).text(); const m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/); const o = {}; if (m) for (const x of m[1].matchAll(/(\w+)\s*:\s*'([^']*)'/g)) o[x[1]] = x[2]; return o.apiKey ? o : null; }
+const fb = await readCfg();
+if (!fb) { document.body.insertAdjacentHTML('beforeend', '<div class="card" style="max-width:560px;margin:60px auto">Firebase yapılandırması okunamadı.</div>'); return; }
+const app = initializeApp(fb, 'tt-panel'), auth = getAuth(app); db = getFirestore(app);
+$('#inBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => msg('Giriş başarısız: ' + e.code));
+$('#outBtn').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  user = u; $('#outBtn').classList.toggle('hidden', !u); $('#who').textContent = u ? u.email : '';
+  if (!u) { $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#bar').classList.add('hidden'); return; }
+  if (!ALLOWED.includes(u.email)) { msg('Bu hesabın yetkisi yok'); signOut(auth); return; }
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden');
+  try { const s = await getDoc(doc(db, ...DOC)); if (s.exists()) { const d = s.data(); const c = JSON.parse(d.json || '{}'); cfg = { ...JSON.parse(JSON.stringify(DEF)), ...c }; $('#last').textContent = d.updatedAt ? new Date(d.updatedAt).toLocaleString('tr-TR') + ' · ' + (d.by || '') : '—'; } } catch (e) { msg('Ayarlar okunamadı: ' + e.code); }
+  saved = JSON.stringify(cfg); render();
+});
+$('#saveBtn').onclick = async () => { collect(); try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); saved = JSON.stringify(cfg); mark(); $('#last').textContent = new Date(now).toLocaleString('tr-TR') + ' · ' + user.email; msg('✅ Kaydedildi ve yayınlandı'); } catch (e) { msg('Kaydedilemedi: ' + e.code); } };
+})();
+</script></body></html>
