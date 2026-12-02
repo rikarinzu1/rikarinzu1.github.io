@@ -46,8 +46,8 @@ textarea{min-height:90px;resize:vertical}
 const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
 const ALLOWED = ['destek@izeagames.com', 'hamibiyikli@gmail.com'];
 const DOC = ['config', 'toplu-tasima'];
-const CUR_BUILD = 9; // App Store'daki son Toplu Taşıma build numarası
-const DEF = { startMoney: 18000, fareMult: 1, fuelPrice: 62, salaryMult: 1, fineMult: 1, vehCostMult: 1, upgCostMult: 1, docCostMult: 1, cityFeeMult: 1, xpMult: 1, linesPerLvl: 2,
+const CUR_BUILD = 10; // App Store'daki son Toplu Taşıma build numarası
+const DEF = { officeLines: 3, officeCost: 500000, startMoney: 18000, fareMult: 1, fuelPrice: 62, salaryMult: 1, fineMult: 1, vehCostMult: 1, upgCostMult: 1, docCostMult: 1, cityFeeMult: 1, xpMult: 1, linesPerLvl: 2,
   dayMult: 1, rainMult: 1, eventGap: 1, police: .25, boostMin: 5, boostMult: 2, interDays: 2, adTest: true, minAppVer: 0, maint: { on: false, text: '' }, announce: { id: '', title: '', text: '' }, gifts: [] };
 const $ = s => document.querySelector(s);
 const GROUPS = [
@@ -56,6 +56,9 @@ const GROUPS = [
   ['dayMult', 'Gün akış hızı', 'Oyun saatinin ne kadar hızlı ilerlediği. 2 = günler iki kat kısa sürer, 0,5 = iki kat uzun.', 'n', .25, 4, .05, '×'],
   ['linesPerLvl', 'Seviye başına yeni hat', '1. seviyede 1 hat; sonraki her seviyede bu kadar hat hakkı eklenir.', 'n', 1, 5, 1, 'hat'],
   ['xpMult', 'Tecrübe (XP) çarpanı', 'Yüksek = oyuncu daha hızlı seviye atlar, araçlar daha erken açılır.', 'n', .1, 5, .05, '×']]],
+ ['🏢 Ofis (idle tycoon)', 'Belli sayıda hatta ulaşınca oyuncu ofis açar; ofis güzergah seçip hat satın alır, şoförler hasılat teslim eder.', [
+  ['officeLines', 'Ofis için gereken hat', 'Oyuncu bu kadar hatta ulaşınca Ofis açılabilir.', 'n', 1, 15, 1, 'hat'],
+  ['officeCost', 'Ofis açma bedeli', '', 'n', 0, 10000000, 50000, '₺']]],
  ['💰 Ekonomi dengesi', 'Çarpanlar: 1 = varsayılan, 2 = iki katı, 0,5 = yarısı.', [
   ['fareMult', 'Bilet geliri', 'Bütün hatlarda yolcu başı bilet geliri (izlenen ve şoförlü hatlar).', 'n', .1, 5, .05, '×'],
   ['fuelPrice', 'Mazot litre fiyatı', 'Depo doldurmanın litre fiyatı.', 'n', 10, 300, 1, '₺/L'],
@@ -75,7 +78,7 @@ const GROUPS = [
   ['boostMult', 'Bilet artışı çarpanı', '', 'n', 1, 5, .5, '×'],
   ['interDays', 'Ara reklam sıklığı', 'Kaç günde bir gün sonunda ara reklam girer. 0 = kapalı.', 'n', 0, 10, 1, 'gün']]],
  ['🚀 Zorunlu güncelleme', 'Eski sürümle oynanmasını engeller.', [
-  ['minAppVer', 'En düşük oyun sürümü (build no)', 'Bundan eski build ile açan oyuncular "Yeni sürüm hazır" ekranında kalır ve App Store\'a yönlendirilir. 0 = kapalı. Yeni sürüm App Store\'da YAYINDAYKEN yükselt, incelemedeyken yükseltme. Bu paneli destekleyen ilk sürüm: build ' + CUR_BUILD + '.', 'n', 0, 999, 1, '']]]];
+  ['minAppVer', 'En düşük oyun sürümü (build no)', 'Bundan eski build ile açan oyuncular "Yeni sürüm hazır" ekranında kalır ve App Store\'a yönlendirilir. 0 = kapalı. Yeni sürüm App Store\'da YAYINDAYKEN yükselt, incelemedeyken yükseltme. Paneli destekleyen ilk sürüm build 9; son sürüm build ' + CUR_BUILD + '.', 'n', 0, 999, 1, '']]]];
 let cfg = JSON.parse(JSON.stringify(DEF)), saved = '', db, user;
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function giftRow(g, i) { const w = []; if (+g.money) w.push((+g.money > 0 ? '+' : '') + (+g.money).toLocaleString('tr-TR') + ' ₺'); if (+g.xp) w.push('+' + g.xp + ' XP'); if (+g.lvl) w.push('Seviye ' + g.lvl); if (g.fuel) w.push('depo'); if (g.docs) w.push('evrak'); if (g.debts) w.push('borç sil'); if (g.reset) w.push('<b style="color:#ff8a8d">SIFIRLA</b>');
