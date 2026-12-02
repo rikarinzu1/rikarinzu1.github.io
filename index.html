@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IZEA Games — Mobil Oyunlar</title>
-<meta name="description" content="IZEA Games: Survivor IDLE, Şantiye Holding, Pop It! ve yakında Cihan Devleti. Bağımsız mobil oyun stüdyosu.">
+<meta name="description" content="IZEA Games: Survivor IDLE, Şantiye Holding, Pop It!, Cihan Devleti ve yakında Toplu Taşıma. Bağımsız mobil oyun stüdyosu.">
 <meta property="og:title" content="IZEA Games">
 <meta property="og:description" content="Bağımsız mobil oyun stüdyosu · Independent mobile game studio">
 <meta property="og:image" content="https://izeagames.com/survivor-poster.jpg">
@@ -112,6 +112,7 @@ footer a:hover{color:#fff}
   .vals{grid-template-columns:1fr}.vals div{border-right:0;border-bottom:1px solid var(--line);padding:28px 22px}
   .contact{padding:80px 22px}footer{padding:24px 22px}
 }
+.toplu{background:radial-gradient(circle at 75% 50%,#06505a 0,#000 62%)!important}
 </style>
 </head>
 <body>
@@ -154,7 +155,8 @@ footer a:hover{color:#fff}
     <button class="tab" role="tab" aria-selected="true" data-t="survivor"><img src="survivor.png" alt=""><div><b>Survivor IDLE</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
     <button class="tab" role="tab" aria-selected="false" data-t="santiye"><img src="santiye.png" alt=""><div><b>Şantiye Holding</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
     <button class="tab" role="tab" aria-selected="false" data-t="popit"><img src="popit.png" alt=""><div><b>Pop It!</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="cihan"><div class="gl">🌍</div><div><b>Cihan Devleti</b><small class="y" data-tr="● ÇOK YAKINDA" data-en="● COMING SOON">● ÇOK YAKINDA</small></div></button>
+    <button class="tab" role="tab" aria-selected="false" data-t="cihan"><img src="cihan.png" alt=""><div><b>Cihan Devleti</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
+    <button class="tab" role="tab" aria-selected="false" data-t="toplu"><div class="gl">🚐</div><div><b>Toplu Taşıma</b><small class="y" data-tr="● YAKINDA" data-en="● COMING SOON">● YAKINDA</small></div></button>
   </div>
 
   <div class="pane shade on" id="survivor" role="tabpanel" style="background-image:url(survivor-poster.jpg);background-position:center 30%">
@@ -202,16 +204,29 @@ footer a:hover{color:#fff}
     <div class="num">03</div>
   </div>
 
-  <div class="pane cihan" id="cihan" role="tabpanel">
-    <div class="globe">🌍</div>
+  <div class="pane shade" id="cihan" role="tabpanel" style="background-image:url(cihan-poster.jpg);background-position:center 40%">
     <div class="in px">
-      <span class="pill y" data-tr="ÇOK YAKINDA · DEV PROJE" data-en="COMING SOON · BIG PROJECT">ÇOK YAKINDA · DEV PROJE</span>
-      <h3 class="big" data-tr="Cihan<br>Devleti" data-en="Cihan<br>Devleti">Cihan<br>Devleti</h3>
+      <div class="kick" data-tr="Strateji · Ülke yönetimi" data-en="Strategy · Nation management">Strateji · Ülke yönetimi</div>
+      <h3 class="big"><span>Cihan Devleti</span><span class="pill" data-tr="YAYINDA" data-en="LIVE">YAYINDA</span></h3>
       <p data-tr="Stüdyomuzun bugüne kadarki en büyük projesi! Partini kur, seçimi kazan, Türkiye'yi yönet ve tüm dünyaya açıl. Diplomasi, ittifaklar, ordu, ekonomi ve afetler; her kararın ülkenin kaderini belirler." data-en="Our studio's biggest project yet! Found your party, win the election, govern Türkiye and expand across the world. Diplomacy, alliances, army, economy and disasters — every decision shapes your nation's fate.">Stüdyomuzun bugüne kadarki en büyük projesi! Partini kur, seçimi kazan, Türkiye'yi yönet ve tüm dünyaya açıl. Diplomasi, ittifaklar, ordu, ekonomi ve afetler; her kararın ülkenin kaderini belirler.</p>
       <div class="facts"><span data-tr="Diplomasi" data-en="Diplomacy">Diplomasi</span><span data-tr="Ekonomi" data-en="Economy">Ekonomi</span><span data-tr="Ordu" data-en="Army">Ordu</span><span data-tr="Seçimler" data-en="Elections">Seçimler</span></div>
-      <div class="ap"><a class="b3" href="cihan/privacy.html" target="_blank" rel="noopener" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a></div>
+      <div class="ap">
+        <a class="b1" href="https://apps.apple.com/app/id6840445434" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
+        <button class="b2 play" data-video="cihan-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
+        <a class="b3" href="cihan/privacy.html" target="_blank" rel="noopener" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a></div>
     </div>
     <div class="num">04</div>
+  </div>
+
+  <div class="pane cihan toplu" id="toplu" role="tabpanel">
+    <div class="globe">🚐</div>
+    <div class="in px">
+      <span class="pill y" data-tr="YAKINDA" data-en="COMING SOON">YAKINDA</span>
+      <h3 class="big" data-tr="Toplu<br>Taşıma" data-en="Toplu<br>Taşıma">Toplu<br>Taşıma</h3>
+      <p data-tr="Borç harç bir dolmuş hattı aldın, şimdi direksiyon sende! İstanbul'un ilçelerine hat aç, şoför tut, araçlarını yenile, çevirmelere ve trafiğe karşı işini büyüt; sonunda ofisinden koca bir taşımacılık imparatorluğu yönet." data-en="You scraped together the money for a minibus line, now the wheel is yours! Open lines across Istanbul, hire drivers, upgrade your vehicles, survive police checks and traffic, then run a whole transit empire from your office.">Borç harç bir dolmuş hattı aldın, şimdi direksiyon sende! İstanbul'un ilçelerine hat aç, şoför tut, araçlarını yenile, çevirmelere ve trafiğe karşı işini büyüt; sonunda ofisinden koca bir taşımacılık imparatorluğu yönet.</p>
+      <div class="facts"><span data-tr="Simülasyon" data-en="Simulation">Simülasyon</span><span data-tr="Dolmuş hatları" data-en="Minibus lines">Dolmuş hatları</span><span data-tr="Filo yönetimi" data-en="Fleet management">Filo yönetimi</span><span data-tr="İstanbul" data-en="Istanbul">İstanbul</span></div>
+    </div>
+    <div class="num">05</div>
   </div>
 </section>
 
