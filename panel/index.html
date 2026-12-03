@@ -114,7 +114,7 @@ const CFG = {apiKey:'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain:'santi
 const ADMIN = 'destek@izeagames.com';
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app), db = FB.getFirestore(app);
 const GROUPS = {
-  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform'
+  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', surum:'🚀 Zorunlu güncelleme'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
@@ -167,7 +167,9 @@ const FIELDS = [
   ['ipoCap','ipo','Pay sınırı','Bir oyuncunun bir firmada tutabileceği en fazla pay.',.01,.5,.01,.1,'Varsayılan %10 (100.000 lot).'],
   ['ipoDiv','ipo','Temettü oranı','Haftalık kârın dağıtılan kısmı.',0,1,.05,.3,'Halka açık pay oranında dağıtılır.'],
   ['ipoMinDays','ipo','Borsada en az kalma (gün)','Borsadan çıkmadan önce beklenen oyun günü.',10,365,5,90,'1 oyun günü yaklaşık 18 saniye.'],
-  ['ipoFast','ipo','Hızlı değerlendirme (test)','1 = başvurular pazartesiyi beklemeden hemen değerlendirilir.',0,1,1,0,'Sadece test için. Normalde 0 kalmalı.']
+  ['ipoFast','ipo','Hızlı değerlendirme (test)','1 = başvurular pazartesiyi beklemeden hemen değerlendirilir.',0,1,1,0,'Sadece test için. Normalde 0 kalmalı.'],
+  ['minVerIos','surum','🍎 iOS en düşük sürüm','Bundan eski iPhone sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar App Store\'a yönlendirilir. ÖNEMLİ: Sadece mağazada o sürüm yayında olduktan sonra gir, yoksa oyuncular güncelleyemeden kilitli kalır. 1.3.1 için 1.31 yaz. Bu özellik 1.3 ve sonrasında çalışır; daha eski sürümleri durduramaz. Oyuna 5 dakika içinde yansır.'],
+  ['minVerAnd','surum','🤖 Android en düşük sürüm','Bundan eski Android sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar Google Play\'e yönlendirilir. Play Store\'da yeni sürüm yayına girmeden yükseltme. Kapalı/erken erişim testçileri de dahil herkese uygulanır. 1.3 ve sonrasında çalışır. Oyuna 5 dakika içinde yansır.']
 ];
 let cur = {};
 const $ = id => document.getElementById(id);
