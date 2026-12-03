@@ -114,7 +114,7 @@ const CFG = {apiKey:'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain:'santi
 const ADMIN = 'destek@izeagames.com';
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app), db = FB.getFirestore(app);
 const GROUPS = {
-  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform'
+  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
@@ -155,6 +155,19 @@ const FIELDS = [
   ['fabBreak','fab','⚠️ Fabrika arıza sıklığı','Fabrika arıza ihtimali çarpanı.',0,5,.1,1,'Her fabrika her gün %1 ihtimalle arızalanır ve tamir edilene kadar üretim durur (tamir: fiyatın %5\u2019i). Genel arıza ayarı da bunu çarpar.'],
   ['iflasMiss','banka','⚖️ İcra için gecikme sınırı','Kaç taksit gecikince banka icra başlatır.',1,12,1,3,'Toplam gecikmiş taksit sayısı bu sınıra ulaşınca banka; hisseleri, depodaki malzemeyi, iş makinelerini, fabrikaları ve boş arsaları el koyup satar, borcu kapatır. Borç yine kapanmazsa oyuncu iflas eder ve sıfırdan başlar (prestij puanları kalır). Her gecikmede oyuncuya uyarı çıkar.'],
   ['iflasNegDays','banka','📉 Eksi kasa süresi (gün)','Kasa kaç gün eksi kalırsa icra başlar.',5,180,5,45,'Kredi olmasa bile kasa sürekli eksideyse (gider, maaş, fabrika gideri) bu kadar oyun günü sonra icra başlar. Böylece kimse sonsuz eksiye gidemez. Sürenin üçte birinde ve üçte ikisinde uyarı çıkar. 1 oyun günü yaklaşık 18 saniye.']
+  ,['ipoScore','ipo','Halka arz: en düşük kredi notu','Başvuru şartı.',600,1900,10,1300,'Halka arz başvurusu için gereken en düşük kredi notu. Yükseltirsen borsaya daha az ve daha sağlam firma girer.'],
+  ['ipoRep','ipo','Halka arz: en düşük itibar','Başvuru şartı (0–100).',0,100,1,70,'70 = yaklaşık 3,5 yıldız.'],
+  ['ipoNw','ipo','Halka arz: en düşük net değer','Başvuru şartı.',5e8,5e10,5e8,4e9,'Varsayılan 4 Mr ₺.'],
+  ['ipoInc','ipo','Halka arz: haftalık kazanç','Son 7 oyun gününde net değer artışı.',0,2e9,1e7,1.5e8,'Varsayılan 150 Mn ₺.'],
+  ['ipoLvl','ipo','Halka arz: ofis seviyesi','0 Konteyner … 5 Holding Kulesi.',0,5,1,3,'Varsayılan 3 (Plaza düzeyi).'],
+  ['ipoTem','ipo','Teminat oranı','Net değerin kilitlenen kısmı.',.02,.5,.01,.1,'Halka arzda net değerin bu kadarı kilitlenir (en az 400 Mn). Firma iflas ederse bu para hissedarlara dağıtılır, borsadan çıkınca iade edilir.'],
+  ['ipoFee','ipo','Aracı kurum payı','Halka arz gelirinden kesilen pay.',0,.1,.005,.02,'Varsayılan %2.'],
+  ['ipoCom','ipo','Alım-satım komisyonu','Her işlemde kesilen pay.',0,.05,.001,.005,'Varsayılan %0,5.'],
+  ['ipoBand','ipo','Günlük fiyat bandı','Hisse bir günde en fazla bu kadar oynar.',.02,.3,.01,.1,'Varsayılan ±%10.'],
+  ['ipoCap','ipo','Pay sınırı','Bir oyuncunun bir firmada tutabileceği en fazla pay.',.01,.5,.01,.1,'Varsayılan %10 (100.000 lot).'],
+  ['ipoDiv','ipo','Temettü oranı','Haftalık kârın dağıtılan kısmı.',0,1,.05,.3,'Halka açık pay oranında dağıtılır.'],
+  ['ipoMinDays','ipo','Borsada en az kalma (gün)','Borsadan çıkmadan önce beklenen oyun günü.',10,365,5,90,'1 oyun günü yaklaşık 18 saniye.'],
+  ['ipoFast','ipo','Hızlı değerlendirme (test)','1 = başvurular pazartesiyi beklemeden hemen değerlendirilir.',0,1,1,0,'Sadece test için. Normalde 0 kalmalı.']
 ];
 let cur = {};
 const $ = id => document.getElementById(id);
