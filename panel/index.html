@@ -119,7 +119,7 @@ const CFG = {apiKey:'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain:'santi
 const ADMIN = 'destek@izeagames.com';
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app), db = FB.getFirestore(app);
 const GROUPS = {
-  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', surum:'🚀 Zorunlu güncelleme'
+  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', usta:'👷 Ustalar', bildirim:'🔔 Bildirimler', surum:'🚀 Zorunlu güncelleme'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
@@ -187,6 +187,16 @@ const FIELDS = [
   ['ymMax','firsat','🚧 Yarım kalan inşaat: en fazla indirim','Arsa + yapılmış kısmın değerine göre en fazla indirim.',.05,.9,.01,.4,'0,40 = en fazla %40 ucuz. En az değerinden küçük yazma.'],
   ['ymHours','firsat','⏳ Yarım kalan inşaat: ilan süresi (saat)','İlan gerçek hayatta kaç saat açık kalır.',1,48,1,8,'Süre dolunca alınmayan ilan kalkar.'],
   ['bitMinLvl','firsat','🏗️ Bitirme sıralaması: en düşük bina seviyesi','Sıralamaya sayılacak binanın en düşük kilit seviyesi.',0,7,1,0,'0 = her biten inşaat sayılır (müstakil ev dahil). Oyuncular sırf sıralama için küçük ve hızlı binalar yapıp listeyi şişiriyorsa 1–2 yap; o seviyenin altındaki bina türleri sayılmaz. Daha önce sayılanlar silinmez.'],
+  ['ustaMul','usta','👷 Usta işe alma ücreti','İşe alma ücreti çarpanı.',.2,5,.1,1,'1 = seviye başına 10 Mn ₺ (1. seviye 10 Mn, 5. seviye Efsane Usta 50 Mn). 2 yaparsan iki katı. Sürüm 1.5 ve sonrasında çalışır.'],
+  ['ustaPayMul','usta','💸 Usta maaşı','Aylık maaş çarpanı.',0,5,.1,1,'1 = seviye başına ayda 1 Mn ₺ (30 oyun gününde bir kesilir). Kasada para yoksa usta işi bırakır. 0 yaparsan maaş alınmaz.'],
+  ['ustaTrMul','usta','🎓 Usta eğitim ücreti','Eğitim fiyatı çarpanı.',.2,5,.1,1,'1 = 1→2 seviye 15 Mn (30 dk), 2→3 45 Mn (2 sa), 3→4 120 Mn (6 sa), 4→5 300 Mn (12 sa). Süreler değişmez, sadece ücret.'],
+  ['nfOn','bildirim','🔔 Bildirimler açık','0 = kimseye bildirim gönderilmez.',0,1,1,1,'Acil durumda bütün oyuncuların bildirimlerini kapatmak için 0 yap. Oyuncu kendi bildirimlerini Holding sekmesinden ayrı ayrı açıp kapatabilir. Sürüm 1.5 ve sonrasında çalışır.'],
+  ['nfCheckH','bildirim','👷 Şantiye takibi (saat)','Oyundan çıktıktan kaç saat sonra "şantiyelerini kontrol et" gelsin.',1,12,1,2,'Sadece süren inşaatı olan oyuncuya gider.'],
+  ['nfRecallH','bildirim','🏢 Geri çağırma (saat)','Oyuna girmeyen oyuncuya kaç saat sonra "Holding seni bekliyor" gelsin.',6,72,1,24,'Oyuncu her girdiğinde sayaç sıfırlanır.'],
+  ['nfKupMin','bildirim','🎟️ Kupon arsa hatırlatma (dk)','Kupon arsa açılmadan kaç dakika önce bildirim gelsin.',1,30,1,5,'Gece sessiz saatlerine denk gelen kupon arsa bildirimi gönderilmez.'],
+  ['nfMaxDay','bildirim','📅 Günlük en fazla bildirim','Bir oyuncuya bir günde en fazla kaç bildirim gitsin.',1,10,1,4,'Fazla bildirim oyuncuyu bıktırır ve bildirimleri kapattırır. 3–5 arası iyi.'],
+  ['nfQuietS','bildirim','🌙 Sessiz saat başlangıcı','Bu saatten sonra bildirim gitmez.',0,23,1,23,'23 = gece 23:00. Sessiz saate denk gelen bildirimler sabah sessiz saat bitince gider.'],
+  ['nfQuietE','bildirim','🌅 Sessiz saat bitişi','Bu saatten itibaren bildirim yeniden gider.',0,23,1,9,'9 = sabah 09:00. Başlangıçla aynı yaparsan sessiz saat kapanır.'],
   ['minVerIos','surum','🍎 iOS en düşük sürüm','Bundan eski iPhone sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar App Store\'a yönlendirilir. ÖNEMLİ: Sadece mağazada o sürüm yayında olduktan sonra gir, yoksa oyuncular güncelleyemeden kilitli kalır. 1.3.1 için 1.31 yaz. Bu özellik 1.3 ve sonrasında çalışır; daha eski sürümleri durduramaz. Oyuna 5 dakika içinde yansır.'],
   ['minVerAnd','surum','🤖 Android en düşük sürüm','Bundan eski Android sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar Google Play\'e yönlendirilir. Play Store\'da yeni sürüm yayına girmeden yükseltme. Kapalı/erken erişim testçileri de dahil herkese uygulanır. 1.3 ve sonrasında çalışır. Oyuna 5 dakika içinde yansır.']
 ];
