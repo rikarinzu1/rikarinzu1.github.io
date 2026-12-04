@@ -15,6 +15,10 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tabs button{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:9px 16px;border-radius:999px;font:inherit;cursor:pointer}
 .tabs button.on{background:var(--or);border-color:var(--or);font-weight:700}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px;position:sticky;top:0;z-index:5;background:var(--bg,#14110e);padding:8px 0}
+.subtabs button{background:transparent;border:1px solid var(--line);color:var(--txt);padding:7px 12px;border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+.subtabs button.on{background:#ff6b1a22;border-color:var(--or);color:#ffb27a;font-weight:700}
+.subtabs button i{font-style:normal;background:var(--or);color:#fff;border-radius:999px;padding:0 6px;margin-left:5px;font-size:11px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
 h2{margin:0 0 4px;font-size:19px}.mut{color:var(--mut);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
@@ -55,6 +59,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 
     <section id="t-ayar">
       <div class="card"><h2>Oyun ayarları</h2><div class="mut">Değiştirip "Kaydet"e bas. Oyuncuların oyunu 5 dakika içinde ya da bir sonraki açılışta yeni ayarları alır. 1 = normal değer.</div></div>
+      <div class="subtabs" id="cfgTabs"></div>
       <div class="grid" id="cfgGrid"></div>
       <div class="card" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn gh" onclick="resetCfg()">Varsayılanlara dön</button><button class="btn" onclick="saveCfg()">💾 Kaydet</button></div>
     </section>
@@ -114,7 +119,7 @@ const CFG = {apiKey:'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain:'santi
 const ADMIN = 'destek@izeagames.com';
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app), db = FB.getFirestore(app);
 const GROUPS = {
-  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', surum:'🚀 Zorunlu güncelleme'
+  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', surum:'🚀 Zorunlu güncelleme'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
@@ -172,6 +177,16 @@ const FIELDS = [
   ['ipoDiv','ipo','Temettü oranı','Haftalık kârın dağıtılan kısmı.',0,1,.05,.3,'Halka açık pay oranında dağıtılır.'],
   ['ipoMinDays','ipo','Borsada en az kalma (gün)','Borsadan çıkmadan önce beklenen oyun günü.',10,365,5,90,'1 oyun günü yaklaşık 18 saniye.'],
   ['ipoFast','ipo','Hızlı değerlendirme (test)','1 = başvurular pazartesiyi beklemeden hemen değerlendirilir.',0,1,1,0,'Sadece test için. Normalde 0 kalmalı.'],
+  ['hzDay','firsat','⚖️ Hacizli arsa: günlük ilan sayısı','Bir günde en fazla kaç hacizli arsa ilanı çıkar.',0,10,1,3,'Hacizli arsalar piyasadan ucuz satılan kelepir arsalardır. Gün içine dağılarak çıkarlar, her zaman ilan olmaz. 0 yazarsan hacizli arsa hiç çıkmaz. Sayaç her gece yarısı (oyuncunun saatine göre) sıfırlanır. Sürüm 1.4 ve sonrasında çalışır.'],
+  ['hzMin','firsat','⚖️ Hacizli arsa: en az indirim','İlanın piyasa fiyatından en az ne kadar ucuz olacağı.',.05,.8,.01,.3,'0,30 = en az %30 ucuz. Her ilanın indirimi en az ile en fazla arasında rastgele seçilir. En fazla değerinden büyük yazma.'],
+  ['hzMax','firsat','⚖️ Hacizli arsa: en fazla indirim','İlanın piyasa fiyatından en fazla ne kadar ucuz olacağı.',.05,.9,.01,.45,'0,45 = en fazla %45 ucuz. Çok yükseltirsen oyuncular hacizli arsa alıp çok hızlı zenginleşir.'],
+  ['hzHours','firsat','⏳ Hacizli arsa: ilan süresi (saat)','İlan gerçek hayatta kaç saat açık kalır.',1,48,1,6,'Süre dolunca alınmayan ilan kalkar. Kısa süre = oyuncuyu sık sık oyuna bakmaya iter.'],
+  ['ymChance','firsat','🚧 Yarım kalan inşaat: o gün çıkma ihtimali','Yarım kalan inşaat ilanlarının o gün hiç çıkıp çıkmayacağı.',0,1,.05,.4,'0,40 = günlerin %40’ında yarım kalan inşaat ilanı çıkar, kalan günlerde hiç çıkmaz. 1 yaparsan her gün çıkar, 0 yaparsan hiç çıkmaz.'],
+  ['ymDay','firsat','🚧 Yarım kalan inşaat: günlük ilan sayısı','Çıktığı günlerde en fazla kaç ilan olur.',0,10,1,2,'Yarım kalan inşaat, %30–70’i bitmiş bir binanın arsasıyla birlikte ucuza devralınmasıdır. İnşaat kaldığı yerden devam eder. Oyuncunun aynı anda yürütebileceği şantiye sınırına sayılır.'],
+  ['ymMin','firsat','🚧 Yarım kalan inşaat: en az indirim','Arsa + yapılmış kısmın değerine göre en az indirim.',.05,.8,.01,.25,'0,25 = en az %25 ucuz.'],
+  ['ymMax','firsat','🚧 Yarım kalan inşaat: en fazla indirim','Arsa + yapılmış kısmın değerine göre en fazla indirim.',.05,.9,.01,.4,'0,40 = en fazla %40 ucuz. En az değerinden küçük yazma.'],
+  ['ymHours','firsat','⏳ Yarım kalan inşaat: ilan süresi (saat)','İlan gerçek hayatta kaç saat açık kalır.',1,48,1,8,'Süre dolunca alınmayan ilan kalkar.'],
+  ['bitMinLvl','firsat','🏗️ Bitirme sıralaması: en düşük bina seviyesi','Sıralamaya sayılacak binanın en düşük kilit seviyesi.',0,7,1,0,'0 = her biten inşaat sayılır (müstakil ev dahil). Oyuncular sırf sıralama için küçük ve hızlı binalar yapıp listeyi şişiriyorsa 1–2 yap; o seviyenin altındaki bina türleri sayılmaz. Daha önce sayılanlar silinmez.'],
   ['minVerIos','surum','🍎 iOS en düşük sürüm','Bundan eski iPhone sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar App Store\'a yönlendirilir. ÖNEMLİ: Sadece mağazada o sürüm yayında olduktan sonra gir, yoksa oyuncular güncelleyemeden kilitli kalır. 1.3.1 için 1.31 yaz. Bu özellik 1.3 ve sonrasında çalışır; daha eski sürümleri durduramaz. Oyuna 5 dakika içinde yansır.'],
   ['minVerAnd','surum','🤖 Android en düşük sürüm','Bundan eski Android sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar Google Play\'e yönlendirilir. Play Store\'da yeni sürüm yayına girmeden yükseltme. Kapalı/erken erişim testçileri de dahil herkese uygulanır. 1.3 ve sonrasında çalışır. Oyuna 5 dakika içinde yansır.']
 ];
@@ -198,21 +213,29 @@ async function loadCfg(){
 }
 function renderCfg(){
   let h = '', last = '';
+  if (!GROUPS[cfgG]) cfgG = Object.keys(GROUPS)[0];
   for (const [k,g,n,d,mi,ma,st,def,long] of FIELDS){
-    if (g!==last){ h += '<h2 style="grid-column:1/-1;margin:14px 0 0">' + GROUPS[g] + '</h2>'; last = g; }
+    if (g!==last){ h += '<h2 data-g="' + g + '" style="grid-column:1/-1;margin:14px 0 0' + (g===cfgG ? '' : ';display:none') + '">' + GROUPS[g] + '</h2>'; last = g; }
     const v = cur[k]!=null ? cur[k] : def;
-    h += '<div class="f"><label>' + n + '</label><div class="mut">' + d + '</div><div class="row"><input type="range" min="' + mi + '" max="' + ma + '" step="' + st + '" value="' + v + '" id="c_' + k + '" oninput="document.getElementById(\'v_' + k + '\').textContent=(+this.value).toLocaleString(\'tr-TR\');document.getElementById(\'d_' + k + '\').style.display=(+this.value===' + def + ')?\'none\':\'block\'"><span class="val" id="v_' + k + '">' + (+v).toLocaleString('tr-TR') + '</span></div>'
+    h += '<div class="f" data-g="' + g + '"' + (g===cfgG ? '' : ' style="display:none"') + '><label>' + n + '</label><div class="mut">' + d + '</div><div class="row"><input type="range" min="' + mi + '" max="' + ma + '" step="' + st + '" value="' + v + '" id="c_' + k + '" oninput="document.getElementById(\'v_' + k + '\').textContent=(+this.value).toLocaleString(\'tr-TR\');document.getElementById(\'d_' + k + '\').style.display=(+this.value===' + def + ')?\'none\':\'block\';cfgTabs()"><span class="val" id="v_' + k + '">' + (+v).toLocaleString('tr-TR') + '</span></div>'
       + '<div class="mut" id="d_' + k + '" style="display:' + (+v===def ? 'none' : 'block') + ';color:#ff6b1a">Varsayılandan farklı (varsayılan: ' + def.toLocaleString('tr-TR') + ')</div>'
       + '<div style="margin-top:6px;font-size:12.5px;line-height:1.45;color:#a79e92;border-top:1px dashed var(--line);padding-top:6px">ℹ️ ' + long + '<br><small>Aralık: ' + mi.toLocaleString('tr-TR') + ' – ' + ma.toLocaleString('tr-TR') + '</small></div></div>';
   }
   $('cfgGrid').innerHTML = h;
+  cfgTabs();
 }
+let cfgG = 'eko';
+function cfgTabs(){
+  const ch = {}; for (const [k,g,,,,,,def] of FIELDS){ const el = $('c_' + k); if (el && +el.value !== def) ch[g] = (ch[g]||0) + 1; }
+  $('cfgTabs').innerHTML = Object.keys(GROUPS).filter(g => FIELDS.some(f => f[1]===g)).map(g => '<button class="' + (g===cfgG ? 'on' : '') + '" onclick="cfgPick(\'' + g + '\')">' + GROUPS[g] + (ch[g] ? '<i title="Varsayılandan farklı ayar">' + ch[g] + '</i>' : '') + '</button>').join('');
+}
+function cfgPick(g){ cfgG = g; document.querySelectorAll('#cfgGrid [data-g]').forEach(e => e.style.display = e.dataset.g===g ? '' : 'none'); cfgTabs(); }
 async function saveCfg(){
   const o = Object.assign({}, cur); for (const [k] of FIELDS) o[k] = +$('c_' + k).value;
   o.updated = Date.now();
   try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; toast('✅ Ayarlar kaydedildi'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
 }
-function resetCfg(){ for (const [k,,,,,,,def] of FIELDS){ $('c_' + k).value = def; $('v_' + k).textContent = def.toLocaleString('tr-TR'); $('d_' + k).style.display = 'none'; } toast('Varsayılanlar yüklendi, kaydetmeyi unutma.'); }
+function resetCfg(){ for (const [k,,,,,,,def] of FIELDS){ $('c_' + k).value = def; $('v_' + k).textContent = def.toLocaleString('tr-TR'); $('d_' + k).style.display = 'none'; } cfgTabs(); toast('Varsayılanlar yüklendi, kaydetmeyi unutma.'); }
 function showAnn(){ $('annNow').textContent = cur.ann ? 'Şu an yayında: "' + cur.ann + '"' : 'Şu an yayında duyuru yok.'; $('annType').value = cur.annType || 'info'; }
 async function sendAnn(){
   const t = $('annText').value.trim(); if (!t) return toast('Duyuru metni yaz.');
