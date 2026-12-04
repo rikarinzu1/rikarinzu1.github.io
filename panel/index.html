@@ -119,7 +119,7 @@ const CFG = {apiKey:'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain:'santi
 const ADMIN = 'destek@izeagames.com';
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app), db = FB.getFirestore(app);
 const GROUPS = {
-  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', bildirim:'🔔 Bildirimler', surum:'🚀 Zorunlu güncelleme'
+  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', bildirim:'🔔 Bildirimler', vergi:'🏛️ Vergi, prestij binaları, holding binası', surum:'🚀 Zorunlu güncelleme'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
@@ -194,6 +194,13 @@ const FIELDS = [
   ['nfMaxDay','bildirim','📅 Günlük en fazla bildirim','Bir oyuncuya bir günde en fazla kaç bildirim gitsin.',1,10,1,4,'Fazla bildirim oyuncuyu bıktırır ve bildirimleri kapattırır. 3–5 arası iyi.'],
   ['nfQuietS','bildirim','🌙 Sessiz saat başlangıcı','Bu saatten sonra bildirim gitmez.',0,23,1,23,'23 = gece 23:00. Sessiz saate denk gelen bildirimler sabah sessiz saat bitince gider.'],
   ['nfQuietE','bildirim','🌅 Sessiz saat bitişi','Bu saatten itibaren bildirim yeniden gider.',0,23,1,9,'9 = sabah 09:00. Başlangıçla aynı yaparsan sessiz saat kapanır.'],
+  ['taxOn','vergi','🏛️ Emlak vergisi açık','0 = vergi alınmaz.',0,1,1,1,'Kirada ve satılmamış binaların değeri üzerinden düzenli vergi alınır. Zenginlerin parasını yavaşça çeker. Sürüm 1.6 ve sonrasında çalışır.'],
+  ['taxEvery','vergi','📅 Vergi aralığı (oyun günü)','Kaç oyun gününde bir vergi alınsın.',30,720,10,360,'360 = oyun içinde yılda bir. Oyun hızı 18 sn ise yaklaşık 1,8 saatte bir.'],
+  ['taxRate','vergi','📊 Vergi oranı','Bina değerinin yüzde kaçı alınsın.',0,.1,.001,.01,'0,01 = %1. Bina sayısı arttıkça aşağıdaki artış eklenir.'],
+  ['taxStep','vergi','📈 Her 10 binada artış','Her 10 binada orana eklenen.',0,.02,.0005,.001,'0,001 = her 10 binada +%0,1. Çok binası olan zengin oyuncu daha yüksek oran öder.'],
+  ['taxMax','vergi','🔝 En yüksek vergi oranı','Oran bunu geçemez.',.005,.2,.005,.03,'0,03 = en fazla %3.'],
+  ['pbMul','vergi','🏛️ Prestij binası fiyatları','Fiyat çarpanı.',.1,10,.1,1,'1 = Saat Kulesi 1 Mr, Opera 5 Mr, Müze 12 Mr, Stadyum 30 Mr, Asma Köprü 75 Mr, Dünya Kulesi 200 Mr. Gelir getirmez, prestij puanı ve unvan verir.'],
+  ['hqMul','vergi','🎨 Holding binası süsleme fiyatları','Cephe, cam, çatı, tabela, çevre ve gece ışığı fiyat çarpanı.',.1,10,.1,1,'1 = 20 Mn ile 2 Mr arası. Sadece görünüş değiştirir; rakipler profilinden görür.'],
   ['minVerIos','surum','🍎 iOS en düşük sürüm','Bundan eski iPhone sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar App Store\'a yönlendirilir. ÖNEMLİ: Sadece mağazada o sürüm yayında olduktan sonra gir, yoksa oyuncular güncelleyemeden kilitli kalır. 1.3.1 için 1.31 yaz. Bu özellik 1.3 ve sonrasında çalışır; daha eski sürümleri durduramaz. Oyuna 5 dakika içinde yansır.'],
   ['minVerAnd','surum','🤖 Android en düşük sürüm','Bundan eski Android sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar Google Play\'e yönlendirilir. Play Store\'da yeni sürüm yayına girmeden yükseltme. Kapalı/erken erişim testçileri de dahil herkese uygulanır. 1.3 ve sonrasında çalışır. Oyuna 5 dakika içinde yansır.']
 ];
