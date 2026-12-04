@@ -118,6 +118,7 @@ const GROUPS = {
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
+  ['daySec','eko','⏩ Oyun hızı (1 gün kaç saniye)','Bir oyun gününün gerçek hayatta kaç saniye sürdüğü. Küçük sayı = hızlı oyun.',5,120,1,18,'Varsayılan 18 saniye. 9 yaparsan oyun 2 kat hızlanır: inşaatlar, kiralar, krediler, fabrika üretimi hepsi iki kat hızlı akar. 36 yaparsan oyun yarı hıza düşer. Etkinlik ya da hafta sonu için kısa süreli hızlandırma yapabilirsin. Oyuncunun cihazına en geç 5 dakikada yansır. Sürüm 1.3.2 ve sonrasında çalışır, eski sürümler 18 saniyede kalır.'],
   ['profitMul','eko','🏗️ İnşaat kârı','Satılan binaların kârı.',.3,2,.05,1,'1 = şu anki denge (zaten %20 kısılmış halde). 0,8 yaparsan oyuncular her satışta kârın %20 azını görür, 1,2 yaparsan %20 fazlasını. Oyun çok kolay akıyorsa düşür, oyuncular sıkılıyorsa yükselt. Kupon arsa kârını etkilemez, onun ayrı ayarı var. Etki: yeni başlayan projelerde hemen görülür.'],
   ['rentIncMul','eko','🏠 Kira geliri','Tüm kira gelirlerinin çarpanı.',.3,3,.05,1,'Otel, yurt, hastane ve kiraya verilen bina gelirlerinin hepsi bu çarpanla değişir. 1,5 = %50 fazla kira. Pasif gelir çok hızlı büyüyorsa 0,8 gibi bir değere çek. Mega proje gelirini etkilemez.'],
   ['megaMul','eko','🏙️ Mega proje geliri','Mega projelerin günlük gelir çarpanı.',.2,5,.1,1,'Mega projelere hisse alan oyuncuların günlük gelirini çarpar. Zenginler en çok buradan şişer, o yüzden gerekirse 0,5 gibi düşük bir değer koyabilirsin. 2 yaparsan gelir iki katı olur.'],
