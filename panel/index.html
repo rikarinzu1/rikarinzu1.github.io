@@ -187,9 +187,16 @@ const FIELDS = [
   ['ymMax','firsat','🚧 Yarım kalan inşaat: en fazla indirim','Arsa + yapılmış kısmın değerine göre en fazla indirim.',.05,.9,.01,.4,'0,40 = en fazla %40 ucuz. En az değerinden küçük yazma.'],
   ['ymHours','firsat','⏳ Yarım kalan inşaat: ilan süresi (saat)','İlan gerçek hayatta kaç saat açık kalır.',1,48,1,8,'Süre dolunca alınmayan ilan kalkar.'],
   ['bitMinLvl','firsat','🏗️ Bitirme sıralaması: en düşük bina seviyesi','Sıralamaya sayılacak binanın en düşük kilit seviyesi.',0,7,1,0,'0 = her biten inşaat sayılır (müstakil ev dahil). Oyuncular sırf sıralama için küçük ve hızlı binalar yapıp listeyi şişiriyorsa 1–2 yap; o seviyenin altındaki bina türleri sayılmaz. Daha önce sayılanlar silinmez.'],
-  ['ustaMul','usta','👷 Usta işe alma ücreti','İşe alma ücreti çarpanı.',.2,5,.1,1,'1 = seviye başına 10 Mn ₺ (1. seviye 10 Mn, 5. seviye Efsane Usta 50 Mn). 2 yaparsan iki katı. Sürüm 1.5 ve sonrasında çalışır.'],
-  ['ustaPayMul','usta','💸 Usta maaşı','Aylık maaş çarpanı.',0,5,.1,1,'1 = seviye başına ayda 1 Mn ₺ (30 oyun gününde bir kesilir). Kasada para yoksa usta işi bırakır. 0 yaparsan maaş alınmaz.'],
-  ['ustaTrMul','usta','🎓 Usta eğitim ücreti','Eğitim fiyatı çarpanı.',.2,5,.1,1,'1 = 1→2 seviye 15 Mn (30 dk), 2→3 45 Mn (2 sa), 3→4 120 Mn (6 sa), 4→5 300 Mn (12 sa). Süreler değişmez, sadece ücret.'],
+  ['ustaHire','usta','👷 İşe alma ücreti (seviye başına ₺)','Ustayı işe alırken ödenen para, seviye ile çarpılır.',1e6,1e8,1e5,1e7,'Varsayılan 10 Mn ₺: 1. seviye (Çırak) 10 Mn, 3. seviye 30 Mn, 5. seviye (Efsane Usta) 50 Mn. Sürüm 1.5 ve sonrasında çalışır.'],
+  ['ustaPay','usta','💸 Aylık maaş (seviye başına ₺)','Her 30 oyun gününde kasadan düşen maaş, seviye ile çarpılır.',0,2e7,1e5,1e6,'Varsayılan 1 Mn ₺: 1. seviye ayda 1 Mn, 5. seviye 5 Mn. Kasada para yoksa usta işi bırakır. 0 yaparsan maaş alınmaz.'],
+  ['ustaTr1','usta','🎓 Eğitim ücreti: 1 → 2. seviye (₺)','Çırak → Kalfa.',1e6,1e9,1e5,1.5e7,'Varsayılan 15 Mn ₺.'],
+  ['ustaTr2','usta','🎓 Eğitim ücreti: 2 → 3. seviye (₺)','Kalfa → Kalfa (3 yıldız).',1e6,2e9,1e5,4.5e7,'Varsayılan 45 Mn ₺.'],
+  ['ustaTr3','usta','🎓 Eğitim ücreti: 3 → 4. seviye (₺)','Kalfa → Usta.',1e6,5e9,1e5,1.2e8,'Varsayılan 120 Mn ₺.'],
+  ['ustaTr4','usta','🎓 Eğitim ücreti: 4 → 5. seviye (₺)','Usta → Efsane Usta.',1e6,1e10,1e5,3e8,'Varsayılan 300 Mn ₺.'],
+  ['ustaTm1','usta','⏱️ Eğitim süresi: 1 → 2 (dakika)','Gerçek hayatta geçen süre.',1,1440,1,30,'Varsayılan 30 dakika.'],
+  ['ustaTm2','usta','⏱️ Eğitim süresi: 2 → 3 (dakika)','Gerçek hayatta geçen süre.',1,2880,1,120,'Varsayılan 120 dakika (2 saat).'],
+  ['ustaTm3','usta','⏱️ Eğitim süresi: 3 → 4 (dakika)','Gerçek hayatta geçen süre.',1,2880,1,360,'Varsayılan 360 dakika (6 saat).'],
+  ['ustaTm4','usta','⏱️ Eğitim süresi: 4 → 5 (dakika)','Gerçek hayatta geçen süre.',1,4320,1,720,'Varsayılan 720 dakika (12 saat).'],
   ['nfOn','bildirim','🔔 Bildirimler açık','0 = kimseye bildirim gönderilmez.',0,1,1,1,'Acil durumda bütün oyuncuların bildirimlerini kapatmak için 0 yap. Oyuncu kendi bildirimlerini Holding sekmesinden ayrı ayrı açıp kapatabilir. Sürüm 1.5 ve sonrasında çalışır.'],
   ['nfCheckH','bildirim','👷 Şantiye takibi (saat)','Oyundan çıktıktan kaç saat sonra "şantiyelerini kontrol et" gelsin.',1,12,1,2,'Sadece süren inşaatı olan oyuncuya gider.'],
   ['nfRecallH','bildirim','🏢 Geri çağırma (saat)','Oyuna girmeyen oyuncuya kaç saat sonra "Holding seni bekliyor" gelsin.',6,72,1,24,'Oyuncu her girdiğinde sayaç sıfırlanır.'],
@@ -228,6 +235,7 @@ function renderCfg(){
     if (g!==last){ h += '<h2 data-g="' + g + '" style="grid-column:1/-1;margin:14px 0 0' + (g===cfgG ? '' : ';display:none') + '">' + GROUPS[g] + '</h2>'; last = g; }
     const v = cur[k]!=null ? cur[k] : def;
     h += '<div class="f" data-g="' + g + '"' + (g===cfgG ? '' : ' style="display:none"') + '><label>' + n + '</label><div class="mut">' + d + '</div><div class="row"><input type="range" min="' + mi + '" max="' + ma + '" step="' + st + '" value="' + v + '" id="c_' + k + '" oninput="document.getElementById(\'v_' + k + '\').textContent=(+this.value).toLocaleString(\'tr-TR\');document.getElementById(\'d_' + k + '\').style.display=(+this.value===' + def + ')?\'none\':\'block\';cfgTabs()"><span class="val" id="v_' + k + '">' + (+v).toLocaleString('tr-TR') + '</span></div>'
+      + (ma >= 1e6 ? '<div class="row" style="margin-top:4px"><input type="number" min="0" step="0.1" placeholder="Tutarı yaz (Mn ₺)" style="flex:1" onchange="cfgSet(\'' + k + '\', this.value*1e6, ' + mi + ', ' + ma + ');this.value=\'\'"><span class="mut">Mn ₺</span></div>' : '')
       + '<div class="mut" id="d_' + k + '" style="display:' + (+v===def ? 'none' : 'block') + ';color:#ff6b1a">Varsayılandan farklı (varsayılan: ' + def.toLocaleString('tr-TR') + ')</div>'
       + '<div style="margin-top:6px;font-size:12.5px;line-height:1.45;color:#a79e92;border-top:1px dashed var(--line);padding-top:6px">ℹ️ ' + long + '<br><small>Aralık: ' + mi.toLocaleString('tr-TR') + ' – ' + ma.toLocaleString('tr-TR') + '</small></div></div>';
   }
@@ -235,6 +243,7 @@ function renderCfg(){
   cfgTabs();
 }
 let cfgG = 'eko';
+function cfgSet(k, v, mi, ma){ const el = $('c_' + k); if (!el || !(v >= 0)) return; v = Math.min(ma, Math.max(mi, Math.round(v))); el.max = Math.max(+el.max, v); el.value = v; el.dispatchEvent(new Event('input')); }
 function cfgTabs(){
   const ch = {}; for (const [k,g,,,,,,def] of FIELDS){ const el = $('c_' + k); if (el && +el.value !== def) ch[g] = (ch[g]||0) + 1; }
   $('cfgTabs').innerHTML = Object.keys(GROUPS).filter(g => FIELDS.some(f => f[1]===g)).map(g => '<button class="' + (g===cfgG ? 'on' : '') + '" onclick="cfgPick(\'' + g + '\')">' + GROUPS[g] + (ch[g] ? '<i title="Varsayılandan farklı ayar">' + ch[g] + '</i>' : '') + '</button>').join('');
