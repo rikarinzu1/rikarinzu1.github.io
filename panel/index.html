@@ -95,6 +95,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <div class="card"><h2>Hesap müdahalesi</h2><div class="mut">Hile ya da açıkla para kazanan bir hesabı düzelt. Oyuncu oyunu internete bağlı açtığında uygulanır, sonra sıralamadaki değeri de düzelir. Yalnızca 1.2 ve sonrası sürümlerde çalışır.</div>
         <div class="row" style="display:flex;gap:8px;margin-top:10px"><input id="mCode" maxlength="6" placeholder="Arkadaş kodu (ör. PCN7PF)" style="text-transform:uppercase"><button class="btn" onclick="mFind()">Bul</button></div>
         <div id="mInfo" class="mut" style="margin-top:10px"></div>
+        <div id="mHide" class="hidden" style="margin-top:10px;padding:10px;border:1px solid #3a352e;border-radius:10px"></div>
         <div id="mForm" class="hidden" style="margin-top:12px">
           <div class="f"><label><input type="radio" name="mMode" value="fix" checked style="width:auto"> Düzelt</label>
             <div class="mut">Kasayı aşağıdaki tutara indirir. İstersen hisselerini ve prestijini de siler. Binaları ve arsaları kalır.</div>
@@ -110,6 +111,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
           <div id="mPend" class="mut" style="margin-top:8px"></div>
         </div>
       </div>
+      <div class="card" style="margin-top:12px"><h2>🙈 Sıralamada gizlenenler</h2><div class="mut">Bu oyuncular dünya sıralaması, lig ve Bitirme listelerinde görünmez. Kendileri kendilerini görmeye devam eder. 1.6 ve sonrası sürümlerde çalışır.</div><div id="hideList" style="margin-top:8px"></div></div>
     </section>
   </div>
 </main>
@@ -224,7 +226,7 @@ FB.onAuthStateChanged(auth, u => {
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
-  $('t-' + b.dataset.t).classList.remove('hidden');
+  $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
   if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='oyuncu') loadPlayers(); if (b.dataset.t==='duyuru') showAnn();
 });
 async function loadCfg(){
@@ -295,6 +297,19 @@ async function loadPlayers(){
 }
 
 let mUid = null, mName = '';
+function hideList(){ const l = cur && cur.lbHide; return Array.isArray(l) ? l.slice() : (l ? String(l).split(',').filter(Boolean) : []); }
+function hidePaint(){
+  const l = hideList(), n = (cur && cur.lbHideN) || {};
+  if ($('hideList')) $('hideList').innerHTML = l.length ? l.map(u => '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2a2622"><span>' + esc(n[u] || u) + '</span><button class="btn gh" onclick="hideSet(\'' + u + '\', false)">Sıralamada göster</button></div>').join('') : '<span class="mut">Gizlenen oyuncu yok.</span>';
+  if (mUid && $('mHide')){ const on = l.includes(mUid); $('mHide').classList.remove('hidden'); $('mHide').innerHTML = '<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="hideSet(mUid, this.checked, mName)" style="width:auto"> 🙈 Sıralamada gösterme</label><div class="mut">' + (on ? 'Bu oyuncu şu an sıralamalarda gizli.' : 'İşaretlersen dünya sıralaması, lig ve Bitirme listelerinden hemen kalkar. Oyuncu kendini görmeye devam eder.') + '</div>'; }
+}
+async function hideSet(uid, v, name){
+  const l = hideList().filter(x => x !== uid); if (v) l.push(uid);
+  const nm = Object.assign({}, (cur && cur.lbHideN) || {}); if (v) nm[uid] = name || nm[uid] || uid; else delete nm[uid];
+  const o = Object.assign({}, cur, {lbHide:l, lbHideN:nm, updated:Date.now()});
+  try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; toast(v ? '🙈 Sıralamada gizlendi' : '👁 Sıralamada tekrar görünür'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
+  hidePaint();
+}
 async function mFind(){
   const code = $('mCode').value.trim().toUpperCase(); $('mForm').classList.add('hidden'); mUid = null;
   if (code.length !== 6) return toast('Kod 6 karakter olmalı.');
@@ -304,7 +319,7 @@ async function mFind(){
     mUid = c.data().uid; const p = await FB.getDoc(FB.doc(db, 'players', mUid)), d = p.exists() ? p.data() : {};
     mName = d.name || code;
     $('mInfo').innerHTML = '<b>' + esc(mName) + '</b> · ' + esc(code) + '<br>Net değer: <b>' + fmt(Math.round(d.nw||0)) + '</b> · Seviye ' + (d.lvl|0) + ' · Son görülme: ' + (d.updated ? new Date(d.updated).toLocaleString('tr-TR') : '-');
-    $('mForm').classList.remove('hidden'); mPending();
+    $('mForm').classList.remove('hidden'); mPending(); hidePaint();
   } catch(e){ $('mInfo').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
 async function mPending(){
