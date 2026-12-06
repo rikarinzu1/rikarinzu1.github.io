@@ -240,6 +240,7 @@ function renderCfg(){
     if (g!==last){ h += '<h2 data-g="' + g + '" style="grid-column:1/-1;margin:14px 0 0' + (g===cfgG ? '' : ';display:none') + '">' + GROUPS[g] + '</h2>'; last = g; }
     const v = cur[k]!=null ? cur[k] : def;
     h += '<div class="f" data-g="' + g + '"' + (g===cfgG ? '' : ' style="display:none"') + '><label>' + n + '</label><div class="mut">' + d + '</div><div class="row"><input type="range" min="' + mi + '" max="' + ma + '" step="' + st + '" value="' + v + '" id="c_' + k + '" oninput="document.getElementById(\'v_' + k + '\').textContent=(+this.value).toLocaleString(\'tr-TR\');document.getElementById(\'d_' + k + '\').style.display=(+this.value===' + def + ')?\'none\':\'block\';cfgTabs()"><span class="val" id="v_' + k + '">' + (+v).toLocaleString('tr-TR') + '</span></div>'
+      + (ma < 1e6 ? '<div class="row" style="margin-top:4px"><input type="number" inputmode="decimal" min="' + mi + '" max="' + ma + '" step="any" placeholder="Rakamı yaz (ör. ' + (st<1 ? '1.61' : '5') + ')" style="flex:1" onchange="cfgType(\'' + k + '\', this.value);this.value=\'\'"><span class="mut">yaz</span></div>' : '')
       + (ma >= 1e6 ? '<div class="row" style="margin-top:4px"><input type="number" min="0" step="0.1" placeholder="Tutarı yaz (Mn ₺)" style="flex:1" onchange="cfgSet(\'' + k + '\', this.value*1e6, ' + mi + ', ' + ma + ');this.value=\'\'"><span class="mut">Mn ₺</span></div>' : '')
       + '<div class="mut" id="d_' + k + '" style="display:' + (+v===def ? 'none' : 'block') + ';color:#ff6b1a">Varsayılandan farklı (varsayılan: ' + def.toLocaleString('tr-TR') + ')</div>'
       + '<div style="margin-top:6px;font-size:12.5px;line-height:1.45;color:#a79e92;border-top:1px dashed var(--line);padding-top:6px">ℹ️ ' + long + '<br><small>Aralık: ' + mi.toLocaleString('tr-TR') + ' – ' + ma.toLocaleString('tr-TR') + '</small></div></div>';
@@ -249,6 +250,7 @@ function renderCfg(){
 }
 let cfgG = 'eko';
 function cfgSet(k, v, mi, ma){ const el = $('c_' + k); if (!el || !(v >= 0)) return; v = Math.min(ma, Math.max(mi, Math.round(v))); el.max = Math.max(+el.max, v); el.value = v; el.dispatchEvent(new Event('input')); }
+function cfgType(k, raw){ const el = $('c_' + k); let v = parseFloat(String(raw).replace(',', '.')); if (!el || !isFinite(v)) return; const st = +el.step || 1; v = Math.min(+el.max, Math.max(+el.min, Math.round(v/st)*st)); el.value = +v.toFixed(6); el.dispatchEvent(new Event('input')); }
 function cfgTabs(){
   const ch = {}; for (const [k,g,,,,,,def] of FIELDS){ const el = $('c_' + k); if (el && +el.value !== def) ch[g] = (ch[g]||0) + 1; }
   $('cfgTabs').innerHTML = Object.keys(GROUPS).filter(g => FIELDS.some(f => f[1]===g)).map(g => '<button class="' + (g===cfgG ? 'on' : '') + '" onclick="cfgPick(\'' + g + '\')">' + GROUPS[g] + (ch[g] ? '<i title="Varsayılandan farklı ayar">' + ch[g] + '</i>' : '') + '</button>').join('');
