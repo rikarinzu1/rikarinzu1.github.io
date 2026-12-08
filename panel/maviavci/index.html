@@ -25,6 +25,14 @@ button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:11px 18p
   <label>Kötü balık çıkma oranı (%)</label><small>Zehirli, satılmayan balon balığı. Bölüm 1'de iskelede solucanla gelen her vuruşta bu ihtimalle çıkar. 0 = hiç çıkmaz, 100 = her seferinde.</small>
   <div class="row"><input type="range" data-k="balonPct" min="0" max="100" step="1"><input type="number" data-k="balonPct" min="0" max="100" step="1"></div>
  </div>
+ <div class="card"><h2>Bölüm 2 · Mahalle · Kemal</h2><p>Çocukluk arkadaşı Kemal'in günlük ücreti ve kapasitesi.</p>
+  <label>Günlük ücret (₺)</label><small>Kemal'i bir gün çağırmanın bedeli. Varsayılan 250.</small>
+  <div class="row"><input type="range" data-k="kemalUcret" min="0" max="5000" step="10"><input type="number" data-k="kemalUcret" min="0" max="1000000" step="10"></div>
+  <label>Bir günde en fazla balık</label><small>Kemal bir çağrıda bu kadar balık tutar, sonra yeniden çağırmak gerekir. Varsayılan 6.</small>
+  <div class="row"><input type="range" data-k="kemalLimit" min="1" max="30" step="1"><input type="number" data-k="kemalLimit" min="1" max="50" step="1"></div>
+  <label>Kemal'in kovası (başlangıç)</label><small>Kova dolunca satılana kadar bekler. Dükkândaki yükseltmeler bunun üstüne eklenir. Varsayılan 3.</small>
+  <div class="row"><input type="range" data-k="kemalKova" min="1" max="20" step="1"><input type="number" data-k="kemalKova" min="1" max="30" step="1"></div>
+ </div>
  <div class="bar"><button id="defBtn">Varsayılana döndür</button><button class="red" id="saveBtn">Kaydet ve yayınla</button></div>
 </div>
 <p id="msg"></p>
@@ -35,14 +43,14 @@ button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:11px 18p
 const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
 const ALLOWED = ['destek@izeagames.com'];
 const DOC = ['config', 'mavi-avci'];
-const DEF = { startMoney: 150, balonPct: 20 };
+const DEF = { startMoney: 150, balonPct: 20, kemalUcret: 250, kemalLimit: 6, kemalKova: 3 };
 let cfg = { ...DEF }, db, user;
 const $ = s => document.querySelector(s), all = k => document.querySelectorAll(k ? `[data-k="${k}"]` : '[data-k]');
 const msg = t => { $('#msg').textContent = t; };
 const render = () => all().forEach(el => el.value = cfg[el.dataset.k]);
 all().forEach(el => el.oninput = () => {
   const k = el.dataset.k; if (el.value === '') return;
-  cfg[k] = Math.min(+el.parentNode.querySelector('[type=number]').max, Math.max(0, +el.value));
+  const nb = el.parentNode.querySelector('[type=number]'); cfg[k] = Math.min(+nb.max, Math.max(+nb.min, +el.value));
   all(k).forEach(o => { if (o !== el) o.value = cfg[k]; }); msg('Kaydedilmemiş değişiklik var');
 });
 $('#defBtn').onclick = () => { cfg = { ...DEF }; render(); msg('Varsayılanlar yüklendi, kaydetmeyi unutma'); };
