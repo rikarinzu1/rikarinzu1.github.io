@@ -2,29 +2,60 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cihan Devleti – Şimdi Yükle</title>
-<meta name="description" content="Cihan Devleti: kendi devletini kur, yönet ve büyüt. App Store'da ücretsiz.">
-<meta property="og:title" content="Cihan Devleti – Şimdi Yükle">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cihan Devleti – Türkiye'den dünyaya strateji</title>
+<meta name="description" content="Türkiye'yi sen yönet, dünyayı Birliğin altında topla! Cihan Devleti App Store'da ücretsiz.">
+<meta property="og:title" content="Cihan Devleti – Türkiye'yi sen yönet!">
+<meta property="og:description" content="Ekonomini büyüt, ordunu kur, dünyayı Birliğin altında topla. App Store'da ücretsiz.">
 <meta property="og:image" content="https://izeagames.com/cihan-poster.jpg">
+<meta name="apple-itunes-app" content="app-id=6840445434">
+<link rel="icon" href="/cihan/icon.png">
 <style>
-  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-       background:#1b1f2a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-  img{width:100%;max-width:420px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
-  h1{font-size:26px;margin:20px 0 8px}
-  p{opacity:.85;margin:0 0 22px}
-  a.btn{display:inline-block;background:#f59e0b;color:#1b1f2a;font-weight:700;font-size:18px;padding:14px 28px;border-radius:12px;text-decoration:none}
-  small{display:block;margin-top:14px;opacity:.6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1f4fa8 0%,#0d2257 45%,#060d24 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px 18px calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:440px;margin:0 auto}
+.head{display:flex;align-items:center;gap:14px;text-align:left;margin:4px 0 18px}
+.head img{width:72px;height:72px;border-radius:17px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.head b{display:block;font-size:24px}.head i{display:block;font-style:normal;color:#ffd166;font-size:14px;font-weight:600;margin-top:3px}
+h1{font-size:30px;line-height:1.15;margin:0 0 16px}h1 span{color:#ffd166}
+video{width:100%;max-width:300px;border-radius:20px;border:3px solid #e9b949;box-shadow:0 14px 40px rgba(0,0,0,.5);background:#000;display:block;margin:0 auto 20px}
+.btn{display:block;width:100%;background:linear-gradient(180deg,#ffe08a,#f0b429);color:#1b1300;font-weight:800;font-size:20px;padding:17px 20px;border-radius:16px;text-decoration:none;box-shadow:0 5px 0 #b07c10}
+.free{margin-top:10px;font-size:14px;opacity:.75}
+ul{list-style:none;padding:0;margin:22px 0 0;text-align:left;font-size:16px;line-height:1.45}
+li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-bottom:8px}
+.ig{display:none;margin:14px 0 0;background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.5);border-radius:12px;padding:12px;font-size:14px;line-height:1.4}
+.foot{margin-top:22px;font-size:12px;opacity:.5}
 </style>
 </head>
 <body>
-  <img src="/cihan-poster.jpg" alt="Cihan Devleti">
-  <h1>Cihan Devleti</h1>
-  <p>Kendi devletini kur, yönet ve cihana hükmet!</p>
-  <a class="btn" id="go" href="https://apps.apple.com/app/id6840445434">App Store'dan Şimdi Yükle</a>
-  <small>App Store'a yönlendiriliyorsun…</small>
+<div class="wrap">
+  <div class="head"><img src="/cihan/icon.png" alt=""><div><b>Cihan Devleti</b><i>Türkiye'den dünyaya strateji</i></div></div>
+  <h1>Türkiye'yi sen yönet,<br><span>dünyayı Birliğin altında topla!</span></h1>
+  <video src="/cihan-tanitim.mp4" poster="/cihan-tanitim-poster.jpg" autoplay muted loop playsinline></video>
+  <a class="btn" id="go" href="https://apps.apple.com/tr/app/id6840445434">App Store'dan Ücretsiz İndir</a>
+  <div class="free">iPhone ve iPad için · Ücretsiz</div>
+  <div class="ig" id="ig">Buton açılmazsa sağ üstteki <b>⋯</b> menüsünden <b>“Tarayıcıda aç”</b> seç.</div>
+  <ul>
+    <li>📈 14 sektörle ekonomini büyüt, ihracat yap, maden ara</li>
+    <li>⚔️ Ordunu kur, savaş aç, ittifak ve pakt kur</li>
+    <li>🌍 150 ülkeyle diplomasi yap, dünyayı Birliğin altında topla</li>
+  </ul>
+  <div class="foot">© IZEA Games</div>
+</div>
 <script>
-  setTimeout(function(){ location.href = "https://apps.apple.com/app/id6840445434"; }, 1200);
+(function(){
+  var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),
+      inApp=/Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|Line\//i.test(ua),
+      web='https://apps.apple.com/tr/app/id6840445434', store='itms-apps://apps.apple.com/tr/app/id6840445434';
+  var b=document.getElementById('go');
+  if(inApp) document.getElementById('ig').style.display='block';
+  b.addEventListener('click',function(e){
+    if(!ios) return;               // masaüstü/Android: normal web bağlantısı
+    e.preventDefault();
+    var t=Date.now(); location.href=store;   // App Store uygulamasını doğrudan aç
+    setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1500);
+  });
+})();
 </script>
 </body>
 </html>
