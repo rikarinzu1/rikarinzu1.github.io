@@ -33,7 +33,7 @@ li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-
   <h1>Türkiye'yi sen yönet,<br><span>dünyayı Birliğin altında topla!</span></h1>
   <video src="/cihan-tanitim.mp4" poster="/cihan-tanitim-poster.jpg" autoplay muted loop playsinline></video>
   <a class="btn" id="go" href="https://apps.apple.com/tr/app/id6840445434">App Store'dan Ücretsiz İndir</a>
-  <div class="free">iPhone ve iPad için · Ücretsiz</div>
+  <div class="free">App Store\'a yönlendiriliyorsun…</div>
   <div class="ig" id="ig">Buton açılmazsa sağ üstteki <b>⋯</b> menüsünden <b>“Tarayıcıda aç”</b> seç.</div>
   <ul>
     <li>📈 14 sektörle ekonomini büyüt, ihracat yap, maden ara</li>
@@ -49,12 +49,13 @@ li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-
       web='https://apps.apple.com/tr/app/id6840445434', store='itms-apps://apps.apple.com/tr/app/id6840445434';
   var b=document.getElementById('go');
   if(inApp) document.getElementById('ig').style.display='block';
-  b.addEventListener('click',function(e){
-    if(!ios) return;               // masaüstü/Android: normal web bağlantısı
-    e.preventDefault();
-    var t=Date.now(); location.href=store;   // App Store uygulamasını doğrudan aç
-    setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1500);
-  });
+  function open(){
+    if(!ios){ location.href=web; return; }   // masaüstü/Android: App Store web sayfası
+    var t=Date.now(); location.href=store;   // iPhone/iPad: App Store uygulamasını doğrudan aç
+    setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1200);
+  }
+  b.addEventListener('click',function(e){ e.preventDefault(); open(); });
+  setTimeout(open,1000);                     // 1 sn sonra kendiliğinden App Store'a yönlendir
 })();
 </script>
 </body>
