@@ -30,6 +30,17 @@ nav.solid{background:rgba(0,0,0,.85);backdrop-filter:blur(12px);-webkit-backdrop
 /* HERO */
 .hero{position:relative;height:100vh;min-height:640px;max-height:900px;display:flex;align-items:flex-end;overflow:hidden}
 .hero video,.hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.slide{position:absolute;inset:0;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;z-index:0}
+.slide.on{opacity:1;visibility:visible;transition:opacity .9s ease;z-index:1}
+.slide .in{transform:translateY(18px);transition:transform .9s ease}.slide.on .in{transform:none}
+.dots{position:absolute;left:0;bottom:34px;z-index:5;display:flex;gap:10px}
+.dots button{background:none;border:0;padding:8px 0;cursor:pointer;display:flex;flex-direction:column;gap:7px;align-items:flex-start;font-size:11px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.55);text-transform:uppercase}
+.dots button i{display:block;width:64px;height:3px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
+.dots button i:after{content:"";position:absolute;inset:0;background:var(--or);transform:scaleX(0);transform-origin:left}
+.dots button.on{color:#fff}.dots button.on i:after{animation:prog var(--dur,9s) linear forwards}
+.hero.paused .dots button.on i:after{animation-play-state:paused}
+@keyframes prog{to{transform:scaleX(1)}}
+.hero .in{padding-bottom:110px!important}
 .shade:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.55) 45%,rgba(0,0,0,.1) 75%),linear-gradient(0deg,#000 0,transparent 35%)}
 .hero .in{position:relative;z-index:2;padding-bottom:80px;max-width:760px}
 .kick{font-size:13px;font-weight:800;letter-spacing:.25em;color:var(--or);text-transform:uppercase}
@@ -101,6 +112,7 @@ footer a:hover{color:#fff}
   .px{padding-left:22px;padding-right:22px}
   nav{height:64px}.links a.h{display:none}.logo{font-size:21px}
   .hero{min-height:600px}.hero .in,.pane .in{padding-bottom:44px}
+  .hero .in{padding-bottom:84px!important}.dots{bottom:22px}.dots button i{width:48px}
   .hero p,.pane p{font-size:16px}
   .shade:before{background:linear-gradient(0deg,rgba(0,0,0,.95) 0,rgba(0,0,0,.6) 50%,rgba(0,0,0,.2) 100%)}
   .num{display:none}.pane{min-height:600px}
@@ -129,20 +141,38 @@ footer a:hover{color:#fff}
 </nav>
 
 <!-- HERO: newest release -->
-<header class="hero shade">
-  <img class="bgimg" src="survivor-poster.jpg" alt="">
-  <video src="survivor-fragman.mp4" autoplay muted loop playsinline poster="survivor-poster.jpg"></video>
-  <div class="in px">
-    <div class="kick" data-tr="Yeni çıktı · IZEA Games" data-en="Just released · IZEA Games">Yeni çıktı · IZEA Games</div>
-    <h1 class="big" lang="en">Survivor<br>IDLE</h1>
-    <p data-tr="Tek parmakla hareket et, saldırılar otomatik. Canavar dalgalarına dayan, efsanevi silahları evrimleştir, dev bosslarla savaş." data-en="Move with one finger, attacks are automatic. Survive monster waves, evolve legendary weapons and fight giant bosses.">Tek parmakla hareket et, saldırılar otomatik. Canavar dalgalarına dayan, efsanevi silahları evrimleştir, dev bosslarla savaş.</p>
-    <div class="ap">
-      <img src="survivor.png" alt="Survivor IDLE">
-      <a class="b1" href="https://apps.apple.com/app/id6840057828" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
-      <button class="b2 play" data-video="survivor-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
+<header class="hero" id="hero">
+  <div class="slide shade on" data-dur="9000">
+    <img class="bgimg" src="survivor-poster.jpg" alt="">
+    <video src="survivor-fragman.mp4" autoplay muted loop playsinline poster="survivor-poster.jpg"></video>
+    <div class="in px">
+      <div class="kick" data-tr="Yeni çıktı · IZEA Games" data-en="Just released · IZEA Games">Yeni çıktı · IZEA Games</div>
+      <h1 class="big" lang="en">Survivor<br>IDLE</h1>
+      <p data-tr="Tek parmakla hareket et, saldırılar otomatik. Canavar dalgalarına dayan, efsanevi silahları evrimleştir, dev bosslarla savaş." data-en="Move with one finger, attacks are automatic. Survive monster waves, evolve legendary weapons and fight giant bosses.">Tek parmakla hareket et, saldırılar otomatik. Canavar dalgalarına dayan, efsanevi silahları evrimleştir, dev bosslarla savaş.</p>
+      <div class="ap">
+        <img src="survivor.png" alt="Survivor IDLE">
+        <a class="b1" href="https://apps.apple.com/app/id6840057828" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
+        <button class="b2 play" data-video="survivor-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
+      </div>
     </div>
+    <div class="num">01</div>
   </div>
-  <div class="num">01</div>
+  <div class="slide shade" data-dur="9000">
+    <img class="bgimg" src="cihan-poster.jpg" alt="" style="object-position:center 40%">
+    <video data-src="cihan-fragman.mp4" muted loop playsinline preload="none" poster="cihan-poster.jpg" style="object-position:center 40%"></video>
+    <div class="in px">
+      <div class="kick" data-tr="Stüdyomuzun en büyük projesi · Yayında" data-en="Our biggest project · Out now">Stüdyomuzun en büyük projesi · Yayında</div>
+      <h1 class="big" lang="tr">Cihan<br>Devleti</h1>
+      <p data-tr="Partini kur, seçimi kazan, Türkiye'yi yönet ve tüm dünyaya açıl. Diplomasi, ittifaklar, ordu ve ekonomi; her kararın ülkenin kaderini belirler." data-en="Found your party, win the election, govern Türkiye and expand across the world. Diplomacy, alliances, army and economy — every decision shapes your nation's fate.">Partini kur, seçimi kazan, Türkiye'yi yönet ve tüm dünyaya açıl. Diplomasi, ittifaklar, ordu ve ekonomi; her kararın ülkenin kaderini belirler.</p>
+      <div class="ap">
+        <img src="cihan.png" alt="Cihan Devleti">
+        <a class="b1" href="https://apps.apple.com/app/id6840445434" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
+        <button class="b2 play" data-video="cihan-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
+      </div>
+    </div>
+    <div class="num">02</div>
+  </div>
+  <div class="dots px" id="dots"></div>
 </header>
 
 <!-- GAMES (tabs) -->
@@ -332,8 +362,30 @@ footer a:hover{color:#fff}
   tabs.forEach(function(t){t.onclick=function(){show(t.dataset.t);try{history.replaceState(null,'','#'+t.dataset.t);}catch(e){}};});
   var h=location.hash.slice(1);if(['survivor','santiye','popit','tasty','cihan','hakem','toplu','maviavci'].indexOf(h)>-1)show(h,true);
 
+  var m=document.getElementById('modal');
+  // hero slideshow
+  (function(){
+    var hero=document.getElementById('hero'),sl=[].slice.call(hero.querySelectorAll('.slide')),dw=document.getElementById('dots'),i=0,t=null,ds=[];
+    var names=['Survivor IDLE','Cihan Devleti'],langs=['en','tr'];
+    sl.forEach(function(s,k){var d=document.createElement('button');d.type='button';d.setAttribute('aria-label',names[k]||('0'+(k+1)));
+      d.innerHTML='<span lang="'+(langs[k]||'en')+'">'+('0'+(k+1))+' · '+(names[k]||'')+'</span><i></i>';d.onclick=function(){go(k,true);};dw.appendChild(d);ds.push(d);});
+    function vid(s,play){var v=s.querySelector('video');if(!v)return;
+      if(play){if(!v.getAttribute('src')&&v.dataset.src)v.src=v.dataset.src;try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
+      else v.pause();}
+    function go(k){i=(k+sl.length)%sl.length;
+      sl.forEach(function(s,n){s.classList.toggle('on',n===i);vid(s,n===i);});
+      ds.forEach(function(d,n){d.classList.remove('on');void d.offsetWidth;if(n===i)d.classList.add('on');});
+      var dur=+sl[i].dataset.dur||9000;dw.style.setProperty('--dur',dur+'ms');
+      clearTimeout(t);t=setTimeout(next,dur);}
+    function next(){if(document.hidden||m.classList.contains('on')){t=setTimeout(next,1500);return;}go(i+1);}
+    // swipe on phones
+    var x0=null;hero.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+    hero.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)go(i+(dx<0?1:-1));},{passive:true});
+    go(0);
+  })();
+
   // trailer modal
-  var m=document.getElementById('modal'),mv=document.getElementById('mv');
+  var mv=document.getElementById('mv');
   document.querySelectorAll('[data-video]').forEach(function(el){el.addEventListener('click',function(){mv.src=el.dataset.video;m.classList.add('on');mv.play().catch(function(){});});});
   function close(){mv.pause();mv.removeAttribute('src');mv.load();m.classList.remove('on');}
   m.querySelector('.x').onclick=close;m.onclick=function(e){if(e.target===m)close();};
