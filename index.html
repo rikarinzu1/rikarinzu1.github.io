@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IZEA Games — Mobil Oyunlar</title>
-<meta name="description" content="IZEA Games: Survivor IDLE, Şantiye Holding, Pop It!, Tasty Tycoon, Cihan Devleti ve yakında Hakem Heyeti ile Toplu Taşıma. Bağımsız mobil oyun stüdyosu.">
+<meta name="description" content="IZEA Games: Survivor IDLE, Şantiye Holding, Pop It!, Tasty Tycoon, Cihan Devleti ve yakında Hakem Heyeti, Toplu Taşıma ile Mavi Avcı. Bağımsız mobil oyun stüdyosu.">
 <meta property="og:title" content="IZEA Games">
 <meta property="og:description" content="Bağımsız mobil oyun stüdyosu · Independent mobile game studio">
 <meta property="og:image" content="https://izeagames.com/survivor-poster.jpg">
@@ -113,6 +113,7 @@ footer a:hover{color:#fff}
   .contact{padding:80px 22px}footer{padding:24px 22px}
 }
 .toplu{background:radial-gradient(circle at 75% 50%,#06505a 0,#000 62%)!important}
+.mavi{background:radial-gradient(circle at 75% 50%,#073f7a 0,#000 62%)!important}
 </style>
 </head>
 <body>
@@ -159,6 +160,7 @@ footer a:hover{color:#fff}
     <button class="tab" role="tab" aria-selected="false" data-t="cihan"><img src="cihan.png" alt=""><div><b>Cihan Devleti</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
     <button class="tab" role="tab" aria-selected="false" data-t="hakem"><img src="hakem.png" alt=""><div><b>Hakem Heyeti</b><small class="y" data-tr="● YAKINDA" data-en="● COMING SOON">● YAKINDA</small></div></button>
     <button class="tab" role="tab" aria-selected="false" data-t="toplu"><div class="gl">🚐</div><div><b>Toplu Taşıma</b><small class="y" data-tr="● YAKINDA" data-en="● COMING SOON">● YAKINDA</small></div></button>
+    <button class="tab" role="tab" aria-selected="false" data-t="maviavci"><div class="gl" style="background:#0a6fb8">🎣</div><div><b>Mavi Avcı</b><small class="y" data-tr="● ÇOK YAKINDA" data-en="● COMING VERY SOON">● ÇOK YAKINDA</small></div></button>
   </div>
 
   <div class="pane shade on" id="survivor" role="tabpanel" style="background-image:url(survivor-poster.jpg);background-position:center 30%">
@@ -258,6 +260,16 @@ footer a:hover{color:#fff}
     </div>
     <div class="num">07</div>
   </div>
+  <div class="pane cihan mavi" id="maviavci" role="tabpanel">
+    <div class="globe">🎣</div>
+    <div class="in px">
+      <span class="pill y" data-tr="ÇOK YAKINDA" data-en="COMING VERY SOON">ÇOK YAKINDA</span>
+      <h3 class="big">Mavi<br>Avcı</h3>
+      <p data-tr="Bir olta, bir kova ve büyük hayaller! Balık tut, sat, kazandığınla oltanı ve tekneni büyüt; kendi tezgâhından dükkâna ve balık restoranlarına uzanan işini kur." data-en="One rod, one bucket and big dreams! Catch fish, sell them, upgrade your rod and boat, and grow from your own stall to shops and fish restaurants.">Bir olta, bir kova ve büyük hayaller! Balık tut, sat, kazandığınla oltanı ve tekneni büyüt; kendi tezgâhından dükkâna ve balık restoranlarına uzanan işini kur.</p>
+      <div class="facts"><span data-tr="Balık tutma" data-en="Fishing">Balık tutma</span><span data-tr="Tekneler" data-en="Boats">Tekneler</span><span data-tr="Dükkân" data-en="Shop">Dükkân</span><span data-tr="Tycoon" data-en="Tycoon">Tycoon</span></div>
+    </div>
+    <div class="num">08</div>
+  </div>
 </section>
 
 <!-- TRAILERS -->
@@ -318,7 +330,7 @@ footer a:hover{color:#fff}
     if(scroll)document.getElementById('oyunlar').scrollIntoView();
   }
   tabs.forEach(function(t){t.onclick=function(){show(t.dataset.t);try{history.replaceState(null,'','#'+t.dataset.t);}catch(e){}};});
-  var h=location.hash.slice(1);if(['survivor','santiye','popit','tasty','cihan','hakem','toplu'].indexOf(h)>-1)show(h,true);
+  var h=location.hash.slice(1);if(['survivor','santiye','popit','tasty','cihan','hakem','toplu','maviavci'].indexOf(h)>-1)show(h,true);
 
   // trailer modal
   var m=document.getElementById('modal'),mv=document.getElementById('mv');
