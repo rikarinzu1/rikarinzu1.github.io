@@ -51,11 +51,16 @@ const DEF = {
   disastersOn: true, fireSummer: .07, fireMid: .02, fireWinter: .003, quake: .012, floodWet: .025, floodDry: .006,
   epidemicOn: true, epidemic: .012, rivalOn: true, rivalMin: 10, rivalMax: 18, rivalCap: 18, armyCapK: 0,
   electYears: 5, oppYears: 2, adMinutes: 5, adMult: 2, offlineHours: 4, ambVol: 1, ambGap: 9, minAppVer: 0, monthMin: 0, monthSecX: 0, tradeCdMin: 5, tradeCostK: 1, diziCdMin: 5, diziCostK: 1, aidCdMin: 5, aidCostK: 1, embCdMin: 5, embCostK: 1, coupOn: true, coupAt: 80, coupP: .3, allyK: 1, fwChance: .06, pactJoin: .35, revoltOn: true, revoltAt: 65, revoltP: .08, aggrWar: 25, aggrConq: 15, aggrCoal: 60, coalP: .25, truceM: 6, dailyMult: 1, questMult: 1,
-  minRent: .035, adTest: false, adFallback: true, invMinRel: 45, invCost: 3, invCD: 10, worldMinMem: 3, worldPass: 50, unlockSec: 35, unlockSvc: 10, unlockArmy: 10, unlockAsup: 3, unlockInst: 10, chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, newAdFree: 10, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' }
+  minRent: .035, adTest: false, adFallback: true, invMinRel: 45, invCost: 3, invCD: 10, worldMinMem: 3, worldPass: 50, unlockSec: 35, unlockSvc: 10, unlockArmy: 10, unlockAsup: 3, unlockInst: 10, chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, newAdFree: 10, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' },
+  evViyana: false, evViyanaStart: 0, evViyanaEnd: 0
 };
 const $ = s => document.querySelector(s);
 // [anahtar, başlık, açıklama, tür, min, max, adım, birim]
 const GROUPS = [
+ ['🏰 Etkinlikler', 'Tarih Odası etkinlikleri oyundaki "Etkinlik" sekmesinden açılır. Açık değilken sekmede açılışa geri sayım görünür. Açılış saati gelince etkinlik kendiliğinden açılır, bitiş saatinde kapanır. Her yeni açılış saati yeni bir online sıralama başlatır.', [
+  ['evViyana', 'II. Viyana Kuşatması (1683)', 'Kapalıyken sekmede "Çok yakında" yazar.', 't'],
+  ['evViyanaStart', 'Açılış zamanı', 'Bu saatten sonra oyuncular etkinliğe girebilir. Boş = hemen açılır.', 'dt'],
+  ['evViyanaEnd', 'Bitiş zamanı', 'Bu saatte etkinlik kapanır. Boş = süresiz açık kalır.', 'dt']]],
  ['⏱️ Oyun hızı ve başlangıç', 'Oyunun temel temposu. 1 oyun ayının kaç saniye sürdüğü bütün olay sıklıklarını da etkiler.', [
   ['monthSec', 'Bir oyun ayı (saniye)', 'Düşük = oyun hızlı akar. "Oyun hızı" bölümünde dakika seçiliyse o geçerli olur.', 'n', 2, 20, .5, 'sn'], ['startMoney', 'Başlangıç parası', 'Yeni başlayan oyuncunun hazinesi.', 'n', 0, 100000, 50, '₺'],
   ['offlineHours', 'Çevrimdışı kazanç sınırı', 'Oyun kapalıyken en fazla kaç saatlik gelir birikir.', 'n', 0, 48, 1, 'saat'], ['electYears', 'Seçim aralığı', 'Kaç yılda bir seçim yapılır.', 'n', 2, 10, 1, 'yıl'], ['oppYears', 'Muhalefet süresi', 'Seçim kaybedilince kaç yıl muhalefette kalınır.', 'n', 1, 5, 1, 'yıl']]],
@@ -96,20 +101,30 @@ const GROUPS = [
 let cfg = { ...DEF }, saved = '', db, user;
 function freq(p) { if (!p) return 'Hiç çıkmaz'; const s = ((+cfg.monthMin > 0) ? cfg.monthMin * 60 : (+cfg.monthSecX > 0) ? +cfg.monthSecX : cfg.monthSec) / p; return s < 60 ? `Ortalama ${Math.round(s)} saniyede bir` : s < 3600 ? `Ortalama ${(s / 60).toFixed(1).replace('.', ',')} dakikada bir` : `Ortalama ${(s / 3600).toFixed(1).replace('.', ',')} saatte bir`; }
 function render() {
-  $('#groups').innerHTML = GROUPS.map(([t, d, fs]) => `<div class="card"><h2>${t}</h2><p>${d}</p><div class="grid">${fs.map(([k, n, h, ty, mn, mx, st, u]) => ty === 't' ? `<div class="f tg"><label>${n}</label><input type="checkbox" data-k="${k}" ${cfg[k] ? 'checked' : ''}></div>` :
+  $('#groups').innerHTML = GROUPS.map(([t, d, fs]) => `<div class="card"><h2>${t}</h2><p>${d}</p><div class="grid">${fs.map(([k, n, h, ty, mn, mx, st, u]) => ty === 'dt' ? `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<div class="row"><input type="datetime-local" data-k="${k}" data-dt="1" value="${dtLocal(cfg[k])}" style="flex:1"><button class="gold" data-clr="${k}" style="padding:6px 10px">Temizle</button></div>${k === 'evViyanaStart' ? '<div class="hint" id="evStat"></div>' : ''}</div>` : ty === 't' ? `<div class="f tg"><label>${n}</label><input type="checkbox" data-k="${k}" ${cfg[k] ? 'checked' : ''}></div>` :
     `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<div class="row"><input type="range" min="${mn}" max="${mx}" step="${st}" value="${cfg[k]}" data-k="${k}"><input type="number" min="${mn}" max="${mx}" step="${st}" value="${ty === 'p' ? +(cfg[k] * 100).toFixed(2) : cfg[k]}" data-k="${k}" data-p="${ty === 'p' ? 1 : 0}"><span class="u">${ty === 'p' ? '%' : u || ''}</span></div>${ty === 'p' ? `<div class="hint" data-h="${k}">${freq(cfg[k])}</div>` : ''}</div>`).join('')}</div></div>`).join('') +
   `<div class="card"><h2>📰 Son dakika bandı</h2><p>Her satır bir haber. Oyundaki kayan "SON DAKİKA" bandına eklenir.</p><textarea id="news">${(cfg.news || []).join('\n')}</textarea></div>
   <div class="card"><h2>📢 Oyuncuya duyuru</h2><p>Oyuncu oyunu açınca bir kez gösterilir. Yeni bir duyuru için kimliği değiştir (örneğin duyuru-2).</p><div class="grid"><div class="f"><label>Duyuru kimliği</label><input type="text" id="aId" value="${cfg.announce.id || ''}"></div><div class="f"><label>Başlık</label><input type="text" id="aTitle" value="${cfg.announce.title || ''}"></div></div><br><textarea id="aText" placeholder="Duyuru metni (boş bırakırsan gösterilmez)">${cfg.announce.text || ''}</textarea></div>`;
   document.querySelectorAll('[data-k]').forEach(el => el.oninput = () => {
-    const k = el.dataset.k; let v = el.type === 'checkbox' ? el.checked : +el.value; if (el.dataset.p === '1') v = v / 100; cfg[k] = v;
+    const k = el.dataset.k; let v = el.type === 'checkbox' ? el.checked : el.dataset.dt ? (el.value ? new Date(el.value).getTime() : 0) : +el.value; if (el.dataset.p === '1') v = v / 100; cfg[k] = v;
     document.querySelectorAll(`[data-k="${k}"]`).forEach(o => { if (o !== el && o.type !== 'checkbox') o.value = o.dataset.p === '1' ? +(v * 100).toFixed(2) : v; });
     document.querySelectorAll('[data-h]').forEach(hh => hh.textContent = freq(cfg[hh.dataset.h])); mark();
   });
+  document.querySelectorAll('[data-clr]').forEach(bt => bt.onclick = () => { cfg[bt.dataset.clr] = 0; render(); });
+  evStat();
   ['news', 'aId', 'aTitle', 'aText'].forEach(id => $('#' + id).oninput = () => { collect(); mark(); });
   mark();
 }
+function dtLocal(ms) { if (!ms) return ''; const d = new Date(+ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+function evStat() {
+  const el = document.getElementById('evStat'); if (!el) return; const n = Date.now(), a = +cfg.evViyanaStart || 0, b = +cfg.evViyanaEnd || 0;
+  const left = ms => { const m = Math.round(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + ' gün ' : '') + (h ? h + ' saat ' : '') + (m % 60) + ' dk'; };
+  el.textContent = !cfg.evViyana ? 'Durum: kapalı (sekmede "Çok yakında")' : b && n >= b ? 'Durum: sona erdi' : a && n < a ? 'Durum: açılışa ' + left(a - n) + ' var (sekmede geri sayım)' : 'Durum: ŞU AN AÇIK' + (b ? ' · bitişe ' + left(b - n) : '');
+  if (saved && JSON.stringify(cfg) !== saved) el.textContent += ' · kaydetmeden oyuna yansımaz';
+}
+setInterval(evStat, 15000);
 function collect() { cfg.news = $('#news').value.split('\n').map(s => s.trim()).filter(Boolean); cfg.announce = { id: $('#aId').value.trim(), title: $('#aTitle').value.trim(), text: $('#aText').value.trim() }; }
-function mark() { $('#dirty').textContent = JSON.stringify(cfg) !== saved ? 'Kaydedilmemiş değişiklikler var' : ''; }
+function mark() { $('#dirty').textContent = JSON.stringify(cfg) !== saved ? 'Kaydedilmemiş değişiklikler var' : ''; evStat(); }
 function msg(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(m._t); m._t = setTimeout(() => m.style.display = 'none', 2600); }
 const PRESETS = { calm: { evEvent: .03, evPhone: .03, evCrisis: .01, evPoach: .01, fireSummer: .03, quake: .005, floodWet: .01, epidemic: .005, chatRate: .08, feudRate: .5, escalate: .1, decGap: 120, chatGap: 90 },
   normal: { evEvent: .05, evPhone: .04, evCrisis: .03, evPoach: .03, fireSummer: .07, quake: .012, floodWet: .025, epidemic: .012, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, chatGap: 45 },
