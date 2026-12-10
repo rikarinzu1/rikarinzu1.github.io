@@ -37,6 +37,10 @@ button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:11px 18p
   <label>Sami Reis'in teknesinin fiyatı (₺)</label><small>Dükkân aşamasında oyuncunun parası bu kadar olunca Sami Reis teknesini teklif eder. Alınca Bölüm 4 başlar. Varsayılan 30.000.</small>
   <div class="row"><input type="range" data-k="samiFiyat" min="5000" max="200000" step="1000"><input type="number" data-k="samiFiyat" min="0" max="10000000" step="500"></div>
  </div>
+ <div class="card"><h2>Bölüm 5 · Ulusal</h2><p>Soğuk hava deposu ve işleme tesisi: bölüm 5'e geçmek için gereken para.</p>
+  <label>Soğuk hava deposunun fiyatı (₺)</label><small>Bölgenin birincisi olan oyuncunun parası bu kadar olunca depoyu kurabilir. Kurunca Bölüm 5 başlar. Varsayılan 2.500.000.</small>
+  <div class="row"><input type="range" data-k="depoFiyat" min="100000" max="10000000" step="50000"><input type="number" data-k="depoFiyat" min="0" max="100000000" step="10000"></div>
+ </div>
  <div class="bar"><button id="defBtn">Varsayılana döndür</button><button class="red" id="saveBtn">Kaydet ve yayınla</button></div>
 </div>
 <p id="msg"></p>
@@ -47,7 +51,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:11px 18p
 const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
 const ALLOWED = ['destek@izeagames.com'];
 const DOC = ['config', 'mavi-avci'];
-const DEF = { startMoney: 150, balonPct: 20, kemalUcret: 250, kemalLimit: 6, kemalKova: 3, samiFiyat: 30000 };
+const DEF = { startMoney: 150, balonPct: 20, kemalUcret: 250, kemalLimit: 6, kemalKova: 3, samiFiyat: 30000, depoFiyat: 2500000 };
 let cfg = { ...DEF }, db, user;
 const $ = s => document.querySelector(s), all = k => document.querySelectorAll(k ? `[data-k="${k}"]` : '[data-k]');
 const msg = t => { $('#msg').textContent = t; };
