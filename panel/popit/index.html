@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Pop It! · Kontrol Paneli</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+body{background:#2b1838;color:#eef6fb;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#1e1028}header h1{font-size:18px;flex:1}header small{color:#9fc0d4;font-size:12px}
+main{max-width:640px;margin:0 auto;padding:18px}
+.card{background:#3d2450;border-radius:14px;padding:16px;margin-bottom:14px}.card h2{font-size:16px;color:#f3dca6;margin-bottom:6px}
+p,.card small{font-size:13px;color:#b9d3e2;line-height:1.45}
+label{display:block;font-weight:800;margin:14px 0 2px}
+.row{display:flex;gap:10px;align-items:center;margin-top:6px}.row input[type=range]{flex:1;accent-color:#ff5a3c}
+.row input[type=number]{width:96px;background:#062c42;color:#fff;border:1px solid #ffffff33;border-radius:8px;padding:8px;font-weight:800}
+button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:#2c6a8c;color:#fff}.red{background:#ff5a3c}
+.bar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.hidden{display:none}
+#msg{text-align:center;color:#f3dca6;font-weight:800;min-height:22px}
+</style></head><body>
+<header><h1>IZEA Games · Pop It! Paneli</h1><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
+<main>
+<div class="card" id="login"><h2>Yönetici girişi</h2><p>Sadece destek@izeagames.com hesabıyla girilebilir.</p><br><button class="red" id="inBtn">Google ile giriş yap</button></div>
+<div id="app" class="hidden">
+ <div class="card"><h2>Geçiş reklamı</h2><p>"Kaydet ve yayınla"ya basınca oyun bir sonraki açılışta yeni değerleri alır. Bu ayarlar 1.0.3 ve sonraki iOS sürümlerinde çalışır. Son kayıt: <b id="last">—</b></p>
+  <label>Kaç turda bir reklam</label><small>Biten her tur sayılır ("Tekrar Oyna" da "Devam" da). Sayaç kaydedildiği için kısa oturumlar birikir. 0 = geçiş reklamı hiç çıkmaz. Varsayılan 3.</small>
+  <div class="row"><input type="range" data-k="interEvery" min="0" max="10" step="1"><input type="number" data-k="interEvery" min="0" max="50" step="1"></div>
+  <label>İki reklam arası en az (saniye)</label><small>Tur sayısı dolsa bile son reklamdan bu kadar süre geçmeden yenisi çıkmaz. Varsayılan 90.</small>
+  <div class="row"><input type="range" data-k="interGap" min="0" max="600" step="10"><input type="number" data-k="interGap" min="0" max="3600" step="10"></div>
+ </div>
+ <div class="card"><h2>Ödüllü reklam</h2><p>Oyuncu "2x Al (Reklam)" düğmesine bastığında çıkar; panelden ayarı yoktur.</p></div>
+ <div class="bar"><button id="defBtn">Varsayılana döndür</button><button class="red" id="saveBtn">Kaydet ve yayınla</button></div>
+</div>
+<p id="msg"></p>
+</main>
+<script src="../fb.js"></script>
+<script>
+(async () => {
+const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
+const ALLOWED = ['destek@izeagames.com'];
+const DOC = ['config', 'pop-it'];
+const DEF = { interEvery: 3, interGap: 90 };
+let cfg = { ...DEF }, db, user;
+const $ = s => document.querySelector(s), all = k => document.querySelectorAll(k ? `[data-k="${k}"]` : '[data-k]');
+const msg = t => { $('#msg').textContent = t; };
+const render = () => all().forEach(el => el.value = cfg[el.dataset.k]);
+all().forEach(el => el.oninput = () => {
+  const k = el.dataset.k; if (el.value === '') return;
+  const nb = el.parentNode.querySelector('[type=number]'); cfg[k] = Math.min(+nb.max, Math.max(+nb.min, +el.value));
+  all(k).forEach(o => { if (o !== el) o.value = cfg[k]; }); msg('Kaydedilmemiş değişiklik var');
+});
+$('#defBtn').onclick = () => { cfg = { ...DEF }; render(); msg('Varsayılanlar yüklendi, kaydetmeyi unutma'); };
+// Firebase ayarı ana panel sayfasından okunur
+const t = await (await fetch('../index.html', { cache: 'no-store' })).text(), m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/), fb = {};
+if (m) for (const x of m[1].matchAll(/(\w+)\s*:\s*'([^']*)'/g)) fb[x[1]] = x[2];
+if (!fb.apiKey) { msg('Firebase yapılandırması okunamadı.'); return; }
+const app = initializeApp(fb, 'popit-panel'), auth = getAuth(app); db = getFirestore(app);
+$('#inBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => msg('Giriş başarısız: ' + e.code));
+$('#outBtn').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  user = u; $('#outBtn').classList.toggle('hidden', !u); $('#who').textContent = u ? u.email : '';
+  $('#login').classList.toggle('hidden', !!u); $('#app').classList.add('hidden');
+  if (!u) return;
+  if (!ALLOWED.includes(u.email)) { msg('Bu hesabın yetkisi yok'); signOut(auth); return; }
+  try {
+    const s = await getDoc(doc(db, ...DOC));
+    if (s.exists()) { const d = s.data(); cfg = { ...DEF, ...JSON.parse(d.json || '{}') }; $('#last').textContent = new Date(d.updatedAt).toLocaleString('tr-TR'); }
+  } catch (e) { msg('Ayarlar okunamadı: ' + e.code); return; }
+  render(); $('#app').classList.remove('hidden');
+});
+$('#saveBtn').onclick = async () => {
+  try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); $('#last').textContent = new Date(now).toLocaleString('tr-TR'); msg('✅ Kaydedildi ve yayınlandı'); }
+  catch (e) { msg('Kaydedilemedi: ' + e.code); }
+};
+})();
+</script></body></html>
