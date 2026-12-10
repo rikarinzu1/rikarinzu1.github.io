@@ -52,7 +52,7 @@ const DEF = {
   epidemicOn: true, epidemic: .012, rivalOn: true, rivalMin: 10, rivalMax: 18, rivalCap: 18, armyCapK: 0,
   electYears: 5, oppYears: 2, adMinutes: 5, adMult: 2, offlineHours: 4, ambVol: 1, ambGap: 9, minAppVer: 0, monthMin: 0, monthSecX: 0, tradeCdMin: 5, tradeCostK: 1, diziCdMin: 5, diziCostK: 1, aidCdMin: 5, aidCostK: 1, embCdMin: 5, embCostK: 1, coupOn: true, coupAt: 80, coupP: .3, allyK: 1, fwChance: .06, pactJoin: .35, revoltOn: true, revoltAt: 65, revoltP: .08, aggrWar: 25, aggrConq: 15, aggrCoal: 60, coalP: .25, truceM: 6, dailyMult: 1, questMult: 1,
   minRent: .035, adTest: false, adFallback: true, invMinRel: 45, invCost: 3, invCD: 10, worldMinMem: 3, worldPass: 50, unlockSec: 35, unlockSvc: 10, unlockArmy: 10, unlockAsup: 3, unlockInst: 10, chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, newAdFree: 10, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' },
-  evViyana: false, evViyanaStart: 0, evViyanaEnd: 0, evFreeTries: 1, evBoard: ''
+  evViyana: false, evViyanaStart: 0, evViyanaEnd: 0, evAnkara: false, evAnkaraStart: 0, evAnkaraEnd: 0, evFreeTries: 1, evBoard: ''
 };
 const $ = s => document.querySelector(s);
 // [anahtar, başlık, açıklama, tür, min, max, adım, birim]
@@ -61,6 +61,9 @@ const GROUPS = [
   ['evViyana', 'II. Viyana Kuşatması (1683)', 'Kapalıyken sekmede "Çok yakında" yazar.', 't'],
   ['evViyanaStart', 'Açılış zamanı', 'Bu saatten sonra oyuncular etkinliğe girebilir. Boş = hemen açılır.', 'dt'],
   ['evViyanaEnd', 'Bitiş zamanı', 'Bu saatte etkinlik kapanır. Boş = süresiz açık kalır.', 'dt'],
+  ['evAnkara', 'Ankara Savaşı (1402)', 'İkinci etkinlik. Viyana ile aynı anda açılabilir; ikisi de açıksa sekmede ikisi birden görünür.', 't'],
+  ['evAnkaraStart', 'Açılış zamanı (Ankara)', 'Bu saatten sonra oyuncular Ankara etkinliğine girebilir. Boş = hemen açılır.', 'dt'],
+  ['evAnkaraEnd', 'Bitiş zamanı (Ankara)', 'Bu saatte Ankara etkinliği kapanır. Boş = süresiz açık kalır.', 'dt'],
   ['evFreeTries', 'Günlük ücretsiz deneme', 'Her gün bu kadar ücretsiz deneme. Biten oyuncu "Reklam izle, 1 hak daha al" ile devam eder (reklamsız paketi olana reklamsız verilir).', 'n', 0, 10, 1, 'hak'],
   ['evBoard', 'Liste adı', 'Boş = kalıcı ana liste. TestFlight denemesi için "test" yaz, yayından önce tekrar boşalt; test süreleri ana listeye karışmaz.', 'tx']]],
  ['⏱️ Oyun hızı ve başlangıç', 'Oyunun temel temposu. 1 oyun ayının kaç saniye sürdüğü bütün olay sıklıklarını da etkiler.', [
@@ -103,7 +106,7 @@ const GROUPS = [
 let cfg = { ...DEF }, saved = '', db, user;
 function freq(p) { if (!p) return 'Hiç çıkmaz'; const s = ((+cfg.monthMin > 0) ? cfg.monthMin * 60 : (+cfg.monthSecX > 0) ? +cfg.monthSecX : cfg.monthSec) / p; return s < 60 ? `Ortalama ${Math.round(s)} saniyede bir` : s < 3600 ? `Ortalama ${(s / 60).toFixed(1).replace('.', ',')} dakikada bir` : `Ortalama ${(s / 3600).toFixed(1).replace('.', ',')} saatte bir`; }
 function render() {
-  $('#groups').innerHTML = GROUPS.map(([t, d, fs]) => `<div class="card"><h2>${t}</h2><p>${d}</p><div class="grid">${fs.map(([k, n, h, ty, mn, mx, st, u]) => ty === 'tx' ? `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<input type="text" maxlength="20" data-k="${k}" data-tx="1" value="${String(cfg[k] || '').replace(/"/g, '')}"></div>` : ty === 'dt' ? `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<div class="row"><input type="datetime-local" data-k="${k}" data-dt="1" value="${dtLocal(cfg[k])}" style="flex:1"><button class="gold" data-clr="${k}" style="padding:6px 10px">Temizle</button></div>${k === 'evViyanaStart' ? '<div class="hint" id="evStat"></div>' : ''}</div>` : ty === 't' ? `<div class="f tg"><label>${n}</label><input type="checkbox" data-k="${k}" ${cfg[k] ? 'checked' : ''}></div>` :
+  $('#groups').innerHTML = GROUPS.map(([t, d, fs]) => `<div class="card"><h2>${t}</h2><p>${d}</p><div class="grid">${fs.map(([k, n, h, ty, mn, mx, st, u]) => ty === 'tx' ? `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<input type="text" maxlength="20" data-k="${k}" data-tx="1" value="${String(cfg[k] || '').replace(/"/g, '')}"></div>` : ty === 'dt' ? `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<div class="row"><input type="datetime-local" data-k="${k}" data-dt="1" value="${dtLocal(cfg[k])}" style="flex:1"><button class="gold" data-clr="${k}" style="padding:6px 10px">Temizle</button></div>${k === 'evViyanaStart' ? '<div class="hint" id="evStat"></div>' : k === 'evAnkaraStart' ? '<div class="hint" id="evStatA"></div>' : ''}</div>` : ty === 't' ? `<div class="f tg"><label>${n}</label><input type="checkbox" data-k="${k}" ${cfg[k] ? 'checked' : ''}></div>` :
     `<div class="f"><label>${n}</label>${h ? `<small>${h}</small>` : ''}<div class="row"><input type="range" min="${mn}" max="${mx}" step="${st}" value="${cfg[k]}" data-k="${k}"><input type="number" min="${mn}" max="${mx}" step="${st}" value="${ty === 'p' ? +(cfg[k] * 100).toFixed(2) : cfg[k]}" data-k="${k}" data-p="${ty === 'p' ? 1 : 0}"><span class="u">${ty === 'p' ? '%' : u || ''}</span></div>${ty === 'p' ? `<div class="hint" data-h="${k}">${freq(cfg[k])}</div>` : ''}</div>`).join('')}</div></div>`).join('') +
   `<div class="card"><h2>📰 Son dakika bandı</h2><p>Her satır bir haber. Oyundaki kayan "SON DAKİKA" bandına eklenir.</p><textarea id="news">${(cfg.news || []).join('\n')}</textarea></div>
   <div class="card"><h2>📢 Oyuncuya duyuru</h2><p>Oyuncu oyunu açınca bir kez gösterilir. Yeni bir duyuru için kimliği değiştir (örneğin duyuru-2).</p><div class="grid"><div class="f"><label>Duyuru kimliği</label><input type="text" id="aId" value="${cfg.announce.id || ''}"></div><div class="f"><label>Başlık</label><input type="text" id="aTitle" value="${cfg.announce.title || ''}"></div></div><br><textarea id="aText" placeholder="Duyuru metni (boş bırakırsan gösterilmez)">${cfg.announce.text || ''}</textarea></div>`;
@@ -119,10 +122,12 @@ function render() {
 }
 function dtLocal(ms) { if (!ms) return ''; const d = new Date(+ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
 function evStat() {
-  const el = document.getElementById('evStat'); if (!el) return; const n = Date.now(), a = +cfg.evViyanaStart || 0, b = +cfg.evViyanaEnd || 0;
-  const left = ms => { const m = Math.round(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + ' gün ' : '') + (h ? h + ' saat ' : '') + (m % 60) + ' dk'; };
-  el.textContent = !cfg.evViyana ? 'Durum: kapalı (sekmede "Çok yakında")' : b && n >= b ? 'Durum: sona erdi' : a && n < a ? 'Durum: açılışa ' + left(a - n) + ' var (sekmede geri sayım)' : 'Durum: ŞU AN AÇIK' + (b ? ' · bitişe ' + left(b - n) : '');
-  if (saved && JSON.stringify(cfg) !== saved) el.textContent += ' · kaydetmeden oyuna yansımaz';
+  const n = Date.now(), left = ms => { const m = Math.round(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + ' gün ' : '') + (h ? h + ' saat ' : '') + (m % 60) + ' dk'; };
+  [['evStat', 'evViyana'], ['evStatA', 'evAnkara']].forEach(([id, k]) => {
+    const el = document.getElementById(id); if (!el) return; const a = +cfg[k + 'Start'] || 0, b = +cfg[k + 'End'] || 0;
+    el.textContent = !cfg[k] ? 'Durum: kapalı' : b && n >= b ? 'Durum: sona erdi' : a && n < a ? 'Durum: açılışa ' + left(a - n) + ' var (sekmede geri sayım)' : 'Durum: ŞU AN AÇIK' + (b ? ' · bitişe ' + left(b - n) : '');
+    if (saved && JSON.stringify(cfg) !== saved) el.textContent += ' · kaydetmeden oyuna yansımaz';
+  });
 }
 setInterval(evStat, 15000);
 function collect() { cfg.news = $('#news').value.split('\n').map(s => s.trim()).filter(Boolean); cfg.announce = { id: $('#aId').value.trim(), title: $('#aTitle').value.trim(), text: $('#aText').value.trim() }; }
