@@ -33,6 +33,13 @@ textarea{min-height:90px;resize:vertical}
 <textarea id="cfgIn" placeholder="const firebaseConfig = { apiKey: ... };"></textarea><br><br><button class="gold" id="cfgSave">Kaydet ve devam et</button></div>
 <div id="login" class="card hidden"><h2>Giriş yap</h2><p>Panele sadece yetkili IZEA Games hesapları girebilir.</p><button class="gold" id="inBtn">Google ile giriş yap</button><p><a href="../" style="color:#7fb4ff;font-size:12px">← Şantiye Holding paneline dön</a></p></div>
 <main id="app" class="hidden">
+ <div class="card" id="liveCard"><h2>🟢 Anlık oyuncu sayacı</h2><p>Oyun açıkken her oyuncu dakikada bir "buradayım" der. Son 2 dakikada sinyal gelenler "şu an oyunda" sayılır. 30 saniyede bir kendiliğinden yenilenir. Sayaç, bu özelliği içeren sürümden (1.0.7 ve sonrası yeni derlemeler) itibaren dolmaya başlar.</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+  <div class="f" style="text-align:center"><small style="margin:0">Şu an oyunda</small><div id="lvNow" style="font-size:34px;font-weight:900;color:#3fd47a">—</div><small id="lvSplit" style="margin:0">—</small></div>
+  <div class="f" style="text-align:center"><small style="margin:0">Son 1 saat</small><div id="lvHour" style="font-size:26px;font-weight:900">—</div></div>
+  <div class="f" style="text-align:center"><small style="margin:0">Bugün (gece yarısından beri)</small><div id="lvDay" style="font-size:26px;font-weight:900">—</div><small id="lvDaySplit" style="margin:0">—</small></div>
+  <div class="f" style="text-align:center"><small style="margin:0">Son 7 gün</small><div id="lvWeek" style="font-size:26px;font-weight:900">—</div><small id="lvAt" style="margin:0">—</small></div>
+ </div></div>
  <div class="card"><h2>Cihan Devleti · Oyun ayarları</h2><p>Burada yaptığın değişiklikler oyuncuların oyununa bir sonraki açılışta uygulanır. "Kaydet"e basmadan hiçbir şey değişmez. Son kayıt: <b id="last">—</b></p>
  <div class="presets"><b style="align-self:center;font-size:12.5px">Olay sıklığı hazır ayarları:</b><button data-p="calm">😌 Sakin</button><button data-p="normal">🙂 Normal</button><button data-p="chaos">🔥 Kaotik</button><button class="red" id="defBtn">Tümünü varsayılana döndür</button></div></div>
  <div id="groups"></div>
@@ -42,7 +49,7 @@ textarea{min-height:90px;resize:vertical}
 <script src="../fb.js"></script>
 <script>
 (async () => {
-const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
+const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where } = window.FB;
 const ALLOWED = ['destek@izeagames.com', 'hamibiyikli@gmail.com'];
 const DOC = ['config', 'cihan-devleti'];
 const DEF = {
@@ -144,6 +151,24 @@ function evStat() {
   });
 }
 setInterval(evStat, 15000);
+let liveT = null;
+async function live() {
+  if (!db || !user) return;
+  try {
+    const now = Date.now(), wk = now - 7 * 864e5, d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const sn = await getDocs(query(collection(db, 'mg', 'cp', 'u'), where('t', '>', wk)));
+    const rows = sn.docs.map(x => x.data()).filter(x => typeof x.t === 'number');
+    const cnt = (since, pf) => rows.filter(x => x.t > since && (!pf || x.p === pf)).length;
+    const n2 = now - 120000;
+    $('#lvNow').textContent = cnt(n2);
+    $('#lvSplit').textContent = '🍎 iOS ' + cnt(n2, 'ios') + ' · 🤖 Android ' + cnt(n2, 'android');
+    $('#lvHour').textContent = cnt(now - 36e5);
+    $('#lvDay').textContent = cnt(d0.getTime());
+    $('#lvDaySplit').textContent = '🍎 ' + cnt(d0.getTime(), 'ios') + ' · 🤖 ' + cnt(d0.getTime(), 'android');
+    $('#lvWeek').textContent = rows.length;
+    $('#lvAt').textContent = 'Güncellendi ' + new Date().toLocaleTimeString('tr-TR');
+  } catch (e) { $('#lvAt').textContent = 'Okunamadı: ' + (e.code || e.message); }
+}
 function collect() { cfg.news = $('#news').value.split('\n').map(s => s.trim()).filter(Boolean); cfg.announce = { id: $('#aId').value.trim(), title: $('#aTitle').value.trim(), text: $('#aText').value.trim() }; }
 function mark() { $('#dirty').textContent = JSON.stringify(cfg) !== saved ? 'Kaydedilmemiş değişiklikler var' : ''; evStat(); }
 function msg(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(m._t); m._t = setTimeout(() => m.style.display = 'none', 2600); }
@@ -166,6 +191,7 @@ onAuthStateChanged(auth, async u => {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden');
   try { const s = await getDoc(doc(db, ...DOC)); if (s.exists()) { const d = s.data(); cfg = { ...DEF, ...JSON.parse(d.json || '{}') }; $('#last').textContent = d.updatedAt ? new Date(d.updatedAt).toLocaleString('tr-TR') + ' · ' + (d.by || '') : '—'; } } catch (e) { msg('Ayarlar okunamadı: ' + e.code); }
   saved = JSON.stringify(cfg); render();
+  live(); clearInterval(liveT); liveT = setInterval(live, 30000);
 });
 $('#saveBtn').onclick = async () => { collect(); try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); saved = JSON.stringify(cfg); mark(); $('#last').textContent = new Date(now).toLocaleString('tr-TR') + ' · ' + user.email; msg('✅ Kaydedildi ve yayınlandı'); } catch (e) { msg('Kaydedilemedi: ' + e.code); } };
 })();
