@@ -89,6 +89,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
     </section>
 
     <section id="t-oyuncu" class="hidden">
+      <div class="card"><h2>Aktif oyuncular</h2><div class="mut">Online bağlı oyuncular sayılır. Oyun açıkken her 5 dakikada bir "buradayım" kaydı atar. Sayım her seferinde sunucudan yapılır.</div>
+        <div id="acGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px">Yükleniyor…</div>
+        <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="mut" id="acAt"></span><button class="btn gh sm" onclick="loadActive()">🔄 Yenile</button></div>
+      </div>
+      <div class="card"><h2>Sitede gösterilen oyuncu sayısı</h2><div class="mut">izeagames.com'da Şantiye Holding'in yanında "🟢 … oyuncu" olarak görünür. Boş bırakırsan sitede hiç görünmez. Sayı ya da "1.000+" gibi bir yazı girebilirsin. Site her açılışta güncel değeri okur.</div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center"><input id="siteN" placeholder="örn. 1.000+" style="max-width:200px"><button class="btn" onclick="saveSiteN()">💾 Siteye kaydet</button><button class="btn gh sm" onclick="fillSiteN()">Son 7 günün sayısını yaz</button></div>
+        <div class="mut" id="siteNow" style="margin-top:8px"></div>
+      </div>
       <div class="card"><h2>En zengin 50 oyuncu</h2><div id="plList" style="margin-top:10px">Yükleniyor…</div></div>
     </section>
     <section id="t-mudahale" class="hidden">
@@ -227,7 +235,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
-  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='oyuncu') loadPlayers(); if (b.dataset.t==='duyuru') showAnn();
+  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn();
 });
 async function loadCfg(){
   try { const s = await FB.getDoc(FB.doc(db, 'config', 'live')); cur = s.exists() ? s.data() : {}; } catch(e){ cur = {}; toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
@@ -290,6 +298,35 @@ async function loadReports(){
   } catch(e){ $('repList').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
 async function delRep(id){ try { await FB.deleteDoc(FB.doc(db, 'reports', id)); loadReports(); } catch(e){ toast('Silinemedi'); } }
+/* ---- Aktif oyuncu sayıları: Firestore sayma sorgusu (1000 kayıt = 1 okuma) ---- */
+const AC = [['Şu an oyunda', 10*60e3, 'son 10 dk'], ['Son 1 saat', 3600e3, ''], ['Bugün', 24*3600e3, 'son 24 saat'], ['Son 7 gün', 7*864e5, ''], ['Son 30 gün', 30*864e5, ''], ['Toplam kayıtlı', 0, 'online hesap']];
+let acLast = {};
+async function acCount(since){
+  const tok = await auth.currentUser.getIdToken();
+  const q = {from:[{collectionId:'players'}]};
+  if (since) q.where = {fieldFilter:{field:{fieldPath:'updated'}, op:'GREATER_THAN_OR_EQUAL', value:{integerValue:String(Math.floor(since))}}};
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/' + CFG.projectId + '/databases/(default)/documents:runAggregationQuery',
+    {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + tok}, body:JSON.stringify({structuredAggregationQuery:{structuredQuery:q, aggregations:[{alias:'n', count:{}}]}})});
+  const j = await r.json(); if (!r.ok) throw new Error((j[0]||j).error ? (j[0]||j).error.message : r.status);
+  const a = (j[0] && j[0].result && j[0].result.aggregateFields && j[0].result.aggregateFields.n) || {};
+  return +(a.integerValue || 0);
+}
+async function loadActive(){
+  const g = $('acGrid'); if (!g) return;
+  g.innerHTML = AC.map(([t,,s], i) => '<div class="card" style="margin:0;padding:12px;text-align:center"><div class="mut" style="font-size:12px">' + t + (s ? ' <small>(' + s + ')</small>' : '') + '</div><div id="ac' + i + '" style="font-size:26px;font-weight:800;margin-top:4px">…</div></div>').join('');
+  const now = Date.now();
+  await Promise.all(AC.map(async ([t, ms], i) => {
+    try { const n = await acCount(ms ? now - ms : 0); acLast[i] = n; $('ac' + i).textContent = n.toLocaleString('tr-TR'); }
+    catch(e){ $('ac' + i).innerHTML = '<span style="font-size:13px" class="mut">okunamadı</span>'; console.log('ac', e); }
+  }));
+  $('acAt').textContent = 'Son sayım: ' + new Date().toLocaleTimeString('tr-TR');
+}
+function showSiteN(){ const v = (cur && cur.siteOyuncu) || ''; $('siteN').value = v; $('siteNow').textContent = v ? 'Sitede şu an: 🟢 ' + v + ' oyuncu' : 'Sitede şu an oyuncu sayısı gösterilmiyor.'; }
+function fillSiteN(){ const n = acLast[3]; if (!(n >= 0)) return toast('Önce sayım bitsin'); $('siteN').value = n.toLocaleString('tr-TR'); }
+async function saveSiteN(){
+  const v = $('siteN').value.trim().slice(0, 20), o = Object.assign({}, cur, {siteOyuncu:v, updated:Date.now()});
+  try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; showSiteN(); toast(v ? '✅ Sitede "' + v + ' oyuncu" görünecek' : '✅ Sitedeki sayı kaldırıldı'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
+}
 async function loadPlayers(){
   $('plList').textContent = 'Yükleniyor…';
   try {

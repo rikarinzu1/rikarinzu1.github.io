@@ -76,6 +76,10 @@ nav.solid{background:rgba(0,0,0,.85);backdrop-filter:blur(12px);-webkit-backdrop
 .pane .in{position:relative;z-index:2;padding-bottom:64px;max-width:760px}
 .pane h3{font-size:clamp(56px,8vw,110px)}
 .pill{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.15em;padding:6px 12px;border:1px solid var(--gr);color:var(--gr);border-radius:4px;vertical-align:middle;margin-left:14px}
+.plc{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:6px 0 14px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18)}
+.plc i{width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.7);animation:plcp 2s infinite}
+@keyframes plcp{70%{box-shadow:0 0 0 8px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+.plc[hidden]{display:none}
 .pill.y{border-color:var(--yl);color:var(--yl);margin:0}
 .facts{display:flex;gap:10px;flex-wrap:wrap;margin:-10px 0 28px}
 .facts span{font-size:13px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:999px}
@@ -162,6 +166,7 @@ footer a:hover{color:#fff}
     <div class="in px">
       <div class="kick" data-tr="Tycoon · Strateji · Yayında" data-en="Tycoon · Strategy · Out now">Tycoon · Strateji · Yayında</div>
       <h1 class="big" lang="tr">Şantiye<br>Holding</h1>
+      <div class="plc" hidden></div>
       <p data-tr="Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, şehir şehir büyü, arkadaşlarınla ligde yarış." data-en="From a small contractor to a giant holding. Buy land, build, win tenders, expand city by city and compete with friends in leagues.">Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, şehir şehir büyü, arkadaşlarınla ligde yarış.</p>
       <div class="ap">
         <img src="santiye.png" alt="Şantiye Holding">
@@ -252,6 +257,7 @@ footer a:hover{color:#fff}
     <div class="in px">
       <div class="kick" data-tr="Tycoon · Strateji" data-en="Tycoon · Strategy">Tycoon · Strateji</div>
       <h3 class="big">Şantiye<br>Holding<span class="pill" data-tr="YAYINDA" data-en="LIVE">YAYINDA</span></h3>
+      <div class="plc" hidden></div>
       <p data-tr="Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, şehir şehir büyü, arkadaşlarınla ligde yarış." data-en="From a small contractor to a giant holding. Buy land, build, win tenders, expand city by city and compete with friends in leagues.">Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, şehir şehir büyü, arkadaşlarınla ligde yarış.</p>
       <div class="facts"><span data-tr="İnşaat" data-en="Construction">İnşaat</span><span data-tr="İhaleler" data-en="Tenders">İhaleler</span><span data-tr="Şehirler" data-en="Cities">Şehirler</span><span data-tr="Ligler" data-en="Leagues">Ligler</span></div>
       <div class="ap">
@@ -430,6 +436,21 @@ footer a:hover{color:#fff}
   function close(){mv.pause();mv.removeAttribute('src');mv.load();m.classList.remove('on');}
   m.querySelector('.x').onclick=close;m.onclick=function(e){if(e.target===m)close();};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
+<script>
+/* Şantiye Holding oyuncu sayısı: panelden girilir (config/live.siteOyuncu) */
+(function(){
+  fetch('https://firestore.googleapis.com/v1/projects/santiye-holding/databases/(default)/documents/config/live?key=AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4&mask.fieldPaths=siteOyuncu')
+  .then(function(r){return r.json();}).then(function(j){
+    var v=j&&j.fields&&j.fields.siteOyuncu&&j.fields.siteOyuncu.stringValue; if(!v) return;
+    v=String(v).replace(/[<>&"]/g,'');
+    document.querySelectorAll('.plc').forEach(function(e){
+      var tr='<i></i>'+v+' oyuncu', en='<i></i>'+v+' players';
+      e.setAttribute('data-tr',tr); e.setAttribute('data-en',en);
+      e.innerHTML=document.documentElement.lang==='en'?en:tr; e.hidden=false;
+    });
+  }).catch(function(){});
 })();
 </script>
 </body>
