@@ -55,6 +55,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="hediye">🎁 Hediye gönder</button>
       <button data-t="sikayet">⚠️ Şikayetler</button>
       <button data-t="sohbet">💬 Canlı sohbet</button>
+      <button data-t="dm">✉️ Özel mesaj <i id="dmBadge" style="font-style:normal"></i></button>
       <button data-t="oyuncu">👥 Oyuncular</button>
       <button data-t="mudahale">🛠️ Hesap müdahalesi</button>
     </div>
@@ -95,6 +96,19 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
         <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="mut" id="chStat"></span><span><label class="mut" style="font-weight:400"><input id="chAuto" type="checkbox" checked style="width:auto" onchange="chLoop()"> Otomatik kaydır</label> <button class="btn gh sm" onclick="chOlder()">⬆️ Daha eski</button></span></div>
         <div id="chList" style="margin-top:10px;max-height:65vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px">Yükleniyor…</div>
         <div style="display:flex;gap:8px;margin-top:10px"><input id="chIn" maxlength="200" placeholder="🛡️ ADMIN olarak yaz… (en fazla 200 harf, Enter ile gönder)" onkeydown="if(event.key==='Enter')chSendA()"><button class="btn" onclick="chSendA()">Gönder</button></div>
+      </div>
+    </section>
+
+    <section id="t-dm" class="hidden">
+      <div class="card"><h2>✉️ Özel mesaj (🛡️ ADMIN)</h2><div class="mut">Oyuncuya oyundaki özel mesaj kutusuna ADMIN olarak yazarsın, oyuncu "✉️ 🛡️ ADMIN sana mesaj attı" bildirimini görür ve cevap verebilir. Oyuncuyu arkadaş kodu ile bul, ya da Canlı sohbet / Oyuncular listesindeki ✉️ düğmesine bas.</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><input id="dmCode" maxlength="6" placeholder="Arkadaş kodu (ör. AB3K9P)" style="text-transform:uppercase;max-width:260px" onkeydown="if(event.key==='Enter')dmFind()"><button class="btn" onclick="dmFind()">Yeni sohbet</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:12px;margin-top:12px">
+        <div class="card" style="margin:0"><b>Sohbetler</b><div id="dmConvs" style="margin-top:8px"></div></div>
+        <div class="card" style="margin:0"><div id="dmHead" class="mut">Soldan bir sohbet seç.</div>
+          <div id="dmList" style="margin-top:10px;height:50vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px"></div>
+          <div style="display:flex;gap:8px;margin-top:10px"><input id="dmIn" maxlength="200" placeholder="Özel mesaj yaz… (en fazla 200 harf, Enter ile gönder)" onkeydown="if(event.key==='Enter')dmSend()"><button class="btn" onclick="dmSend()">Gönder</button></div>
+        </div>
       </div>
     </section>
 
@@ -270,7 +284,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
-  chStop(); if (b.dataset.t==='sohbet') chStart();
+  chStop(); dmStop(); if (b.dataset.t==='sohbet') chStart(); if (b.dataset.t==='dm') dmStart();
   if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn();
 });
 async function loadCfg(){
@@ -367,7 +381,7 @@ async function loadPlayers(){
   $('plList').textContent = 'Yükleniyor…';
   try {
     const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'players'), FB.orderBy('nw','desc'), FB.limit(50)));
-    $('plList').innerHTML = '<table><tr><th>#</th><th>Firma</th><th>Kod</th><th>Net değer</th><th>Son görülme</th></tr>' + s.docs.map((d,i) => { const p = d.data(); return '<tr><td>' + (i+1) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.code) + '</td><td>' + fmt(Math.round(p.nw||0)) + '</td><td>' + (p.updated ? new Date(p.updated).toLocaleString('tr-TR') : '-') + '</td><td><button class="btn gh sm" onclick="mGo(\'' + esc(p.code) + '\')">Müdahale</button></td></tr>'; }).join('') + '</table>';
+    $('plList').innerHTML = '<table><tr><th>#</th><th>Firma</th><th>Kod</th><th>Net değer</th><th>Son görülme</th></tr>' + s.docs.map((d,i) => { const p = d.data(); return '<tr><td>' + (i+1) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.code) + '</td><td>' + fmt(Math.round(p.nw||0)) + '</td><td>' + (p.updated ? new Date(p.updated).toLocaleString('tr-TR') : '-') + '</td><td><button class="btn gh sm" onclick="mGo(\'' + esc(p.code) + '\')">Müdahale</button> <button class="btn gh sm" onclick="dmOpen(\'' + d.id + '\',\'' + esc(String(p.name||'Firma').replace(/[\'\\\\]/g,'')) + '\')">✉️</button></td></tr>'; }).join('') + '</table>';
   } catch(e){ $('plList').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
 
@@ -456,7 +470,7 @@ function chPaintP(bottom){
   const box = $('chList'); let day = '';
   box.innerHTML = CHP.msgs.map(m => { const d = new Date(m.t||0), dk = d.toLocaleDateString('tr-TR');
     const sep = dk !== day ? '<div class="mut" style="text-align:center;font-size:12px;margin:8px 0">— ' + dk + ' —</div>' : ''; day = dk;
-    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)' + (m.n === CH_ADM ? ';background:#ff6b1a1a;border-radius:8px' : '') + '"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a><div style="word-wrap:break-word">' + esc(m.x) + '</div></div><button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
+    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)' + (m.n === CH_ADM ? ';background:#ff6b1a1a;border-radius:8px' : '') + '"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a>' + (m.n === CH_ADM ? '' : ' <a href="#" title="Özel mesaj at" style="text-decoration:none" onclick="dmOpen(\'' + esc(m.u) + '\',\'' + esc(String(m.n||'Firma').replace(/[\'\\\\]/g,'')) + '\');return false">✉️</a>') + '<div style="word-wrap:break-word">' + esc(m.x) + '</div></div><button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
   if (bottom) box.scrollTop = box.scrollHeight;
 }
 const CH_ADM = '🛡️ ADMIN';
@@ -477,6 +491,80 @@ async function chWho(uid){
   try { const p = await FB.getDoc(FB.doc(wdb(), 'players', uid)); if (!p.exists() || !p.data().code) return toast('Oyuncu kaydı bulunamadı'); mGo(p.data().code); }
   catch(e){ toast('Okunamadı: ' + (e.code||e.message)); }
 }
+
+/* ---- Özel mesaj (DM): dm/{uidA_uidB}/m + inbox/{alıcı}/msgs/{gönderen} bildirimi, oyundaki ile aynı ---- */
+let DM = {w:'', room:null, msgs:[], last:0, timer:null, busy:false};
+function dmMe(){ const a = WORLD === 'and' ? authA : auth; return a && a.currentUser ? a.currentUser.uid : null; }
+function dmConvs(){ try { return JSON.parse(localStorage.getItem('dmC_' + WORLD) || '{}'); } catch(e){ return {}; } }
+function dmSaveC(c){ try { localStorage.setItem('dmC_' + WORLD, JSON.stringify(c)); } catch(e){} }
+function dmStop(){ if (DM.timer){ clearInterval(DM.timer); DM.timer = null; } }
+function dmPair(u){ return [dmMe(), u].sort().join('_'); }
+function dmStart(){
+  dmStop(); if (DM.w !== WORLD){ DM = {w:WORLD, room:null, msgs:[], last:0, timer:null, busy:false}; $('dmList').innerHTML = ''; $('dmHead').textContent = 'Soldan bir sohbet seç.'; }
+  dmPaintC(); if (DM.room) dmPaint(true); dmTick(); DM.timer = setInterval(dmTick, 4000);
+}
+function dmPaintC(){
+  const c = dmConvs(), ks = Object.keys(c).sort((a,b) => (c[b].t||0) - (c[a].t||0)), un = ks.filter(k => c[k].un).length;
+  $('dmBadge').textContent = un ? un : ''; $('dmBadge').style.cssText = un ? 'font-style:normal;background:var(--or);color:#fff;border-radius:999px;padding:0 6px;margin-left:4px;font-size:11px' : '';
+  $('dmConvs').innerHTML = ks.map(k => '<div onclick="dmOpen(\'' + esc(k) + '\')" style="cursor:pointer;padding:8px;border-radius:8px;margin-bottom:4px;' + (DM.room===k ? 'background:#ff6b1a22;' : '') + 'border:1px solid var(--line)"><b>' + (c[k].un ? '🔴 ' : '') + esc(c[k].n||'Firma') + '</b><div class="mut" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(c[k].last||'') + '</div></div>').join('') || '<div class="mut">Henüz sohbet yok.</div>';
+}
+async function dmFind(){
+  const code = $('dmCode').value.trim().toUpperCase(); if (code.length !== 6) return toast('Kod 6 karakter olmalı.');
+  try { const c = await FB.getDoc(FB.doc(wdb(), 'codes', code)); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.');
+    const uid = c.data().uid, p = await FB.getDoc(FB.doc(wdb(), 'players', uid)); $('dmCode').value = ''; dmOpen(uid, p.exists() ? p.data().name : code);
+  } catch(e){ toast('Okunamadı: ' + (e.code||e.message)); }
+}
+async function dmOpen(uid, name){
+  if (!dmMe()) return toast('Önce bu dünyaya giriş yap');
+  if (uid === dmMe()) return;
+  const c = dmConvs(); c[uid] = Object.assign(c[uid] || {t:Date.now()}, name ? {n:name} : {}, {un:0}); dmSaveC(c);
+  if (DM.w !== WORLD){ DM = {w:WORLD, room:null, msgs:[], last:0, timer:null, busy:false}; }
+  if (!document.querySelector('.tabs button[data-t=dm]').classList.contains('on')){ DM.room = uid; DM.msgs = []; DM.last = 0; document.querySelector('.tabs button[data-t=dm]').click(); }
+  else { DM.room = uid; DM.msgs = []; DM.last = 0; dmPaintC(); }
+  $('dmHead').innerHTML = '<b>' + esc(c[uid].n || 'Firma') + '</b> ile özel sohbet';
+  $('dmList').textContent = 'Yükleniyor…';
+  try { const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'dm', dmPair(uid), 'm'), FB.orderBy('t','desc'), FB.limit(80)));
+    if (DM.room !== uid) return;
+    DM.msgs = s.docs.map(d => Object.assign({id:d.id}, d.data())).reverse(); DM.last = DM.msgs.length ? DM.msgs[DM.msgs.length-1].t : 0; dmPaint(true);
+  } catch(e){ $('dmList').textContent = 'Okunamadı: ' + (e.code||e.message); }
+  $('dmIn').focus();
+}
+function dmPaint(bottom){
+  const me = dmMe(), box = $('dmList');
+  box.innerHTML = DM.msgs.map(m => '<div style="display:flex;justify-content:' + (m.u===me ? 'flex-end' : 'flex-start') + ';margin:4px 0"><div style="max-width:75%;padding:7px 10px;border-radius:12px;background:' + (m.u===me ? '#ff6b1a33' : 'var(--line)') + '"><div style="word-wrap:break-word">' + esc(m.x) + '</div><div class="mut" style="font-size:11px;text-align:right">' + new Date(m.t||0).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) + '</div></div></div>').join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
+  if (bottom) box.scrollTop = box.scrollHeight;
+}
+async function dmTick(){
+  if (DM.busy || document.hidden || DM.w !== WORLD || !dmMe()) return; DM.busy = true;
+  try {
+    // oyunculardan gelen yeni mesaj bildirimleri
+    const s = await FB.getDocs(FB.collection(wdb(), 'inbox', dmMe(), 'msgs')), c = dmConvs(); let ch = false;
+    for (const x of s.docs){ const m = x.data();
+      if (m.dm){ c[x.id] = Object.assign(c[x.id]||{}, {n:m.name||'Firma', t:m.dmAt||m.at||Date.now(), last:m.last||'', un:DM.room===x.id ? 0 : 1}); ch = true; if (DM.room !== x.id) toast('✉️ ' + (m.name||'Bir firma') + ' sana yazdı'); }
+      try { await FB.deleteDoc(x.ref); } catch(e){}
+    }
+    if (ch){ dmSaveC(c); dmPaintC(); }
+    if (DM.room){ const r = DM.room;
+      const q = await FB.getDocs(FB.query(FB.collection(wdb(), 'dm', dmPair(r), 'm'), FB.where('t','>',DM.last||0), FB.orderBy('t','asc'), FB.limit(100)));
+      if (q.size && DM.room === r){ const ids = new Set(DM.msgs.map(m => m.id)); q.docs.forEach(d => { if (!ids.has(d.id)) DM.msgs.push(Object.assign({id:d.id}, d.data())); }); DM.last = DM.msgs[DM.msgs.length-1].t; dmPaint(true); }
+    }
+  } catch(e){}
+  DM.busy = false;
+}
+async function dmSend(){
+  const to = DM.room, me = dmMe(); if (!to) return toast('Önce bir sohbet seç');
+  const inp = $('dmIn'), x = inp.value.replace(/\s+/g,' ').trim().slice(0, 200); if (!x) return;
+  inp.disabled = true;
+  try {
+    const t = Date.now();
+    await FB.setDoc(FB.doc(FB.collection(wdb(), 'dm', dmPair(to), 'm')), {u:me, n:CH_ADM, x, t, p:''});
+    let note = true; try { await FB.setDoc(FB.doc(wdb(), 'inbox', to, 'msgs', me), {type:'dm', dm:true, name:CH_ADM, code:'ADMIN', at:t, dmAt:t, last:x.slice(0,60)}); } catch(e){ note = false; }
+    inp.value = ''; const c = dmConvs(); c[to] = Object.assign(c[to]||{}, {t, last:x, un:0}); dmSaveC(c); dmPaintC(); await dmTick();
+    if (!note) toast('Mesaj gitti ama oyuncuya bildirim gönderilemedi; oyuncu sohbeti açınca görür.');
+  } catch(e){ toast('Gönderilemedi: ' + (e.code||e.message)); }
+  inp.disabled = false; inp.focus();
+}
+setInterval(() => { if (DM.timer || !dmMe() || !document.querySelector('#app:not(.hidden)')) return; if (DM.w !== WORLD) DM = {w:WORLD, room:null, msgs:[], last:0, timer:null, busy:false}; dmTick(); }, 30000);
 </script>
 </body>
 </html>
