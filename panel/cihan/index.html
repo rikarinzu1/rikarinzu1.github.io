@@ -29,7 +29,7 @@ textarea{min-height:90px;resize:vertical}
 .hidden{display:none!important}
 #plTbl{width:100%;border-collapse:collapse;font-size:12.5px}#plTbl th{text-align:right;color:#9fb0c6;font-weight:800;padding:6px 8px;border-bottom:1px solid #ffffff22;white-space:nowrap}#plTbl th:first-child,#plTbl td:first-child{text-align:left}
 #plTbl td{text-align:right;padding:6px 8px;border-bottom:1px solid #ffffff10;white-space:nowrap}#plTbl tr.pr{cursor:pointer}#plTbl tr.pr:hover{background:#ffffff08}.neg{color:#ff8080}.pos{color:#7fd39a}#plTbl tr.det td{text-align:left;white-space:normal;background:#0b1828;color:#cfd9e6}code{background:#081321;padding:2px 6px;border-radius:6px;font-size:12px}
-</style></head><body>
+.sel{background:#081321;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:7px}</style></head><body>
 <header><h1>IZEA Games · <span>Cihan Devleti Paneli</span></h1><div class="sp"></div><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
 <div id="setup" class="card hidden" style="display:none"><h2>İlk kurulum</h2><p>Firebase konsolunda <b>izea-panel</b> projesinin <b>Proje ayarları → Genel → Uygulamalarınız</b> bölümündeki <code>firebaseConfig</code> kod bloğunu olduğu gibi kopyalayıp aşağıya yapıştır. Bu işlem sadece bir kez yapılır.</p>
 <textarea id="cfgIn" placeholder="const firebaseConfig = { apiKey: ... };"></textarea><br><br><button class="gold" id="cfgSave">Kaydet ve devam et</button></div>
@@ -45,6 +45,19 @@ textarea{min-height:90px;resize:vertical}
  <div class="card" id="plCard"><h2>👥 Oyuncular · gelir, gider ve ordu gücü</h2><p>Son 7 günde oyunu açan her oyuncunun son durumu (oyun açıkken dakikada bir güncellenir). Satıra dokununca gider kalemleri ve ordu birlikleri açılır. Bu bilgileri 1.0.9 ve sonraki sürümler gönderir; eski sürümdeki oyuncular "eski sürüm" olarak görünür.</p>
  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input type="text" id="plQ" placeholder="Lider veya parti ara" style="max-width:220px"><select id="plSort" style="background:#081321;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:7px"><option value="t">Son görülme</option><option value="ni">Net gelir</option><option value="gi">Brüt gelir</option><option value="gd">Toplam gider</option><option value="po">Ordu gücü</option><option value="mo">Hazine</option><option value="uy">Birlik üyesi</option></select><label style="font-size:12px;color:#9fb0c6"><input type="checkbox" id="plOld"> Eski sürümleri de göster</label><button id="plRef" style="padding:6px 12px">Yenile</button><small id="plInfo" style="color:#9fb0c6"></small></div>
  <div style="overflow-x:auto"><table id="plTbl"></table></div></div>
+
+ <div class="card" id="evCard"><h2>🏆 Etkinlik sıralaması ve 🎖️ madalyalar</h2><p>Oyundaki "Tarihi Değiştirenler" listesinin aynısı (en iyi 50, en kısa süre önde). Etkinlik bitince oyun, ilk 5'teki oyunculara <b>Tarihin Seyrini Değiştiren</b> madalyasını (10 · 7 · 5 · 3 · 1) oyuncu oyunu açtığında kendiliğinden verir. Madalya yalnızca <b>Normal</b> listeden verilir. <b style="color:#f2c230">Önemli:</b> Etkinlik bittikten sonra Etkinlikler bölümündeki etkinlik düğmesini <b>kapatma</b>, bitiş tarihini <b>silme</b> ve "liste adı"nı <b>değiştirme</b>. Bunlardan biri yapılırsa oyun etkinliği "bitti" saymaz, madalyalar dağıtılmaz.</p>
+ <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="evSel" class="sel"><option value="viyana">⚔️ II. Viyana Kuşatması (1683)</option><option value="ankara">🛡️ Ankara Savaşı (1402)</option></select><select id="evMode" class="sel"><option value="0">Normal liste (madalyalı)</option><option value="1">Zor liste</option></select><button class="gold" id="evRef" style="padding:6px 12px">↻ Yenile</button><small id="evInfo" style="color:#9fb0c6"></small></div>
+ <div style="overflow-x:auto"><table id="evTbl"></table></div>
+ <h3 style="margin:18px 0 6px">🎖️ Oyuncuya madalya gönder</h3><p style="margin-top:0">Sıralamadaki veya Oyuncular listesindeki "🎖️ Gönder" düğmesine dokununca oyuncu buraya gelir. Oyuncu oyunu açtığında (en geç 1,5 dakika içinde) madalyayı ve notunu ekranda görür. Bu özellik <b>1.0.10 ve sonrası</b> sürümlerde çalışır; eski sürümdeki oyuncuya gönderilen madalya, oyuncu güncelleyince teslim edilir. Göndermek için panele <b>destek@izeagames.com</b> ile girilmiş olmalı.</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+  <div class="f"><label>Oyuncu</label><small id="gfWho">Henüz seçilmedi</small><input type="text" id="gfUid" placeholder="Oyuncu kimliği (otomatik dolar)"></div>
+  <div class="f"><label>Madalya sayısı</label><input type="number" id="gfN" min="1" max="1000" value="10"></div>
+  <div class="f" style="grid-column:span 2"><label>Oyuncuya not (isteğe bağlı)</label><input type="text" id="gfNote" maxlength="140" placeholder="Örn. Viyana Kuşatması 1.liği ödülü"></div>
+ </div><button class="green" id="gfSend" style="margin-top:8px">🎖️ Madalyayı gönder</button>
+ <h3 style="margin:18px 0 6px">📬 Bekleyen gönderimler</h3><p style="margin-top:0">Gönderilen ama oyuncunun henüz oyunu açıp almadığı madalyalar. Oyuncu alınca buradan kalkar ve aşağıdaki deftere işlenir.</p><div style="overflow-x:auto"><table id="gfTbl"></table></div>
+ <h3 style="margin:18px 0 6px">📒 Madalya defteri</h3><p style="margin-top:0">Oyuncuların oyunda gerçekten aldığı madalyalar (1.0.10 ve sonrası sürümler bildirir).</p><div style="overflow-x:auto"><table id="mdTbl"></table></div>
+ </div>
  <div class="card"><h2>Cihan Devleti · Oyun ayarları</h2><p>Burada yaptığın değişiklikler oyuncuların oyununa bir sonraki açılışta uygulanır. "Kaydet"e basmadan hiçbir şey değişmez. Son kayıt: <b id="last">—</b></p>
  <div class="presets"><b style="align-self:center;font-size:12.5px">Olay sıklığı hazır ayarları:</b><button data-p="calm">😌 Sakin</button><button data-p="normal">🙂 Normal</button><button data-p="chaos">🔥 Kaotik</button><button class="red" id="defBtn">Tümünü varsayılana döndür</button></div></div>
  <div id="groups"></div>
@@ -54,7 +67,7 @@ textarea{min-height:90px;resize:vertical}
 <script src="../fb.js"></script>
 <script>
 (async () => {
-const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where } = window.FB;
+const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit } = window.FB;
 const ALLOWED = ['destek@izeagames.com', 'hamibiyikli@gmail.com'];
 const DOC = ['config', 'cihan-devleti'];
 const DEF = {
@@ -203,13 +216,71 @@ function renderPlayers() {
     if (plOpen[x.id]) {
       const it = [['🪖 Ordu bakımı', s.ar], ['🏛️ Kurum fonları', s.or], ['👔 Bakan maaşları', s.cb], ['🏢 Kurum bakımı', s.ins], ['🏦 Kredi taksiti', s.ln], ['🗿 Anıt bakımı', s.an]];
       const au = Object.entries(s.au || {}).map(([k, l]) => `${ARMYN[k] || k}: <b>${l}</b>`).join(' · ') || 'Ordu birliği yok';
-      h += `<tr class="det"><td colspan="9"><b>Gider kalemleri (aylık):</b> ${it.map(([n, v]) => `${n} <b>${fmtN(v)} ₺</b>`).join(' · ')}<br><b>Ordu birlikleri (seviye):</b> ${au}<br><small style="color:#8ea0b8">Halk desteği %${s.sup || 0} · Platform ${esc(x.p)} · build ${esc(x.v)} · kimlik ${esc(x.id.slice(0, 8))}</small></td></tr>`;
+      h += `<tr class="det"><td colspan="9"><b>Gider kalemleri (aylık):</b> ${it.map(([n, v]) => `${n} <b>${fmtN(v)} ₺</b>`).join(' · ')}<br><b>Ordu birlikleri (seviye):</b> ${au}<br><small style="color:#8ea0b8">Halk desteği %${s.sup || 0} · Platform ${esc(x.p)} · build ${esc(x.v)} · kimlik ${esc(x.id.slice(0, 8))}</small> <button class="gold gfPick" data-id="${esc(x.id)}" data-n="${esc(s.ld || 'İsimsiz lider')}" style="padding:3px 9px;margin-left:6px">🎖️ Gönder</button></td></tr>`;
     }
   }
   $('#plTbl').innerHTML = h;
   document.querySelectorAll('#plTbl tr.pr').forEach(tr => tr.onclick = () => { plOpen[tr.dataset.id] = !plOpen[tr.dataset.id]; renderPlayers(); });
+  gfBind('#plTbl');
 }
 ['plQ', 'plSort', 'plOld'].forEach(id => $('#' + id).oninput = renderPlayers); $('#plRef').onclick = loadPlayers;
+// ---- Etkinlik sıralaması, madalya gönderme, bekleyenler, defter ----
+const EVK = { viyana: 'viyana1683', ankara: 'ankara1402' }, EVN = { viyana: 'Viyana 1683', ankara: 'Ankara 1402' }, MEDALS = [10, 7, 5, 3, 1];
+let mdRows = {};
+function evBoardKey(id, h) { const b = String(cfg.evBoard || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20); return EVK[id] + (b ? '_' + b : '') + (h ? '_z' : ''); }
+function fmtT(t) { t = +t || 0; const m = Math.floor(t / 60), sx = (t % 60).toFixed(1).replace('.', ','); return m ? m + ' dk ' + sx + ' sn' : sx + ' sn'; }
+function gfBind(root) { document.querySelectorAll(root + ' .gfPick').forEach(b => b.onclick = e => { e.stopPropagation(); $('#gfUid').value = b.dataset.id; $('#gfWho').textContent = b.dataset.n + (b.dataset.r ? ' · ' + b.dataset.r : ''); if (b.dataset.m) $('#gfN').value = b.dataset.m; if (b.dataset.note) $('#gfNote').value = b.dataset.note; $('#gfUid').scrollIntoView({ behavior: 'smooth', block: 'center' }); }); }
+async function loadMd() { try { const sn = await getDocs(collection(db, 'mg', 'md', 'u')); mdRows = {}; sn.docs.forEach(d => mdRows[d.id] = d.data()); } catch (e) { mdRows = {}; } }
+async function loadEv() {
+  if (!db || !user) return; const id = $('#evSel').value, h = +$('#evMode').value, key = evBoardKey(id, h);
+  $('#evInfo').textContent = 'Yükleniyor…';
+  try {
+    await loadMd();
+    const sn = await getDocs(query(collection(db, 'mg', key, 'u'), orderBy('t'), limit(50)));
+    const rows = sn.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number' && x.t > 30);
+    const end = +cfg[id === 'viyana' ? 'evViyanaEnd' : 'evAnkaraEnd'] || 0, over = cfg[id === 'viyana' ? 'evViyana' : 'evAnkara'] && end && Date.now() >= end;
+    let html = '<tr><th>Sıra</th><th>Lider</th><th>Parti</th><th>Süre</th><th>Madalya hakkı</th><th>Teslim</th><th></th></tr>';
+    if (!rows.length) html += '<tr><td colspan="7" style="text-align:center;color:#9fb0c6;padding:16px">Bu listede henüz kimse yok.</td></tr>';
+    const nk = evBoardKey(id, 0);
+    rows.forEach((x, i) => {
+      const m = !h && i < 5 ? MEDALS[i] : 0, md = mdRows[x.id], got = md && md.ev && (nk in md.ev);
+      const st = !m ? '<span style="color:#8ea0b8">—</span>' : got ? `✅ Aldı (${md.ev[nk]}. sıra)` : over ? '⏳ Oyunu açınca alacak' : '⌛ Etkinlik bitince';
+      html += `<tr><td><b>${i + 1}.</b></td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(x.c || '#c0392b')};margin-right:6px"></span><b>${esc(x.n || 'Lider')}</b></td><td>${esc(x.p || '—')}</td><td>${fmtT(x.t)}</td><td>${m ? '🎖️ ' + m : '—'}</td><td>${st}</td><td><button class="gold gfPick" data-id="${esc(x.id)}" data-n="${esc(x.n || 'Lider')}" data-r="${EVN[id]} ${i + 1}." data-m="${m || 1}" data-note="${esc(EVN[id] + ' ' + (i + 1) + '.lik ödülü')}" style="padding:3px 9px">🎖️ Gönder</button></td></tr>`;
+    });
+    $('#evTbl').innerHTML = html; gfBind('#evTbl');
+    $('#evInfo').textContent = `${rows.length} lider · liste: ${key} · ${over ? 'etkinlik bitti' : 'etkinlik sürüyor'} · ${new Date().toLocaleTimeString('tr-TR')}`;
+  } catch (e) { $('#evInfo').textContent = 'Okunamadı: ' + (e.code || e.message); }
+  loadGifts(); renderMd();
+}
+async function loadGifts() {
+  try {
+    const sn = await getDocs(collection(db, 'gifts')); let html = '<tr><th>Oyuncu</th><th>Madalya</th><th>Not</th><th>Gönderim</th><th></th></tr>', n = 0;
+    sn.docs.forEach(d => { const cm = (d.data() || {}).cm; if (!cm) return; const who = (mdRows[d.id] && mdRows[d.id].ld) || d.data().ld || d.id.slice(0, 8);
+      Object.entries(cm).forEach(([gid, g]) => { n++; html += `<tr><td><b>${esc(g.ld || who)}</b><br><small style="color:#8ea0b8">${esc(d.id.slice(0, 8))}</small></td><td>🎖️ ${g.n}</td><td>${esc(g.m || '—')}</td><td>${g.at ? new Date(g.at).toLocaleString('tr-TR') : '—'}</td><td><button class="red gfDel" data-id="${esc(d.id)}" data-g="${esc(gid)}" style="padding:3px 9px">İptal</button></td></tr>`; }); });
+    if (!n) html += '<tr><td colspan="5" style="text-align:center;color:#9fb0c6;padding:12px">Bekleyen gönderim yok.</td></tr>';
+    $('#gfTbl').innerHTML = html;
+    document.querySelectorAll('#gfTbl .gfDel').forEach(b => b.onclick = async () => {
+      try { const r = doc(db, 'gifts', b.dataset.id), s = await getDoc(r); const cm = { ...((s.exists() && s.data().cm) || {}) }; delete cm[b.dataset.g];
+        if (Object.keys(cm).length) await setDoc(r, { cm }); else await deleteDoc(r); msg('Gönderim iptal edildi'); loadGifts(); } catch (e) { msg('İptal edilemedi: ' + e.code); } });
+  } catch (e) { $('#gfTbl').innerHTML = `<tr><td style="color:#ff8a80">Okunamadı: ${esc(e.code || e.message)} (destek@izeagames.com ile girilmeli)</td></tr>`; }
+}
+function renderMd() {
+  const r = Object.entries(mdRows).filter(([, x]) => (x.m || 0) > 0).sort((a, b) => (b[1].m || 0) - (a[1].m || 0));
+  let html = '<tr><th>Lider</th><th>Parti</th><th>Toplam madalya</th><th>Etkinlik sıraları</th><th>Panelden alınan</th><th>Son bildirim</th></tr>';
+  if (!r.length) html += '<tr><td colspan="6" style="text-align:center;color:#9fb0c6;padding:12px">Henüz madalya alan oyuncu bildirilmedi.</td></tr>';
+  for (const [id, x] of r) { const ev = Object.entries(x.ev || {}).filter(([, v]) => v > 0 && v <= 5).map(([k, v]) => `${esc(k)}: ${v}.`).join(' · ') || '—', gf = Object.values(x.gf || {}).reduce((a, b) => a + (+b || 0), 0);
+    html += `<tr><td><b>${esc(x.ld || 'Lider')}</b><br><small style="color:#8ea0b8">${esc(id.slice(0, 8))}</small></td><td>${esc(x.pt || '—')}</td><td>🎖️ <b>${x.m}</b></td><td>${ev}</td><td>${gf ? '🎖️ ' + gf : '—'}</td><td>${x.t ? ago(x.t) : '—'}</td></tr>`; }
+  $('#mdTbl').innerHTML = html;
+}
+$('#gfSend').onclick = async () => {
+  const uid = $('#gfUid').value.trim(), n = Math.round(+$('#gfN').value || 0), m = $('#gfNote').value.trim().slice(0, 140);
+  if (!/^[A-Za-z0-9]{10,40}$/.test(uid)) return msg('Önce bir oyuncu seç');
+  if (!(n >= 1 && n <= 1000)) return msg('Madalya sayısı 1 ile 1000 arası olmalı');
+  const who = $('#gfWho').textContent;
+  try { const gid = 'p' + Date.now().toString(36); await setDoc(doc(db, 'gifts', uid), { cm: { [gid]: { n, m, at: Date.now(), by: user.email, ld: who.split(' · ')[0] } } }, { merge: true });
+    msg(`✅ ${n} madalya gönderildi`); $('#gfNote').value = ''; loadGifts(); } catch (e) { msg('Gönderilemedi: ' + (e.code || e.message) + (e.code === 'permission-denied' ? ' · destek@izeagames.com ile gir' : '')); }
+};
+['evSel', 'evMode'].forEach(id => $('#' + id).onchange = loadEv); $('#evRef').onclick = loadEv;
 function collect() { cfg.news = $('#news').value.split('\n').map(s => s.trim()).filter(Boolean); cfg.announce = { id: $('#aId').value.trim(), title: $('#aTitle').value.trim(), text: $('#aText').value.trim() }; }
 function mark() { $('#dirty').textContent = JSON.stringify(cfg) !== saved ? 'Kaydedilmemiş değişiklikler var' : ''; evStat(); }
 function msg(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(m._t); m._t = setTimeout(() => m.style.display = 'none', 2600); }
@@ -232,7 +303,7 @@ onAuthStateChanged(auth, async u => {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden');
   try { const s = await getDoc(doc(db, ...DOC)); if (s.exists()) { const d = s.data(); cfg = { ...DEF, ...JSON.parse(d.json || '{}') }; $('#last').textContent = d.updatedAt ? new Date(d.updatedAt).toLocaleString('tr-TR') + ' · ' + (d.by || '') : '—'; } } catch (e) { msg('Ayarlar okunamadı: ' + e.code); }
   saved = JSON.stringify(cfg); render();
-  live(); clearInterval(liveT); liveT = setInterval(live, 30000); loadPlayers(); setInterval(loadPlayers, 60000);
+  live(); clearInterval(liveT); liveT = setInterval(live, 30000); loadPlayers(); setInterval(loadPlayers, 60000); loadEv(); setInterval(loadEv, 120000);
 });
 $('#saveBtn').onclick = async () => { collect(); try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); saved = JSON.stringify(cfg); mark(); $('#last').textContent = new Date(now).toLocaleString('tr-TR') + ' · ' + user.email; msg('✅ Kaydedildi ve yayınlandı'); } catch (e) { msg('Kaydedilemedi: ' + e.code); } };
 })();
