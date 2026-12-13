@@ -54,6 +54,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="duyuru">📢 Duyuru</button>
       <button data-t="hediye">🎁 Hediye gönder</button>
       <button data-t="sikayet">⚠️ Şikayetler</button>
+      <button data-t="sohbet">💬 Canlı sohbet</button>
       <button data-t="oyuncu">👥 Oyuncular</button>
       <button data-t="mudahale">🛠️ Hesap müdahalesi</button>
     </div>
@@ -87,6 +88,13 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 
     <section id="t-sikayet" class="hidden">
       <div class="card"><h2>Şikayetler</h2><div class="mut">Oyuncuların bildirdiği firmalar. İnceleyip sil.</div><div id="repList" style="margin-top:10px">Yükleniyor…</div></div>
+    </section>
+
+    <section id="t-sohbet" class="hidden">
+      <div class="card"><h2>💬 Canlı sohbet (Genel)</h2><div class="mut">Oyundaki Genel sohbet odası. Bu sekme açıkken yeni mesajlar birkaç saniyede bir kendiliğinden gelir. Firma adına basınca o oyuncunun hesap müdahalesi açılır. 🗑️ ile uygunsuz mesajı herkesten silebilirsin. Özel mesajlar (DM) oyuncular arasında gizlidir, burada görünmez.</div>
+        <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="mut" id="chStat"></span><span><label class="mut" style="font-weight:400"><input id="chAuto" type="checkbox" checked style="width:auto" onchange="chLoop()"> Otomatik kaydır</label> <button class="btn gh sm" onclick="chOlder()">⬆️ Daha eski</button></span></div>
+        <div id="chList" style="margin-top:10px;max-height:65vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px">Yükleniyor…</div>
+      </div>
     </section>
 
     <section id="t-oyuncu" class="hidden">
@@ -261,6 +269,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
+  chStop(); if (b.dataset.t==='sohbet') chStart();
   if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn();
 });
 async function loadCfg(){
@@ -410,6 +419,54 @@ async function mCancel(){
   catch(e){ toast('İptal edilemedi: ' + (e.code||e.message)); }
 }
 function mGo(code){ document.querySelector('.tabs button[data-t=mudahale]').click(); $('mCode').value = code; mFind(); }
+
+/* ---- Canlı sohbet: chat/genel/m, 4 sn'de bir yalnızca yeni mesajlar okunur ---- */
+let CHP = {msgs:[], last:0, timer:null, w:'', busy:false};
+function chStop(){ if (CHP.timer){ clearInterval(CHP.timer); CHP.timer = null; } }
+function chCol(){ return FB.collection(wdb(), 'chat', 'genel', 'm'); }
+async function chStart(){
+  chStop();
+  if (CHP.w !== WORLD){ CHP = {msgs:[], last:0, timer:null, w:WORLD, busy:false}; $('chList').textContent = 'Yükleniyor…'; }
+  if (!CHP.msgs.length){
+    try { const s = await FB.getDocs(FB.query(chCol(), FB.orderBy('t','desc'), FB.limit(60)));
+      CHP.msgs = s.docs.map(d => Object.assign({id:d.id}, d.data())).reverse(); CHP.last = CHP.msgs.length ? CHP.msgs[CHP.msgs.length-1].t : 0; chPaintP(true);
+    } catch(e){ $('chList').textContent = 'Okunamadı: ' + (e.code||e.message); return; }
+  } else chPaintP(true);
+  CHP.timer = setInterval(chPoll, 4000);
+}
+function chLoop(){ if ($('chAuto').checked) chPaintP(true); }
+async function chPoll(){
+  if (CHP.busy || document.hidden || CHP.w !== WORLD) return; CHP.busy = true;
+  try { const s = await FB.getDocs(FB.query(chCol(), FB.where('t','>',CHP.last||0), FB.orderBy('t','asc'), FB.limit(100)));
+    if (s.size){ const ids = new Set(CHP.msgs.map(m => m.id)); s.docs.forEach(d => { if (!ids.has(d.id)) CHP.msgs.push(Object.assign({id:d.id}, d.data())); });
+      CHP.msgs = CHP.msgs.slice(-400); CHP.last = CHP.msgs[CHP.msgs.length-1].t; chPaintP($('chAuto').checked); }
+    $('chStat').textContent = '🟢 Canlı · son kontrol ' + new Date().toLocaleTimeString('tr-TR');
+  } catch(e){ $('chStat').textContent = '⚠️ ' + (e.code||e.message); }
+  CHP.busy = false;
+}
+async function chOlder(){
+  if (!CHP.msgs.length) return;
+  try { const s = await FB.getDocs(FB.query(chCol(), FB.where('t','<',CHP.msgs[0].t), FB.orderBy('t','desc'), FB.limit(60)));
+    if (!s.size) return toast('Daha eski mesaj yok');
+    CHP.msgs = s.docs.map(d => Object.assign({id:d.id}, d.data())).reverse().concat(CHP.msgs); chPaintP(false); $('chList').scrollTop = 0;
+  } catch(e){ toast('Okunamadı: ' + (e.code||e.message)); }
+}
+function chPaintP(bottom){
+  const box = $('chList'); let day = '';
+  box.innerHTML = CHP.msgs.map(m => { const d = new Date(m.t||0), dk = d.toLocaleDateString('tr-TR');
+    const sep = dk !== day ? '<div class="mut" style="text-align:center;font-size:12px;margin:8px 0">— ' + dk + ' —</div>' : ''; day = dk;
+    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a><div style="word-wrap:break-word">' + esc(m.x) + '</div></div><button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
+  if (bottom) box.scrollTop = box.scrollHeight;
+}
+async function chDel(id){
+  const m = CHP.msgs.find(x => x.id === id); if (!m || !confirm('"' + (m.x||'').slice(0,80) + '" mesajı herkesten silinsin mi?')) return;
+  try { await FB.deleteDoc(FB.doc(wdb(), 'chat', 'genel', 'm', id)); CHP.msgs = CHP.msgs.filter(x => x.id !== id); chPaintP(false); toast('🗑️ Mesaj silindi'); }
+  catch(e){ toast('Silinemedi: ' + (e.code||e.message)); }
+}
+async function chWho(uid){
+  try { const p = await FB.getDoc(FB.doc(wdb(), 'players', uid)); if (!p.exists() || !p.data().code) return toast('Oyuncu kaydı bulunamadı'); mGo(p.data().code); }
+  catch(e){ toast('Okunamadı: ' + (e.code||e.message)); }
+}
 </script>
 </body>
 </html>
