@@ -94,6 +94,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <div class="card"><h2>💬 Canlı sohbet (Genel)</h2><div class="mut">Oyundaki Genel sohbet odası. Bu sekme açıkken yeni mesajlar birkaç saniyede bir kendiliğinden gelir. Firma adına basınca o oyuncunun hesap müdahalesi açılır. 🗑️ ile uygunsuz mesajı herkesten silebilirsin. Özel mesajlar (DM) oyuncular arasında gizlidir, burada görünmez.</div>
         <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="mut" id="chStat"></span><span><label class="mut" style="font-weight:400"><input id="chAuto" type="checkbox" checked style="width:auto" onchange="chLoop()"> Otomatik kaydır</label> <button class="btn gh sm" onclick="chOlder()">⬆️ Daha eski</button></span></div>
         <div id="chList" style="margin-top:10px;max-height:65vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px">Yükleniyor…</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><input id="chIn" maxlength="200" placeholder="🛡️ ADMIN olarak yaz… (en fazla 200 harf, Enter ile gönder)" onkeydown="if(event.key==='Enter')chSendA()"><button class="btn" onclick="chSendA()">Gönder</button></div>
       </div>
     </section>
 
@@ -455,8 +456,17 @@ function chPaintP(bottom){
   const box = $('chList'); let day = '';
   box.innerHTML = CHP.msgs.map(m => { const d = new Date(m.t||0), dk = d.toLocaleDateString('tr-TR');
     const sep = dk !== day ? '<div class="mut" style="text-align:center;font-size:12px;margin:8px 0">— ' + dk + ' —</div>' : ''; day = dk;
-    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a><div style="word-wrap:break-word">' + esc(m.x) + '</div></div><button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
+    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)' + (m.n === CH_ADM ? ';background:#ff6b1a1a;border-radius:8px' : '') + '"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a><div style="word-wrap:break-word">' + esc(m.x) + '</div></div><button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
   if (bottom) box.scrollTop = box.scrollHeight;
+}
+const CH_ADM = '🛡️ ADMIN';
+async function chSendA(){
+  const inp = $('chIn'), x = inp.value.replace(/\s+/g,' ').trim().slice(0, 200); if (!x) return;
+  const au = WORLD === 'and' ? authA : auth; if (!au || !au.currentUser) return toast('Önce bu dünyaya giriş yap');
+  inp.disabled = true;
+  try { await FB.setDoc(FB.doc(chCol()), {u:au.currentUser.uid, n:CH_ADM, x, t:Date.now(), p:''}); inp.value = ''; await chPoll(); $('chList').scrollTop = $('chList').scrollHeight; }
+  catch(e){ toast('Gönderilemedi: ' + (e.code||e.message)); }
+  inp.disabled = false; inp.focus();
 }
 async function chDel(id){
   const m = CHP.msgs.find(x => x.id === id); if (!m || !confirm('"' + (m.x||'').slice(0,80) + '" mesajı herkesten silinsin mi?')) return;
