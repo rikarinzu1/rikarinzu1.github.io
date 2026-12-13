@@ -36,10 +36,11 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 .center{text-align:center;padding:60px 20px}
 .hidden{display:none}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:#2a231c;font-size:12px}
+.wsw{display:flex;gap:6px;align-items:center}.wbtn{background:#2a231c;color:#eee;border:1px solid #ffffff22;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}.wbtn.on{background:#ff6b1a;color:#fff}
 </style>
 </head>
 <body>
-<header><b>Şantiye Holding · <span>Kontrol Paneli</span></b><div id="who" class="mut"></div></header>
+<header><b>Şantiye Holding · <span>Kontrol Paneli</span></b><div class="wsw"><button class="wbtn on" data-w="ios" onclick="setWorld('ios')">🍎 iPhone dünyası</button><button class="wbtn" data-w="and" onclick="setWorld('and')">🤖 Android dünyası</button><a href="#" class="mut" style="font-size:11px" onclick="resetAndToken();return false">jeton sıfırla</a></div><div id="who" class="mut"></div></header>
 <main>
   <div id="login" class="card center">
     <h2>Yönetici girişi</h2>
@@ -128,6 +129,29 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 const CFG = {apiKey:'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain:'santiye-holding.firebaseapp.com', projectId:'santiye-holding', storageBucket:'santiye-holding.firebasestorage.app', messagingSenderId:'1046631651073', appId:'1:1046631651073:web:73b0913ae7ad054a69ed00'};
 const ADMIN = 'destek@izeagames.com';
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app), db = FB.getFirestore(app);
+// 1.6.6: Android ayrı online dünyada (santiye-753ec, hile koruması zorunlu). Ayarlar (config) her zaman eski projede.
+const CFG_A = {apiKey:'AIzaSyBfKF-0Rvk4XXVHHZ5vptMG5GyLP0oVFnM', authDomain:'santiye-753ec.firebaseapp.com', projectId:'santiye-753ec', storageBucket:'santiye-753ec.firebasestorage.app', messagingSenderId:'141715053710', appId:'1:141715053710:web:f477d0c5ba9b9be16efddf'};
+let WORLD = 'ios', appA = null, authA = null, dbA = null;
+function andInit(){
+  if (appA) return true;
+  let tok = ''; try { tok = localStorage.getItem('acDbgA') || ''; } catch(e){}
+  if (!tok){ tok = (prompt('Android dünyası hile korumalı. Firebase konsolu → SANTIYE projesi → App Check → Apps → "Santiye Android WebView" → ⋮ → Manage debug tokens → Add debug token ile oluşturduğun jetonu buraya yapıştır (bir kez):') || '').trim(); if (!tok) return false; try { localStorage.setItem('acDbgA', tok); } catch(e){} }
+  self.FIREBASE_APPCHECK_DEBUG_TOKEN = tok;
+  appA = FB.initializeApp(CFG_A, 'and'); FB.initializeAppCheck(appA, { provider: new FB.CustomProvider({ getToken: () => Promise.reject(new Error('debug')) }), isTokenAutoRefreshEnabled: true });
+  authA = FB.getAuth(appA); dbA = FB.getFirestore(appA); return true;
+}
+const wdb = () => WORLD === 'and' ? dbA : db;
+async function setWorld(w){
+  if (w === 'and'){
+    if (!andInit()) return;
+    if (!authA.currentUser || authA.currentUser.email !== ADMIN){ try { await FB.signInWithPopup(authA, new FB.GoogleAuthProvider()); } catch(e){ toast('Android dünyasına giriş yapılamadı: ' + (e.code || e.message)); return; } }
+  }
+  WORLD = w; document.querySelectorAll('.wbtn').forEach(b => b.classList.toggle('on', b.dataset.w === w));
+  const on = document.querySelector('.tabs button.on'); if (on) on.click();
+  toast(w === 'and' ? '🤖 Android dünyası' : '🍎 iPhone dünyası');
+}
+function resetAndToken(){ try { localStorage.removeItem('acDbgA'); } catch(e){} toast('Android jetonu silindi; sayfayı yenileyip yeniden gir.'); }
+
 const GROUPS = {
   eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', bildirim:'🔔 Bildirimler', vergi:'🏛️ Vergi, prestij binaları, holding binası', surum:'🚀 Zorunlu güncelleme ve bakım'
 };
@@ -283,23 +307,23 @@ async function sendGift(){
   const code = $('gCode').value.trim().toUpperCase(), amt = Math.max(0, +$('gAmt').value || 0), msg = $('gMsg').value.trim();
   if (code.length !== 6) return toast('Kod 6 karakter olmalı.');
   try {
-    const c = await FB.getDoc(FB.doc(db, 'codes', code)); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.');
-    await FB.setDoc(FB.doc(db, 'gifts', c.data().uid), {amount:amt, msg, at:Date.now()});
+    const c = await FB.getDoc(FB.doc(wdb(), 'codes', code)); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.');
+    await FB.setDoc(FB.doc(wdb(), 'gifts', c.data().uid), {amount:amt, msg, at:Date.now()});
     toast('🎁 Hediye gönderildi'); $('gAmt').value = ''; $('gMsg').value = '';
   } catch(e){ toast('Gönderilemedi: ' + (e.code||e.message)); }
 }
 async function loadReports(){
   $('repList').textContent = 'Yükleniyor…';
   try {
-    const s = await FB.getDocs(FB.query(FB.collection(db, 'reports'), FB.orderBy('at','desc'), FB.limit(50)));
+    const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'reports'), FB.orderBy('at','desc'), FB.limit(50)));
     if (!s.size) return $('repList').innerHTML = '<div class="mut">Şikayet yok 🎉</div>';
     const rows = [];
-    for (const d of s.docs){ const r = d.data(); let name = r.target; try { const p = await FB.getDoc(FB.doc(db, 'players', r.target)); if (p.exists()) name = p.data().name + ' (' + p.data().code + ')'; } catch(e){}
+    for (const d of s.docs){ const r = d.data(); let name = r.target; try { const p = await FB.getDoc(FB.doc(wdb(), 'players', r.target)); if (p.exists()) name = p.data().name + ' (' + p.data().code + ')'; } catch(e){}
       rows.push('<tr><td>' + new Date(r.at).toLocaleString('tr-TR') + '</td><td>' + esc(name) + '</td><td><span class="pill">' + esc(r.reason) + '</span></td><td><button class="btn gh sm" onclick="delRep(\'' + d.id + '\')">Sil</button></td></tr>'); }
     $('repList').innerHTML = '<table><tr><th>Tarih</th><th>Şikayet edilen</th><th>Sebep</th><th></th></tr>' + rows.join('') + '</table>';
   } catch(e){ $('repList').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
-async function delRep(id){ try { await FB.deleteDoc(FB.doc(db, 'reports', id)); loadReports(); } catch(e){ toast('Silinemedi'); } }
+async function delRep(id){ try { await FB.deleteDoc(FB.doc(wdb(), 'reports', id)); loadReports(); } catch(e){ toast('Silinemedi'); } }
 /* ---- Aktif oyuncu sayıları: Firestore sayma sorgusu (1000 kayıt = 1 okuma) ---- */
 const AC = [['Şu an oyunda', 10*60e3, 'son 10 dk'], ['Son 1 saat', 3600e3, ''], ['Bugün', 24*3600e3, 'son 24 saat'], ['Son 7 gün', 7*864e5, ''], ['Son 30 gün', 30*864e5, ''], ['Toplam kayıtlı', 0, 'online hesap']];
 let acLast = {};
@@ -332,7 +356,7 @@ async function saveSiteN(){
 async function loadPlayers(){
   $('plList').textContent = 'Yükleniyor…';
   try {
-    const s = await FB.getDocs(FB.query(FB.collection(db, 'players'), FB.orderBy('nw','desc'), FB.limit(50)));
+    const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'players'), FB.orderBy('nw','desc'), FB.limit(50)));
     $('plList').innerHTML = '<table><tr><th>#</th><th>Firma</th><th>Kod</th><th>Net değer</th><th>Son görülme</th></tr>' + s.docs.map((d,i) => { const p = d.data(); return '<tr><td>' + (i+1) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.code) + '</td><td>' + fmt(Math.round(p.nw||0)) + '</td><td>' + (p.updated ? new Date(p.updated).toLocaleString('tr-TR') : '-') + '</td><td><button class="btn gh sm" onclick="mGo(\'' + esc(p.code) + '\')">Müdahale</button></td></tr>'; }).join('') + '</table>';
   } catch(e){ $('plList').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
@@ -356,15 +380,15 @@ async function mFind(){
   if (code.length !== 6) return toast('Kod 6 karakter olmalı.');
   $('mInfo').textContent = 'Aranıyor…';
   try {
-    const c = await FB.getDoc(FB.doc(db, 'codes', code)); if (!c.exists()) return $('mInfo').textContent = 'Bu kodla oyuncu bulunamadı.';
-    mUid = c.data().uid; const p = await FB.getDoc(FB.doc(db, 'players', mUid)), d = p.exists() ? p.data() : {};
+    const c = await FB.getDoc(FB.doc(wdb(), 'codes', code)); if (!c.exists()) return $('mInfo').textContent = 'Bu kodla oyuncu bulunamadı.';
+    mUid = c.data().uid; const p = await FB.getDoc(FB.doc(wdb(), 'players', mUid)), d = p.exists() ? p.data() : {};
     mName = d.name || code;
     $('mInfo').innerHTML = '<b>' + esc(mName) + '</b> · ' + esc(code) + '<br>Net değer: <b>' + fmt(Math.round(d.nw||0)) + '</b> · Seviye ' + (d.lvl|0) + ' · Son görülme: ' + (d.updated ? new Date(d.updated).toLocaleString('tr-TR') : '-');
     $('mForm').classList.remove('hidden'); mPending(); hidePaint();
   } catch(e){ $('mInfo').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
 async function mPending(){
-  try { const g = await FB.getDoc(FB.doc(db, 'gifts', mUid)); const d = g.exists() ? g.data() : null;
+  try { const g = await FB.getDoc(FB.doc(wdb(), 'gifts', mUid)); const d = g.exists() ? g.data() : null;
     $('mPend').innerHTML = d && d.adm ? '⏳ Bekleyen müdahale var (' + (d.adm==='reset' ? 'sıfırdan başlat' : 'düzelt') + ', ' + new Date(d.at).toLocaleString('tr-TR') + '). Oyuncu oyunu açınca uygulanacak.' : '';
   } catch(e){}
 }
@@ -377,12 +401,12 @@ async function mSend(){
     doc.setCash = Math.round(+v); doc.clearPort = $('mPort').checked; doc.clearPrestige = $('mPres').checked;
     if (!confirm(mName + ' hesabının kasası ' + fmt(doc.setCash) + ' yapılacak. Onaylıyor musun?')) return;
   } else if (!confirm(mName + ' hesabı SIFIRDAN başlatılacak. Bütün ilerlemesi silinecek. Emin misin?')) return;
-  try { await FB.setDoc(FB.doc(db, 'gifts', mUid), doc); toast('🛠️ Müdahale kaydedildi'); mPending(); }
+  try { await FB.setDoc(FB.doc(wdb(), 'gifts', mUid), doc); toast('🛠️ Müdahale kaydedildi'); mPending(); }
   catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
 }
 async function mCancel(){
   if (!mUid) return;
-  try { const g = await FB.getDoc(FB.doc(db, 'gifts', mUid)); if (g.exists() && g.data().adm){ await FB.deleteDoc(FB.doc(db, 'gifts', mUid)); toast('Bekleyen müdahale iptal edildi'); } else toast('Bekleyen müdahale yok'); mPending(); }
+  try { const g = await FB.getDoc(FB.doc(wdb(), 'gifts', mUid)); if (g.exists() && g.data().adm){ await FB.deleteDoc(FB.doc(wdb(), 'gifts', mUid)); toast('Bekleyen müdahale iptal edildi'); } else toast('Bekleyen müdahale yok'); mPending(); }
   catch(e){ toast('İptal edilemedi: ' + (e.code||e.message)); }
 }
 function mGo(code){ document.querySelector('.tabs button[data-t=mudahale]').click(); $('mCode').value = code; mFind(); }
