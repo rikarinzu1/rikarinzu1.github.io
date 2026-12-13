@@ -276,7 +276,7 @@ $('#gfSend').onclick = async () => {
   const uid = $('#gfUid').value.trim(), n = Math.round(+$('#gfN').value || 0), m = $('#gfNote').value.trim().slice(0, 140);
   if (!/^[A-Za-z0-9]{10,40}$/.test(uid)) return msg('Önce bir oyuncu seç');
   if (!(n >= 1 && n <= 1000)) return msg('Madalya sayısı 1 ile 1000 arası olmalı');
-  const who = $('#gfWho').textContent;
+  const who = $('#gfWho').textContent === 'Henüz seçilmedi' ? '' : $('#gfWho').textContent;
   try { const gid = 'p' + Date.now().toString(36); await setDoc(doc(db, 'gifts', uid), { cm: { [gid]: { n, m, at: Date.now(), by: user.email, ld: who.split(' · ')[0] } } }, { merge: true });
     msg(`✅ ${n} madalya gönderildi`); $('#gfNote').value = ''; loadGifts(); } catch (e) { msg('Gönderilemedi: ' + (e.code || e.message) + (e.code === 'permission-denied' ? ' · destek@izeagames.com ile gir' : '')); }
 };
