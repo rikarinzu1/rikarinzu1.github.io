@@ -58,6 +58,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="dm">✉️ Özel mesaj <i id="dmBadge" style="font-style:normal"></i></button>
       <button data-t="oyuncu">👥 Oyuncular</button>
       <button data-t="mudahale">🛠️ Hesap müdahalesi</button>
+      <button data-t="mod">🛡️ Moderatörler <i id="modBadge" style="font-style:normal"></i></button>
     </div>
 
     <section id="t-ayar">
@@ -144,6 +145,21 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
         </div>
       </div>
       <div class="card" style="margin-top:12px"><h2>🙈 Sıralamada gizlenenler</h2><div class="mut">Bu oyuncular dünya sıralaması, lig ve Bitirme listelerinde görünmez. Kendileri kendilerini görmeye devam eder. 1.6 ve sonrası sürümlerde çalışır.</div><div id="hideList" style="margin-top:8px"></div></div>
+    </section>
+    <section id="t-mod" class="hidden">
+      <div class="card"><h2>🛡️ Moderatörler</h2><div class="mut">Seçtiğin oyuncular Genel sohbette mesaj silebilir, 10 dk – 1 saat susturabilir ve kalıcı yasak önerebilir. Kalıcı yasak kararını yalnızca sen verirsin. Moderatörler birbirine ve ADMIN'e dokunamaz. Üstteki iPhone/Android düğmesiyle hangi dünyanın moderatörlerini yönettiğini seç. Oyunda 1.6.7 ve sonrasında çalışır.</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="modCode" maxlength="6" placeholder="Arkadaş kodu (ör. AB3K9P)" style="text-transform:uppercase;max-width:260px" onkeydown="if(event.key==='Enter')modAdd()"><button class="btn" onclick="modAdd()">🛡️ Moderatör yap</button></div>
+        <div id="modList" style="margin-top:12px">Yükleniyor…</div>
+      </div>
+      <div class="card"><h2>⛔ Kalıcı yasak önerileri</h2><div class="mut">Moderatörlerin işaretlediği oyuncular. "Yasakla" dersen oyuncu Genel sohbete bir daha yazamaz (oyuna ve özel mesaja devam eder). "Reddet" öneriyi siler.</div><div id="banReqList" style="margin-top:10px">Yükleniyor…</div></div>
+      <div class="card"><h2>🔇 Susturulanlar ve yasaklılar</h2><div class="mut">Şu an Genel sohbete yazamayan oyuncular. "Kaldır" ile hemen açarsın.</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="banCode" maxlength="6" placeholder="Kod ile yasakla (ör. AB3K9P)" style="text-transform:uppercase;max-width:260px"><button class="btn gh" onclick="banByCode()">⛔ Kalıcı yasakla</button></div>
+        <div id="muteList" style="margin-top:10px">Yükleniyor…</div>
+      </div>
+      <div class="card"><h2>📜 Moderatör kayıtları</h2><div class="mut">Son 100 işlem: kim, kimin hangi mesajını sildi, kimi ne kadar susturdu. Yetkisini kötüye kullanan moderatörü buradan görürsün.</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn gh sm" onclick="modLoad()">🔄 Yenile</button></div>
+        <div id="modLog" style="margin-top:8px">Yükleniyor…</div>
+      </div>
     </section>
   </div>
 </main>
@@ -285,7 +301,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
   chStop(); dmStop(); if (b.dataset.t==='sohbet') chStart(); if (b.dataset.t==='dm') dmStart();
-  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn();
+  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad();
 });
 async function loadCfg(){
   try { const s = await FB.getDoc(FB.doc(db, 'config', 'live')); cur = s.exists() ? s.data() : {}; } catch(e){ cur = {}; toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
@@ -435,6 +451,58 @@ async function mCancel(){
 }
 function mGo(code){ document.querySelector('.tabs button[data-t=mudahale]').click(); $('mCode').value = code; mFind(); }
 
+/* ---- 1.6.7: Oyuncu moderatörler ---- */
+const BAN_UNTIL = 4102444800000; // 2100 yılı: kalıcı
+const fdt = t => t ? new Date(t).toLocaleString('tr-TR') : '-';
+async function modByCode(code){
+  code = String(code||'').trim().toUpperCase(); if (code.length !== 6){ toast('Kod 6 karakter olmalı.'); return null; }
+  const c = await FB.getDoc(FB.doc(wdb(), 'codes', code)); if (!c.exists()){ toast('Bu kodla oyuncu bulunamadı.'); return null; }
+  const uid = c.data().uid, p = await FB.getDoc(FB.doc(wdb(), 'players', uid));
+  return {uid, code, n:(p.exists() && p.data().name) || code};
+}
+async function modAdd(){
+  try { const p = await modByCode($('modCode').value); if (!p) return;
+    const m = await FB.getDoc(FB.doc(wdb(), 'mutes', p.uid)); if (m.exists() && (m.data().perm || m.data().until > Date.now()) && !confirm(p.n + ' şu an susturulmuş/yasaklı. Yine de moderatör yapılsın mı?')) return;
+    if (!confirm(p.n + ' (' + p.code + ') ' + (WORLD === 'and' ? 'Android' : 'iPhone') + ' dünyasında moderatör olsun mu?')) return;
+    await FB.setDoc(FB.doc(wdb(), 'mods', p.uid), {n:p.n, code:p.code, at:Date.now()});
+    $('modCode').value = ''; toast('🛡️ ' + p.n + ' artık moderatör'); modLoad();
+  } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
+}
+async function modRemove(uid, n){
+  if (!confirm(n + ' adlı oyuncunun moderatörlüğü alınsın mı?')) return;
+  try { await FB.deleteDoc(FB.doc(wdb(), 'mods', uid)); toast('Moderatörlük alındı'); modLoad(); } catch(e){ toast('Silinemedi: ' + (e.code||e.message)); }
+}
+async function banUid(uid, n, reason){
+  if (!confirm(n + ' Genel sohbette KALICI olarak yasaklansın mı? (Oyuna ve özel mesaja devam eder.)')) return false;
+  try { await FB.setDoc(FB.doc(wdb(), 'mutes', uid), {until:BAN_UNTIL, perm:true, by:'admin', byN:'🛡️ ADMIN', at:Date.now(), n:String(n||'Firma').slice(0,40), reason:String(reason||'').slice(0,300)});
+    try { await FB.deleteDoc(FB.doc(wdb(), 'banReq', uid)); } catch(e){}
+    toast('⛔ ' + n + ' Genel sohbette yasaklandı'); if (!$('t-mod').classList.contains('hidden')) modLoad(); return true;
+  } catch(e){ toast('Yasaklanamadı: ' + (e.code||e.message)); return false; }
+}
+async function banByCode(){ try { const p = await modByCode($('banCode').value); if (!p) return; if (await banUid(p.uid, p.n, 'Panelden')) $('banCode').value = ''; } catch(e){ toast('Okunamadı: ' + (e.code||e.message)); } }
+async function banReqOk(uid, n){ const r = (MODS.req.find(x => x.id === uid) || {}).reason; await banUid(uid, n, r); }
+async function banReqNo(uid){ try { await FB.deleteDoc(FB.doc(wdb(), 'banReq', uid)); toast('Öneri reddedildi'); modLoad(); } catch(e){ toast('Silinemedi: ' + (e.code||e.message)); } }
+async function unmute(uid, n){ if (!confirm(n + ' için susturma/yasak kaldırılsın mı?')) return; try { await FB.deleteDoc(FB.doc(wdb(), 'mutes', uid)); toast('🔊 Kaldırıldı'); modLoad(); } catch(e){ toast('Kaldırılamadı: ' + (e.code||e.message)); } }
+let MODS = {req:[]};
+const sq = s => esc(String(s||'Firma').replace(/['\\]/g,''));
+async function modLoad(){
+  const box = (id, h) => { if ($(id)) $(id).innerHTML = h; };
+  try { const s = await FB.getDocs(FB.collection(wdb(), 'mods'));
+    box('modList', s.size ? '<table><tr><th>Moderatör</th><th>Kod</th><th>Ne zamandan beri</th><th></th></tr>' + s.docs.map(d => { const m = d.data(); return '<tr><td>🛡️ <b>' + esc(m.n) + '</b></td><td>' + esc(m.code) + '</td><td>' + fdt(m.at) + '</td><td><button class="btn gh sm" onclick="modRemove(\'' + d.id + '\',\'' + sq(m.n) + '\')">Moderatörlüğü al</button></td></tr>'; }).join('') + '</table>' : '<div class="mut">Henüz moderatör yok. Yukarıya bir oyuncunun arkadaş kodunu yaz.</div>');
+  } catch(e){ box('modList', 'Okunamadı: ' + esc(e.code||e.message) + ' — Firebase kurallarını güncelledin mi?'); }
+  try { const s = await FB.getDocs(FB.collection(wdb(), 'banReq')); MODS.req = s.docs.map(d => Object.assign({id:d.id}, d.data())).sort((a,b) => (b.at||0) - (a.at||0));
+    box('banReqList', MODS.req.length ? '<table><tr><th>Tarih</th><th>Oyuncu</th><th>Öneren moderatör</th><th>Sebep</th><th></th></tr>' + MODS.req.map(r => '<tr><td>' + fdt(r.at) + '</td><td><b>' + esc(r.tN) + '</b>' + (r.x ? '<div class="mut">“' + esc(r.x) + '”</div>' : '') + '</td><td>' + esc(r.byN) + '</td><td>' + esc(r.reason) + '</td><td style="white-space:nowrap"><button class="btn sm" onclick="banReqOk(\'' + r.id + '\',\'' + sq(r.tN) + '\')">⛔ Yasakla</button> <button class="btn gh sm" onclick="banReqNo(\'' + r.id + '\')">Reddet</button></td></tr>').join('') + '</table>' : '<div class="mut">Bekleyen öneri yok 🎉</div>');
+    $('modBadge').textContent = MODS.req.length ? ' ' + MODS.req.length : '';
+  } catch(e){ box('banReqList', 'Okunamadı: ' + esc(e.code||e.message)); }
+  try { const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'mutes'), FB.where('until','>',Date.now()), FB.orderBy('until','desc'), FB.limit(100)));
+    box('muteList', s.size ? '<table><tr><th>Oyuncu</th><th>Durum</th><th>Kim</th><th>Ne zaman</th><th></th></tr>' + s.docs.map(d => { const m = d.data(); return '<tr><td><b>' + esc(m.n||d.id) + '</b></td><td>' + (m.perm ? '⛔ Kalıcı yasak' : '🔇 ' + new Date(m.until).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '\'e kadar') + '</td><td>' + esc(m.byN||'') + '</td><td>' + fdt(m.at) + '</td><td><button class="btn gh sm" onclick="unmute(\'' + d.id + '\',\'' + sq(m.n) + '\')">Kaldır</button></td></tr>'; }).join('') + '</table>' : '<div class="mut">Şu an susturulan ya da yasaklı oyuncu yok.</div>');
+  } catch(e){ box('muteList', 'Okunamadı: ' + esc(e.code||e.message)); }
+  try { const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'modlog'), FB.orderBy('at','desc'), FB.limit(100)));
+    const K = {del:'🗑️ Mesaj sildi', mute:'🔇 Susturdu', flag:'⛔ Yasak önerdi'};
+    box('modLog', s.size ? '<table><tr><th>Tarih</th><th>Moderatör</th><th>İşlem</th><th>Oyuncu</th><th>Mesaj / sebep</th></tr>' + s.docs.map(d => { const m = d.data(); return '<tr><td>' + fdt(m.at) + '</td><td>' + esc(m.byN) + '</td><td>' + (K[m.k]||esc(m.k)) + (m.k === 'mute' ? ' ' + (m.min === 60 ? '1 saat' : (m.min|0) + ' dk') : '') + '</td><td>' + esc(m.tN) + '</td><td class="mut">' + esc(m.x||'') + '</td></tr>'; }).join('') + '</table>' : '<div class="mut">Henüz moderatör işlemi yok.</div>');
+  } catch(e){ box('modLog', 'Okunamadı: ' + esc(e.code||e.message)); }
+}
+
 /* ---- Canlı sohbet: chat/genel/m, 4 sn'de bir yalnızca yeni mesajlar okunur ---- */
 let CHP = {msgs:[], last:0, timer:null, w:'', busy:false};
 function chStop(){ if (CHP.timer){ clearInterval(CHP.timer); CHP.timer = null; } }
@@ -470,7 +538,7 @@ function chPaintP(bottom){
   const box = $('chList'); let day = '';
   box.innerHTML = CHP.msgs.map(m => { const d = new Date(m.t||0), dk = d.toLocaleDateString('tr-TR');
     const sep = dk !== day ? '<div class="mut" style="text-align:center;font-size:12px;margin:8px 0">— ' + dk + ' —</div>' : ''; day = dk;
-    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)' + (m.n === CH_ADM ? ';background:#ff6b1a1a;border-radius:8px' : '') + '"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a>' + (m.n === CH_ADM ? '' : ' <a href="#" title="Özel mesaj at" style="text-decoration:none" onclick="dmOpen(\'' + esc(m.u) + '\',\'' + esc(String(m.n||'Firma').replace(/[\'\\\\]/g,'')) + '\');return false">✉️</a>') + '<div style="word-wrap:break-word">' + esc(m.x) + '</div></div><button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
+    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)' + (m.n === CH_ADM ? ';background:#ff6b1a1a;border-radius:8px' : '') + '"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a>' + (m.n === CH_ADM ? '' : ' <a href="#" title="Özel mesaj at" style="text-decoration:none" onclick="dmOpen(\'' + esc(m.u) + '\',\'' + esc(String(m.n||'Firma').replace(/[\'\\\\]/g,'')) + '\');return false">✉️</a>') + '<div style="word-wrap:break-word">' + esc(m.x) + '</div></div>' + (m.n === CH_ADM ? '' : '<button class="btn gh sm" title="Genel sohbette kalıcı yasakla" onclick="banUid(\'' + esc(m.u) + '\',\'' + esc(String(m.n||'Firma').replace(/[\'\\\\]/g,'')) + '\')">⛔</button> ') + '<button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
   if (bottom) box.scrollTop = box.scrollHeight;
 }
 const CH_ADM = '🛡️ ADMIN';
