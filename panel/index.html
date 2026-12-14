@@ -192,7 +192,7 @@ async function setWorld(w){
 function resetAndToken(){ try { localStorage.removeItem('acDbgA'); } catch(e){} toast('Android jetonu silindi; sayfayı yenileyip yeniden gir.'); }
 
 const GROUPS = {
-  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', bildirim:'🔔 Bildirimler', vergi:'🏛️ Vergi, prestij binaları, holding binası', surum:'🚀 Zorunlu güncelleme ve bakım', mod:'🛡️ Moderatör'
+  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', bildirim:'🔔 Bildirimler', vergi:'🏛️ Vergi, prestij binaları, holding binası', surum:'🚀 Zorunlu güncelleme ve bakım', mod:'🛡️ Moderatör', etk:'🚄 Mega etkinlik'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
@@ -284,7 +284,12 @@ const FIELDS = [
   ['minVerAnd','surum','🤖 Android en düşük sürüm','Bundan eski Android sürümleri açılmaz, "Güncelle" ekranı çıkar.',0,9,.01,0,'0 = kapalı. Örnek: 1.4 yazarsan 1.3 kullananlar Google Play\'e yönlendirilir. Play Store\'da yeni sürüm yayına girmeden yükseltme. Kapalı/erken erişim testçileri de dahil herkese uygulanır. 1.3 ve sonrasında çalışır. Oyuna 5 dakika içinde yansır.'],
   ['bakimAnd','surum','🛠️ Android bakım modu','1 = Android oyuncularına "Bakımdayız" ekranı çıkar, oyuna giremezler.',0,1,1,0,'0 = kapalı, 1 = bakımda. Kapatınca birkaç dakika içinde ekran kendiliğinden kalkar. Sürüm 1.6.5 ve sonrasında çalışır; daha eski sürümleri kapatmak için üstteki en düşük sürümü kullan.'],
   ['bakimIos','surum','🛠️ iOS bakım modu','1 = iPhone oyuncularına "Bakımdayız" ekranı çıkar, oyuna giremezler.',0,1,1,0,'0 = kapalı, 1 = bakımda. Kapatınca birkaç dakika içinde ekran kendiliğinden kalkar. Sürüm 1.6.5 ve sonrasında çalışır.'],
-  ['modBadge','mod','🛡️ Mod rozeti görünsün','1 = moderatörlerin isminin yanında herkes "🛡️ Mod" rozetini görür, 0 = rozet gizli.',0,1,1,1,'Rozet kapalıyken moderatörler yetkilerini kullanmaya devam eder (mesaj silme, susturma, yasak önerisi); sadece diğer oyuncular kimin moderatör olduğunu görmez. Gizli moderatörlük istiyorsan 0 yap. Oyuna en geç 5 dakikada yansır. Sürüm 1.6.7 ve sonrasında çalışır.']
+  ['modBadge','mod','🛡️ Mod rozeti görünsün','1 = moderatörlerin isminin yanında herkes "🛡️ Mod" rozetini görür, 0 = rozet gizli.',0,1,1,1,'Rozet kapalıyken moderatörler yetkilerini kullanmaya devam eder (mesaj silme, susturma, yasak önerisi); sadece diğer oyuncular kimin moderatör olduğunu görmez. Gizli moderatörlük istiyorsan 0 yap. Oyuna en geç 5 dakikada yansır. Sürüm 1.6.7 ve sonrasında çalışır.'],
+  ['mevOn','etk','🚄 Mega İnşaat Etkinliği açık','1 = Mega Terminal etkinliği oyunda görünür, 0 = gizli.',0,1,1,1,'Etkinlik 15 Aralık 2026\'da başlar. Kapatırsan afiş ve pencere kalkar, oyuncuların ilerlemesi silinmez; tekrar açınca kaldıkları yerden devam ederler. Sürüm 1.6.7 ve sonrasında çalışır.'],
+  ['mevDays','etk','📅 Etkinlik süresi (gün)','15 Aralık 2026\'dan itibaren kaç gerçek gün sürsün.',14,240,1,62,'Varsayılan 62 gün (15 Şubat 2027\'ye kadar). Uzatmak için büyüt; oyunculara kalan süre bu değere göre gösterilir. Kısaltırsan etkinlik o gün biter, yapım süresi işleyen aşamalar yine tamamlanır.'],
+  ['mevCost','etk','💰 Katkı payı çarpanı','Her aşamada istenen paranın çarpanı.',.2,3,.05,1,'Katkı payı = en az sabit tutar (5 Mn → 600 Mn) ya da net değerin %1–5\'i, hangisi büyükse. Bu para oyundan çıkar, zenginlerin parasını çeker. Oyuncular aşamaları geçemiyorsa düşür.'],
+  ['mevRew','etk','🏅 Prestij ödülü çarpanı','Aşama ve açılış ödüllerinin çarpanı.',.2,5,.1,1,'Varsayılan toplam: aşamalardan 60 + açılış 30 = 90 prestij puanı. 2 yaparsan iki katı.'],
+  ['mevTime','etk','⏱️ Yapım süresi çarpanı','Aşama yapım sürelerinin (gerçek saat) çarpanı.',.1,3,.05,1,'Varsayılan aşama süreleri 3 saatten 30 saate kadar, toplam yaklaşık 5,5 gün. 0,5 yaparsan yarıya iner. Zaten başlamış aşamaları etkilemez.']
 ];
 let cur = {};
 const $ = id => document.getElementById(id);
