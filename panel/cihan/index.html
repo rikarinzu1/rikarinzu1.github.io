@@ -278,11 +278,23 @@ async function loadGifts() {
 }
 function renderMd() {
   const r = Object.entries(mdRows).filter(([, x]) => (x.m || 0) > 0).sort((a, b) => (b[1].m || 0) - (a[1].m || 0));
-  let html = '<tr><th>Lider</th><th>Parti</th><th>Toplam madalya</th><th>Etkinlik sıraları</th><th>Panelden alınan</th><th>Son bildirim</th></tr>';
-  if (!r.length) html += '<tr><td colspan="6" style="text-align:center;color:#9fb0c6;padding:12px">Henüz madalya alan oyuncu bildirilmedi.</td></tr>';
-  for (const [id, x] of r) { const ev = Object.entries(x.ev || {}).filter(([, v]) => v > 0 && v <= 5).map(([k, v]) => `${esc(k)}: ${v}.`).join(' · ') || '—', gf = Object.values(x.gf || {}).reduce((a, b) => a + (+b || 0), 0);
-    html += `<tr><td><b>${esc(x.ld || 'Lider')}</b><br><small style="color:#8ea0b8">${esc(id.slice(0, 8))}</small></td><td>${esc(x.pt || '—')}</td><td>🎖️ <b>${x.m}</b></td><td>${ev}</td><td>${gf ? '🎖️ ' + gf : '—'}</td><td>${x.t ? ago(x.t) : '—'}</td></tr>`; }
+  let html = '<tr><th>Lider</th><th>Parti</th><th>Toplam madalya</th><th>Etkinlik sıraları</th><th>Panelden alınan</th><th>Son bildirim</th><th>İşlem</th></tr>';
+  if (!r.length) html += '<tr><td colspan="7" style="text-align:center;color:#9fb0c6;padding:12px">Henüz madalya alan oyuncu bildirilmedi.</td></tr>';
+  for (const [id, x] of r) { const ev = Object.entries(x.ev || {}).filter(([, v]) => v > 0 && v <= 5).map(([k, v]) => `${esc(k)}: ${v}.`).join(' · ') || '—', gf = Object.values(x.gf || {}).reduce((a, b) => a + (+b || 0), 0), m = x.m || 0;
+    html += `<tr><td><b>${esc(x.ld || 'Lider')}</b><br><small style="color:#8ea0b8">${esc(id.slice(0, 8))}</small></td><td>${esc(x.pt || '—')}</td><td>🎖️ <b>${m}</b></td><td>${ev}</td><td>${gf ? '🎖️ ' + gf : '—'}</td><td>${x.t ? ago(x.t) : '—'}</td><td><div class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" class="mdRvN" data-id="${esc(id)}" min="1" max="${m}" value="${m}" style="width:60px"><button class="red mdRv" data-id="${esc(id)}" data-name="${esc(x.ld || 'Lider')}" style="padding:4px 9px;white-space:nowrap">✋ Geri al</button></div></td></tr>`; }
   $('#mdTbl').innerHTML = html;
+  document.querySelectorAll('#mdTbl .mdRv').forEach(b => b.onclick = async () => {
+    const id = b.dataset.id, inp = document.querySelector(`#mdTbl .mdRvN[data-id="${CSS.escape(id)}"]`), cur = mdRows[id] || {}, curM = cur.m || 0;
+    const n = Math.max(0, Math.round(+((inp && inp.value) || 0)));
+    if (!(n >= 1 && n <= curM)) return msg('Geçersiz miktar (1 ile ' + curM + ' arası olmalı)');
+    if (!confirm(`${b.dataset.name} adlı oyuncudan ${n} madalya geri alınsın mı? (${curM} → ${curM - n})`)) return;
+    try {
+      const r2 = doc(db, 'mg', 'md', 'u', id); const s = await getDoc(r2); const d = (s.exists() && s.data()) || {};
+      const newM = Math.max(0, (d.m || curM) - n);
+      await setDoc(r2, { m: newM }, { merge: true });
+      msg(`✅ ${n} madalya geri alındı (${newM} kaldı)`); await loadMd(); renderMd();
+    } catch (e) { msg('Geri alınamadı: ' + (e.code || e.message)); }
+  });
 }
 $('#gfSend').onclick = async () => {
   const uid = $('#gfUid').value.trim(), n = Math.round(+$('#gfN').value || 0), m = $('#gfNote').value.trim().slice(0, 140);
