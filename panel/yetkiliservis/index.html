@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Yetkili Servis · Kontrol Paneli</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+body{background:#0d1621;color:#eef4f8;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#0a1119;border-bottom:2px solid #ffc933;position:sticky;top:0;z-index:2}header h1{font-size:18px;flex:1}header small{color:#9fb1bf;font-size:13px}
+main{max-width:860px;margin:0 auto;padding:18px 18px 90px}
+.card{background:#152331;border:1px solid #ffffff1c;border-radius:14px;padding:18px;margin-bottom:14px}.card h2{font-size:18px;color:#ffc933;margin-bottom:5px}
+p,small{font-size:14px;color:#b7c5d0;line-height:1.45}
+.it{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:13px 0;border-top:1px solid #ffffff14}.it:first-of-type{margin-top:10px}.it b{font-size:15.5px}.it small{display:block}
+.num{display:flex;align-items:center;gap:8px;color:#b7c5d0;font-size:14px}.num input{width:92px;background:#0a1119;color:#fff;border:1px solid #ffffff3a;border-radius:9px;padding:10px;font-size:16px;font-weight:700;text-align:right}
+.sw{position:relative;width:54px;height:31px;display:inline-block}.sw input{opacity:0;width:100%;height:100%;position:absolute;inset:0;z-index:1;cursor:pointer}.sw i{position:absolute;inset:0;border-radius:99px;background:#3a4856;transition:.2s}.sw i:after{content:'';position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:#1fa07c}.sw input:checked+i:after{left:26px}.sw input:focus-visible+i{outline:3px solid #ffc933}
+textarea{width:100%;min-height:54px;margin-top:8px;background:#0a1119;color:#fff;border:1px solid #ffffff3a;border-radius:9px;padding:10px;font-size:16px;resize:vertical}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}td,th{padding:10px 8px;text-align:left;border-top:1px solid #ffffff14}th{color:#9fb1bf;font-weight:600;font-size:13px;border:0}td:nth-child(2){white-space:nowrap}td:last-child,th:last-child{text-align:right}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;background:#2b3d4d;color:#fff;font-size:15px}.gold{background:#ffc933;color:#14202a}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0a1119f2;border-top:1px solid #ffffff1c;padding:12px 18px;display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}#msg{flex:1;color:#ffc933;font-weight:700;font-size:15px;min-width:180px}.hidden{display:none!important}
+.not{border-left:4px solid #ffc933;background:#1b2b3a;padding:11px 14px;border-radius:6px;margin-top:12px}
+</style></head><body>
+<header><h1>Yetkili Servis Paneli</h1><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
+<main>
+<div class="card" id="login"><h2>Yönetici girişi</h2><p>Yalnızca destek@izeagames.com hesabıyla girilir.</p><br><button class="gold" id="inBtn">Google ile giriş yap</button></div>
+<div id="app" class="hidden">
+ <div class="card"><h2>Reklam ayarları</h2><p>Değişiklikler oyunun bir sonraki açılışında geçerli olur. Son kayıt: <b id="last">henüz yok, oyun varsayılanları kullanıyor</b></p><div id="rek"></div></div>
+ <div class="card"><h2>Mağaza ayarları</h2><p>Kapattığın ürün mağazada görünmez. Daha önce satın alanın hakkı durur.</p>
+  <table><thead><tr><th>Ürün</th><th>App Store fiyatı</th><th>Mağazada</th></tr></thead><tbody id="urun"></tbody></table>
+  <p class="not">Gerçek para fiyatları buradan değişmez. Apple fiyatı yalnızca App Store Connect üzerinden değiştirtir; oyun oradaki güncel fiyatı kendiliğinden gösterir. Yukarıdakiler önerilen fiyatlardır.</p><div id="mag"></div>
+  <div style="border-top:1px solid #ffffff14;padding-top:13px"><b>Kampanya yazısı</b><small style="display:block">Mağazanın en üstünde kırmızı şeritte çıkar. Boş bırakırsan görünmez. En çok 90 harf.</small><textarea id="kamp" maxlength="90" placeholder="Hafta sonu kampanyası"></textarea></div></div>
+</div>
+</main>
+<div class="bar hidden" id="bar"><span id="msg" role="status"></span><button id="defBtn">Varsayılana döndür</button><button class="gold" id="saveBtn">Kaydet ve yayınla</button></div>
+<script src="../fb.js"></script>
+<script>
+(async () => {
+const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
+const ALLOWED = ['destek@izeagames.com'], DOC = ['config', 'yetkili-servis'];
+// Aralıklar oyundaki www/ayar.js ile aynıdır. [anahtar, başlık, açıklama, varsayılan, en az, en çok, birim]; birim yoksa aç/kapa
+const REK = [['gecisAcik','Geçiş reklamı','Araya giren tam ekran reklam. Reklamsız alan oyuncuda hiç çıkmaz.',1],['gecisSn','Geçiş reklamı aralığı','İki geçiş reklamı arasındaki süre. Çok kısa olursa oyuncu kaçar, 180 saniyenin altı önerilmez.',300,60,3600,'saniye'],['odul2x','Ödüllü: 2x kazanç','Oyuncu reklam izleyip kazancını ikiye katlar.',1],['x2Dk','2x kazanç süresi','Bir reklamın verdiği süre.',10,1,120,'dakika'],['odulUsta','Ödüllü: Zeki Usta','Oyuncu reklam izleyip yardımcı usta çağırır.',1],['ustaDk','Zeki Usta süresi','Bir reklamla ne kadar çalışır.',5,1,60,'dakika'],['ustaDinlen','Zeki Usta dinlenmesi','İşi bitince yeniden çağrılana kadar geçen süre.',5,0,120,'dakika'],['odulYok','Ödüllü: sen yokken kazancını ikiye katla','Oyuna dönünce çıkan teklif.',1],['odulHurda','Ödüllü: atölyeye yeni hurdalar','Hurda seçme ekranındaki düğme.',1]];
+const MAG = [['dk1','Küçük kasa paketi','Kaç dakikalık kazanç verir.',15,5,600,'dakika'],['dk2','Orta kasa paketi','Kaç dakikalık kazanç verir.',30,5,1200,'dakika'],['dk3','Büyük kasa paketi','Kaç dakikalık kazanç verir.',60,5,2400,'dakika'],['paketGun','Günlük sınır','Her kasa paketi günde kaç kez alınabilir. Artırırsan oyun daha çabuk biter.',1,1,10,'kez'],['basSaat','Başlangıç paketindeki para','Kaç saatlik kazanç verir. Yanında 2 saat 2x ve 2 saat Zeki Usta da gelir.',3,.5,24,'saat'],['basSeviye','Başlangıç paketi son seviye','Bu seviyeden sonra teklif görünmez.',12,1,40,'seviye']];
+const URUN = [['reklamsiz','Reklamsız','99,99 ₺'],['kalici2x','Kalıcı 2x kazanç','199,99 ₺'],['zekiusta','Zeki Usta kadroda','149,99 ₺'],['gecevardiyasi','Gece vardiyası','79,99 ₺'],['patron','Patron paketi','349,99 ₺'],['baslangic','Başlangıç paketi','49,99 ₺'],['kasa1','Küçük kasa paketi','14,99 ₺'],['kasa2','Orta kasa paketi','24,99 ₺'],['kasa3','Büyük kasa paketi','39,99 ₺']];
+const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG].map(q => [q[0], q[3]])), gizli: [], kampanya: '' });
+let cfg = DEF(), db, user;
+const $ = s => document.querySelector(s), msg = t => { $('#msg').textContent = t; }, dirty = () => msg('Kaydedilmemiş değişiklik var');
+const sw = (id, on, label) => `<label class="sw"><input type="checkbox" data-${id} ${on ? 'checked' : ''} aria-label="${label}"><i></i></label>`;
+const item = q => `<div class="it"><div><b>${q[1]}</b><small>${q[2]}${q.length > 4 ? ' Varsayılan ' + String(q[3]).replace('.', ',') + '.' : ''}</small></div>${q.length > 4 ? `<label class="num"><input type="number" data-k="${q[0]}" min="${q[4]}" max="${q[5]}" step="${q[4] % 1 ? .5 : 1}" value="${cfg[q[0]]}" aria-label="${q[1]}">${q[6]}</label>` : sw(`s="${q[0]}"`, cfg[q[0]], q[1])}</div>`;
+function render() {
+  $('#rek').innerHTML = REK.map(item).join(''); $('#mag').innerHTML = MAG.map(item).join(''); $('#kamp').value = cfg.kampanya || '';
+  $('#urun').innerHTML = URUN.map(([k, t, p]) => `<tr><td>${t}</td><td>${p}</td><td>${sw(`u="${k}"`, !cfg.gizli.includes(k), t)}</td></tr>`).join('');
+  document.querySelectorAll('[data-k]').forEach(e => e.onchange = () => { const v = e.value === '' || !isFinite(+e.value) ? DEF()[e.dataset.k] : Math.min(+e.max, Math.max(+e.min, +e.value)); cfg[e.dataset.k] = v; e.value = v; dirty(); });
+  document.querySelectorAll('[data-s]').forEach(e => e.onchange = () => { cfg[e.dataset.s] = e.checked ? 1 : 0; dirty(); });
+  document.querySelectorAll('[data-u]').forEach(e => e.onchange = () => { cfg.gizli = cfg.gizli.filter(x => x !== e.dataset.u); if (!e.checked) cfg.gizli.push(e.dataset.u); dirty(); });
+}
+$('#kamp').oninput = e => { cfg.kampanya = e.target.value.trim(); dirty(); };
+$('#defBtn').onclick = () => { cfg = DEF(); render(); msg('Varsayılanlar yüklendi. Yayınlamak için kaydet.'); };
+if (location.hash === '#onizleme' && location.hostname === 'localhost') { render(); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); window.cfgTest = () => cfg; return; }
+// Firebase ayarı ana panel sayfasından okunur
+const t = await (await fetch('../index.html', { cache: 'no-store' })).text(), m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/), fb = {};
+if (m) for (const x of m[1].matchAll(/(\w+)\s*:\s*'([^']*)'/g)) fb[x[1]] = x[2];
+if (!fb.apiKey) { $('#login p').textContent = 'Firebase yapılandırması okunamadı. Sayfayı yenile.'; return; }
+const app = initializeApp(fb, 'yetkili-panel'), auth = getAuth(app); db = getFirestore(app);
+$('#inBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => { $('#login p').textContent = 'Giriş yapılamadı: ' + e.code; });
+$('#outBtn').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  user = u; $('#outBtn').classList.toggle('hidden', !u); $('#who').textContent = u ? u.email : '';
+  $('#login').classList.toggle('hidden', !!u); $('#app').classList.add('hidden'); $('#bar').classList.add('hidden');
+  if (!u) return;
+  if (!ALLOWED.includes(u.email)) { $('#login p').textContent = 'Bu hesabın yetkisi yok.'; signOut(auth); return; }
+  try {
+    const d = await getDoc(doc(db, ...DOC));
+    if (d.exists()) { const x = d.data(), o = JSON.parse(x.json || '{}'); cfg = { ...DEF(), ...o }; if (!Array.isArray(cfg.gizli)) cfg.gizli = []; $('#last').textContent = new Date(x.updatedAt).toLocaleString('tr-TR'); }
+  } catch (e) { $('#login').classList.remove('hidden'); $('#login p').textContent = 'Ayarlar okunamadı: ' + (e.code || e.message); return; }
+  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden');
+});
+$('#saveBtn').onclick = async () => {
+  try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); $('#last').textContent = new Date(now).toLocaleString('tr-TR'); msg('Kaydedildi ve yayınlandı'); }
+  catch (e) { msg('Kaydedilemedi: ' + (e.code || e.message)); }
+};
+})();
+</script></body></html>
