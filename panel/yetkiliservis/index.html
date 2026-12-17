@@ -28,6 +28,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
   <div style="border-top:1px solid #ffffff14;padding-top:13px"><b>Kampanya yazısı</b><small style="display:block">Mağazanın en üstünde kırmızı şeritte çıkar. Boş bırakırsan görünmez. En çok 90 harf.</small><textarea id="kamp" maxlength="90" placeholder="Hafta sonu kampanyası"></textarea></div></div>
 <div class="card"><h2>Güncelleme duyurusu (Android)</h2><p>Oyuncunun telefonundaki sürüm kodu aşağıdaki sayıdan küçükse oyun açılınca pencere çıkar. "Şimdi güncelle" düğmesi Google Play'deki oyun sayfasını açar. Kapatmak için 0 yaz. Sürüm kodunu Play Console'da sürümün yanında görürsün. Pencere sürüm kodu 4 ve sonrasında vardır.</p><div id="gun"></div>
   <div style="border-top:1px solid #ffffff14;padding-top:13px"><b>Başlık</b><small style="display:block">Boş bırakırsan "Yeni sürüm hazır!" yazar. En çok 60 harf.</small><textarea id="gB" maxlength="60" placeholder="Yeni sürüm hazır!"></textarea></div>
+  <div style="padding-top:13px"><b>Düğme bağlantısı</b><small style="display:block">Boş bırakırsan oyunun Play Store sayfası açılır. Kapalı test sayfası için: https://play.google.com/apps/testing/com.izeagames.hurdausta (yalnızca play.google.com bağlantıları kabul edilir, sürüm kodu 5 ve sonrasında çalışır).</small><textarea id="gL" maxlength="200" placeholder="https://play.google.com/apps/testing/com.izeagames.hurdausta"></textarea></div>
   <div style="padding-top:13px"><b>Metin</b><small style="display:block">En çok 300 harf.</small><textarea id="gM" maxlength="300" placeholder="Oyunun yeni sürümü Google Play'de. Güncelleyip devam et."></textarea></div></div>
 </div>
 </main>
@@ -42,13 +43,13 @@ const REK = [['gecisAcik','Geçiş reklamı','Araya giren tam ekran reklam. Rekl
 const MAG = [['dk1','Küçük kasa paketi','Kaç dakikalık kazanç verir.',15,5,600,'dakika'],['dk2','Orta kasa paketi','Kaç dakikalık kazanç verir.',30,5,1200,'dakika'],['dk3','Büyük kasa paketi','Kaç dakikalık kazanç verir.',60,5,2400,'dakika'],['paketGun','Günlük sınır','Her kasa paketi günde kaç kez alınabilir. Artırırsan oyun daha çabuk biter.',1,1,10,'kez'],['basSaat','Başlangıç paketindeki para','Kaç saatlik kazanç verir. Yanında 2 saat 2x ve 2 saat Zeki Usta da gelir.',3,.5,24,'saat'],['basSeviye','Başlangıç paketi son seviye','Bu seviyeden sonra teklif görünmez.',12,1,40,'seviye']];
 const GUN = [['gAndKod','En düşük Android sürüm kodu','Bundan küçük kodlu oyunculara pencere çıkar.',0,0,1000000,'kod'],['gZorunlu','Zorunlu güncelleme','Açıksa "Sonra" düğmesi olmaz, oyuncu güncellemeden oynayamaz.',0]];
 const URUN = [['reklamsiz','Reklamsız','99,99 ₺'],['kalici2x','Kalıcı 2x kazanç','199,99 ₺'],['zekiusta','Zeki Usta kadroda','149,99 ₺'],['gecevardiyasi','Gece vardiyası','79,99 ₺'],['hizliekip','Personel 2x hız (kalıcı)','99,99 ₺'],['patron','Patron paketi','349,99 ₺'],['baslangic','Başlangıç paketi','49,99 ₺'],['kasa1','Küçük kasa paketi','14,99 ₺'],['kasa2','Orta kasa paketi','24,99 ₺'],['kasa3','Büyük kasa paketi','39,99 ₺']];
-const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...GUN].map(q => [q[0], q[3]])), gizli: [], kampanya: '', gBaslik: '', gMetin: '' });
+const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...GUN].map(q => [q[0], q[3]])), gizli: [], kampanya: '', gBaslik: '', gMetin: '', gLink: '' });
 let cfg = DEF(), db, user;
 const $ = s => document.querySelector(s), msg = t => { $('#msg').textContent = t; }, dirty = () => msg('Kaydedilmemiş değişiklik var');
 const sw = (id, on, label) => `<label class="sw"><input type="checkbox" data-${id} ${on ? 'checked' : ''} aria-label="${label}"><i></i></label>`;
 const item = q => `<div class="it"><div><b>${q[1]}</b><small>${q[2]}${q.length > 4 ? ' Varsayılan ' + String(q[3]).replace('.', ',') + '.' : ''}</small></div>${q.length > 4 ? `<label class="num"><input type="number" data-k="${q[0]}" min="${q[4]}" max="${q[5]}" step="${q[4] % 1 ? .5 : 1}" value="${cfg[q[0]]}" aria-label="${q[1]}">${q[6]}</label>` : sw(`s="${q[0]}"`, cfg[q[0]], q[1])}</div>`;
 function render() {
-  $('#rek').innerHTML = REK.map(item).join(''); $('#mag').innerHTML = MAG.map(item).join(''); $('#kamp').value = cfg.kampanya || ''; $('#gun').innerHTML = GUN.map(item).join(''); $('#gB').value = cfg.gBaslik || ''; $('#gM').value = cfg.gMetin || '';
+  $('#rek').innerHTML = REK.map(item).join(''); $('#mag').innerHTML = MAG.map(item).join(''); $('#kamp').value = cfg.kampanya || ''; $('#gun').innerHTML = GUN.map(item).join(''); $('#gB').value = cfg.gBaslik || ''; $('#gM').value = cfg.gMetin || ''; $('#gL').value = cfg.gLink || '';
   $('#urun').innerHTML = URUN.map(([k, t, p]) => `<tr><td>${t}</td><td>${p}</td><td>${sw(`u="${k}"`, !cfg.gizli.includes(k), t)}</td></tr>`).join('');
   document.querySelectorAll('[data-k]').forEach(e => e.onchange = () => { const v = e.value === '' || !isFinite(+e.value) ? DEF()[e.dataset.k] : Math.min(+e.max, Math.max(+e.min, +e.value)); cfg[e.dataset.k] = v; e.value = v; dirty(); });
   document.querySelectorAll('[data-s]').forEach(e => e.onchange = () => { cfg[e.dataset.s] = e.checked ? 1 : 0; dirty(); });
@@ -57,6 +58,7 @@ function render() {
 $('#kamp').oninput = e => { cfg.kampanya = e.target.value.trim(); dirty(); };
 $('#gB').oninput = e => { cfg.gBaslik = e.target.value.trim(); dirty(); };
 $('#gM').oninput = e => { cfg.gMetin = e.target.value.trim(); dirty(); };
+$('#gL').oninput = e => { cfg.gLink = e.target.value.trim(); dirty(); };
 $('#defBtn').onclick = () => { cfg = DEF(); render(); msg('Varsayılanlar yüklendi. Yayınlamak için kaydet.'); };
 if (location.hash === '#onizleme' && location.hostname === 'localhost') { render(); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); window.cfgTest = () => cfg; return; }
 // Firebase ayarı ana panel sayfasından okunur
