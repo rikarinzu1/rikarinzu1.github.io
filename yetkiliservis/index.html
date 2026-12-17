@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yetkili Servis: Oto Tamir – Araba onar, dükkânını büyüt</title>
+<meta name="description" content="Arabaları kendi elinle onar, ekibini kur, dükkânını İstanbul'un 39 ilçesine yay. Yetkili Servis App Store'da ücretsiz.">
+<meta property="og:title" content="Yetkili Servis – Kendi yetkili servisini kur!">
+<meta property="og:description" content="Arabaları onar, ekibini kur, İstanbul'a yayıl. App Store'da ücretsiz.">
+<meta property="og:image" content="https://izeagames.com/yetkiliservis/kapak.jpg">
+<meta name="apple-itunes-app" content="app-id=6846486047">
+<link rel="icon" href="/yetkiliservis/icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1f5568 0%,#102a39 55%,#081621 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px 18px calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:440px;margin:0 auto}
+.head{display:flex;align-items:center;gap:14px;text-align:left;margin:4px 0 18px}
+.head img{width:72px;height:72px;border-radius:17px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.head b{display:block;font-size:24px}.head i{display:block;font-style:normal;color:#ffd166;font-size:14px;font-weight:600;margin-top:3px}
+h1{font-size:26px;line-height:1.15;margin:0 0 16px}h1 span{color:#ffd166}
+.kapak{width:100%;border-radius:18px;border:3px solid #e9b949;box-shadow:0 14px 40px rgba(0,0,0,.5);background:#000;display:block;margin:0 auto 20px}
+.btn{display:block;width:100%;background:linear-gradient(180deg,#ffe08a,#f0b429);color:#1b1300;font-weight:800;font-size:20px;padding:17px 20px;border-radius:16px;text-decoration:none;box-shadow:0 5px 0 #b07c10}
+.free{margin-top:10px;font-size:14px;opacity:.75}
+ul{list-style:none;padding:0;margin:22px 0 0;text-align:left;font-size:16px;line-height:1.45}
+li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-bottom:8px}
+.ig{display:none;margin:14px 0 0;background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.5);border-radius:12px;padding:12px;font-size:14px;line-height:1.4}
+.foot{margin-top:22px;font-size:12px;opacity:.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><img src="/yetkiliservis/icon.png" alt=""><div><b>Yetkili Servis</b><i>Araba onar, dükkânını büyüt</i></div></div>
+  <h1>Arabaları kendi elinle onar,<br><span>İstanbul'un 39 ilçesine yayıl!</span></h1>
+  <img class="kapak" src="/yetkiliservis/kapak.jpg" alt="Yetkili Servis tamir dükkânı">
+  <a class="btn" id="go" href="https://apps.apple.com/tr/app/id6846486047">App Store'dan Ücretsiz İndir</a>
+  <div class="free">App Store'a yönlendiriliyorsun…</div>
+  <div class="ig" id="ig">Buton açılmazsa sağ üstteki <b>⋯</b> menüsünden <b>“Tarayıcıda aç”</b> seç.</div>
+  <ul>
+    <li>🔧 Motoru sök, kaportayı düzelt, boya ve teslim et</li>
+    <li>👷 Ustaları işe al, dükkân sen yokken de kazansın</li>
+    <li>🏁 Hurda bir arabayı özel atölyende sıfırdan topla</li>
+  </ul>
+  <div class="foot">© IZEA Games</div>
+</div>
+<script>
+(function(){
+  var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),
+      inApp=/Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|Line\//i.test(ua),
+      web='https://apps.apple.com/tr/app/id6846486047', store='itms-apps://apps.apple.com/tr/app/id6846486047';
+  var b=document.getElementById('go');
+  if(inApp) document.getElementById('ig').style.display='block';
+  function open(){
+    if(!ios){ location.href=web; return; }   // masaüstü/Android: App Store web sayfası
+    var t=Date.now(); location.href=store;   // iPhone/iPad: App Store uygulamasını doğrudan aç
+    setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1200);
+  }
+  b.addEventListener('click',function(e){ e.preventDefault(); open(); });
+  setTimeout(open,1000);                     // 1 sn sonra kendiliğinden App Store'a yönlendir
+})();
+</script>
+</body>
+</html>
