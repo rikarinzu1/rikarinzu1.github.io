@@ -26,6 +26,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
   <table><thead><tr><th>Ürün</th><th>App Store fiyatı</th><th>Mağazada</th></tr></thead><tbody id="urun"></tbody></table>
   <p class="not">Gerçek para fiyatları buradan değişmez. Apple fiyatı yalnızca App Store Connect üzerinden değiştirtir; oyun oradaki güncel fiyatı kendiliğinden gösterir. Yukarıdakiler önerilen fiyatlardır.</p><div id="mag"></div>
   <div style="border-top:1px solid #ffffff14;padding-top:13px"><b>Kampanya yazısı</b><small style="display:block">Mağazanın en üstünde kırmızı şeritte çıkar. Boş bırakırsan görünmez. En çok 90 harf.</small><textarea id="kamp" maxlength="90" placeholder="Hafta sonu kampanyası"></textarea></div></div>
+<div class="card"><h2>Arızalar</h2><p>Kapattığın arıza yeni gelen arabalarda çıkmaz. Yarım kalmış işler ve önceden gelmiş arabalar değişmez. Bir bölümde hepsini kapatırsan o bölümde hepsi açık sayılır (araba işsiz kalmasın diye).</p><div id="ariza"></div></div>
 <div class="card"><h2>Güncelleme duyurusu (Android)</h2><p>Oyuncunun telefonundaki sürüm kodu aşağıdaki sayıdan küçükse oyun açılınca pencere çıkar. "Şimdi güncelle" düğmesi Google Play'deki oyun sayfasını açar. Kapatmak için 0 yaz. Sürüm kodunu Play Console'da sürümün yanında görürsün. Pencere sürüm kodu 4 ve sonrasında vardır.</p><div id="gun"></div>
   <div style="border-top:1px solid #ffffff14;padding-top:13px"><b>Başlık</b><small style="display:block">Boş bırakırsan "Yeni sürüm hazır!" yazar. En çok 60 harf.</small><textarea id="gB" maxlength="60" placeholder="Yeni sürüm hazır!"></textarea></div>
   <div style="padding-top:13px"><b>Düğme bağlantısı</b><small style="display:block">Boş bırakırsan oyunun Play Store sayfası açılır. Kapalı test sayfası için: https://play.google.com/apps/testing/com.izeagames.hurdausta (yalnızca play.google.com bağlantıları kabul edilir, sürüm kodu 5 ve sonrasında çalışır).</small><textarea id="gL" maxlength="200" placeholder="https://play.google.com/apps/testing/com.izeagames.hurdausta"></textarea></div>
@@ -43,7 +44,12 @@ const REK = [['gecisAcik','Geçiş reklamı','Araya giren tam ekran reklam. Rekl
 const MAG = [['dk1','Küçük kasa paketi','Kaç dakikalık kazanç verir.',15,5,600,'dakika'],['dk2','Orta kasa paketi','Kaç dakikalık kazanç verir.',30,5,1200,'dakika'],['dk3','Büyük kasa paketi','Kaç dakikalık kazanç verir.',60,5,2400,'dakika'],['paketGun','Günlük sınır','Her kasa paketi günde kaç kez alınabilir. Artırırsan oyun daha çabuk biter.',1,1,10,'kez'],['basSaat','Başlangıç paketindeki para','Kaç saatlik kazanç verir. Yanında 2 saat 2x ve 2 saat Zeki Usta da gelir.',3,.5,24,'saat'],['basSeviye','Başlangıç paketi son seviye','Bu seviyeden sonra teklif görünmez.',12,1,40,'seviye']];
 const GUN = [['gAndKod','En düşük Android sürüm kodu','Bundan küçük kodlu oyunculara pencere çıkar.',0,0,1000000,'kod'],['gZorunlu','Zorunlu güncelleme','Açıksa "Sonra" düğmesi olmaz, oyuncu güncellemeden oynayamaz.',0]];
 const URUN = [['reklamsiz','Reklamsız','99,99 ₺'],['kalici2x','Kalıcı 2x kazanç','199,99 ₺'],['zekiusta','Zeki Usta kadroda','149,99 ₺'],['gecevardiyasi','Gece vardiyası','79,99 ₺'],['hizliekip','Personel 2x hız (kalıcı)','99,99 ₺'],['patron','Patron paketi','349,99 ₺'],['baslangic','Başlangıç paketi','49,99 ₺'],['kasa1','Küçük kasa paketi','14,99 ₺'],['kasa2','Orta kasa paketi','24,99 ₺'],['kasa3','Büyük kasa paketi','39,99 ₺']];
-const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...GUN].map(q => [q[0], q[3]])), gizli: [], kampanya: '', gBaslik: '', gMetin: '', gLink: '' });
+// Arıza anahtarları oyundaki numaralarla aynıdır: m engines3.js engineWords, b body3.js bodyWords, k cabin2.js cabinWords, e parts.js ELK
+const ARIZA = [['Motor', 'm', { 0: 'Tekleme', 1: 'Kapakta yağ kaçağı', 2: 'Kayıştan ötme sesi', 3: 'Yağ bakımı gecikmiş', 6: 'Karbüratör boğuluyor', 7: 'Hararet yapıyor', 8: 'Enjektör tıkalı', 9: 'Yağ yakıyor', 10: 'Turbo ıslık çalıyor', 11: 'Zincirden ses geliyor', 12: 'Arıza lambası yanıyor' }],
+ ['Kaporta', 'b', ['Göçük ve çizik', 'Çürümüş sac', 'Derin göçük', 'Küçük göçükler', 'Çatlak tampon', 'Sararmış far', 'Eğilmiş şasi', 'Solmuş ve soyulmuş boya']],
+ ['İç mekân', 'k', ['Koltukta yırtık ve leke', 'Sarkmış tavan', 'Soyulmuş direksiyon', 'Çatlak torpido', 'Kırık konsol', 'Ölü gösterge paneli']],
+ ['Elektrik', 'e', ['Akü değişimi', 'Kutup oksidi', 'Paslı şase kablosu', 'Kaçak akım (alarm kablosu)']]];
+const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], kampanya: '', gBaslik: '', gMetin: '', gLink: '' });
 let cfg = DEF(), db, user;
 const $ = s => document.querySelector(s), msg = t => { $('#msg').textContent = t; }, dirty = () => msg('Kaydedilmemiş değişiklik var');
 const sw = (id, on, label) => `<label class="sw"><input type="checkbox" data-${id} ${on ? 'checked' : ''} aria-label="${label}"><i></i></label>`;
@@ -53,6 +59,8 @@ function render() {
   $('#urun').innerHTML = URUN.map(([k, t, p]) => `<tr><td>${t}</td><td>${p}</td><td>${sw(`u="${k}"`, !cfg.gizli.includes(k), t)}</td></tr>`).join('');
   document.querySelectorAll('[data-k]').forEach(e => e.onchange = () => { const v = e.value === '' || !isFinite(+e.value) ? DEF()[e.dataset.k] : Math.min(+e.max, Math.max(+e.min, +e.value)); cfg[e.dataset.k] = v; e.value = v; dirty(); });
   document.querySelectorAll('[data-s]').forEach(e => e.onchange = () => { cfg[e.dataset.s] = e.checked ? 1 : 0; dirty(); });
+  $('#ariza').innerHTML = ARIZA.map(([t, p, l]) => `<div class="it" style="grid-template-columns:1fr"><b>${t}</b></div><table><tbody>${Object.entries(l).map(([i, n]) => `<tr><td>${n}</td><td></td><td>${sw(`a="${p + i}"`, !cfg.arizaKapali.includes(p + i), n)}</td></tr>`).join('')}</tbody></table>`).join('');
+  document.querySelectorAll('[data-a]').forEach(e => e.onchange = () => { cfg.arizaKapali = cfg.arizaKapali.filter(x => x !== e.dataset.a); if (!e.checked) cfg.arizaKapali.push(e.dataset.a); dirty(); });
   document.querySelectorAll('[data-u]').forEach(e => e.onchange = () => { cfg.gizli = cfg.gizli.filter(x => x !== e.dataset.u); if (!e.checked) cfg.gizli.push(e.dataset.u); dirty(); });
 }
 $('#kamp').oninput = e => { cfg.kampanya = e.target.value.trim(); dirty(); };
@@ -75,7 +83,7 @@ onAuthStateChanged(auth, async u => {
   if (!ALLOWED.includes(u.email)) { $('#login p').textContent = 'Bu hesabın yetkisi yok.'; signOut(auth); return; }
   try {
     const d = await getDoc(doc(db, ...DOC));
-    if (d.exists()) { const x = d.data(), o = JSON.parse(x.json || '{}'); cfg = { ...DEF(), ...o }; if (!Array.isArray(cfg.gizli)) cfg.gizli = []; $('#last').textContent = new Date(x.updatedAt).toLocaleString('tr-TR'); }
+    if (d.exists()) { const x = d.data(), o = JSON.parse(x.json || '{}'); cfg = { ...DEF(), ...o }; if (!Array.isArray(cfg.gizli)) cfg.gizli = []; if (!Array.isArray(cfg.arizaKapali)) cfg.arizaKapali = []; $('#last').textContent = new Date(x.updatedAt).toLocaleString('tr-TR'); }
   } catch (e) { $('#login').classList.remove('hidden'); $('#login p').textContent = 'Ayarlar okunamadı: ' + (e.code || e.message); return; }
   render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden');
 });
