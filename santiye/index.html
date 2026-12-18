@@ -2,29 +2,60 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Şantiye Holding – Şimdi Yükle</title>
-<meta name="description" content="Şantiye Holding: kendi inşaat şirketini kur, gökdelenler dik, holdingini büyüt. App Store'da ücretsiz.">
+<meta name="description" content="Şantiye Holding: kendi inşaat şirketini kur, gökdelenler dik, holdingini büyüt. App Store ve Google Play'de ücretsiz.">
 <meta property="og:title" content="Şantiye Holding – Şimdi Yükle">
+<meta property="og:description" content="Kendi inşaat şirketini kur, gökdelenler dik, holdingini büyüt! iPhone ve Android'de ücretsiz.">
 <meta property="og:image" content="https://izeagames.com/santiye-poster.jpg">
+<meta name="apple-itunes-app" content="app-id=6837179395">
 <style>
+  *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-       background:#1b1f2a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-  img{width:100%;max-width:420px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+       background:#1b1f2a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
+  .wrap{width:100%;max-width:420px}
+  img{width:100%;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
   h1{font-size:26px;margin:20px 0 8px}
-  p{opacity:.85;margin:0 0 22px}
-  a.btn{display:inline-block;background:#f59e0b;color:#1b1f2a;font-weight:700;font-size:18px;padding:14px 28px;border-radius:12px;text-decoration:none}
-  small{display:block;margin-top:14px;opacity:.6}
+  p{opacity:.85;margin:0 0 20px}
+  .sec{font-size:15px;font-weight:600;opacity:.9;margin:0 0 12px}
+  a.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-weight:800;font-size:18px;padding:15px 20px;border-radius:14px;text-decoration:none;margin-bottom:12px;transition:transform .1s}
+  a.btn:active{transform:scale(.97)}
+  a.ios{background:#f59e0b;color:#1b1f2a;box-shadow:0 4px 0 #a86a05}
+  a.and{background:#34b859;color:#062b10;box-shadow:0 4px 0 #1d7a36}
+  a.btn.dim{opacity:.45;box-shadow:none}
+  small{display:block;margin-top:6px;opacity:.6;min-height:1.2em}
+  .ig{display:none;margin:12px 0 0;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5);border-radius:12px;padding:12px;font-size:14px;line-height:1.4}
 </style>
 </head>
 <body>
+<div class="wrap">
   <img src="/santiye-poster.jpg" alt="Şantiye Holding">
   <h1>Şantiye Holding</h1>
   <p>Kendi inşaat şirketini kur, gökdelenler dik, holdingini büyüt!</p>
-  <a class="btn" id="go" href="https://apps.apple.com/app/id6837179395">App Store'dan Şimdi Yükle</a>
-  <small>App Store'a yönlendiriliyorsun…</small>
+  <div class="sec">Telefonunu seç:</div>
+  <a class="btn ios" id="go" href="https://apps.apple.com/app/id6837179395">🍎 iPhone · App Store</a>
+  <a class="btn and" id="gp" href="https://play.google.com/store/apps/details?id=com.izeagames.santiyeholding">🤖 Android · Google Play</a>
+  <small id="yon"></small>
+  <div class="ig" id="ig">Buton açılmazsa sağ üstteki <b>⋯</b> menüsünden <b>“Tarayıcıda aç”</b> seç.</div>
+</div>
 <script>
-  setTimeout(function(){ location.href = "https://apps.apple.com/app/id6837179395"; }, 1200);
+// Oyuncu iPhone ya da Android'i seçer, ilgili mağazaya (oyuna) geçer.
+// Telefon tanınırsa onun düğmesi öne çıkar ve 1,5 sn sonra kendiliğinden mağazaya gider.
+(function(){
+  var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),
+      android=/Android/i.test(ua),
+      inApp=/Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|Line\//i.test(ua),
+      web='https://apps.apple.com/app/id6837179395', store='itms-apps://apps.apple.com/app/id6837179395',
+      play='https://play.google.com/store/apps/details?id=com.izeagames.santiyeholding', market='market://details?id=com.izeagames.santiyeholding';
+  var b=document.getElementById('go'), g=document.getElementById('gp'), yon=document.getElementById('yon');
+  if(inApp) document.getElementById('ig').style.display='block';
+  function openIos(){ var t=Date.now(); location.href=store; setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1200); }
+  function openAndroid(){ var t=Date.now(); location.href=market; setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=play; },1200); }
+  b.addEventListener('click',function(e){ if(ios){ e.preventDefault(); openIos(); } });
+  g.addEventListener('click',function(e){ if(android){ e.preventDefault(); openAndroid(); } });
+  if(ios){ g.classList.add('dim'); yon.textContent='App Store açılıyor…'; if(!inApp) setTimeout(openIos,1500); }
+  else if(android){ b.classList.add('dim'); b.parentNode.insertBefore(g,b); yon.textContent='Google Play açılıyor…'; if(!inApp) setTimeout(openAndroid,1500); }
+})();
 </script>
 </body>
 </html>
