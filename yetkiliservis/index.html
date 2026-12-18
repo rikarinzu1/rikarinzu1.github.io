@@ -20,6 +20,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1f5
 h1{font-size:26px;line-height:1.15;margin:0 0 16px}h1 span{color:#ffd166}
 .kapak{width:100%;border-radius:18px;border:3px solid #e9b949;box-shadow:0 14px 40px rgba(0,0,0,.5);background:#000;display:block;margin:0 auto 20px}
 .btn{display:block;width:100%;background:linear-gradient(180deg,#ffe08a,#f0b429);color:#1b1300;font-weight:800;font-size:20px;padding:17px 20px;border-radius:16px;text-decoration:none;box-shadow:0 5px 0 #b07c10}
+.btn2{margin-top:12px;background:linear-gradient(180deg,#9be7a8,#34b859);color:#062b10;box-shadow:0 5px 0 #1d7a36}
 .free{margin-top:10px;font-size:14px;opacity:.75}
 ul{list-style:none;padding:0;margin:22px 0 0;text-align:left;font-size:16px;line-height:1.45}
 li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-bottom:8px}
@@ -33,7 +34,8 @@ li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-
   <h1>Arabaları kendi elinle onar,<br><span>İstanbul'un 39 ilçesine yayıl!</span></h1>
   <img class="kapak" src="/yetkiliservis/kapak.jpg" alt="Yetkili Servis tamir dükkânı">
   <a class="btn" id="go" href="https://apps.apple.com/tr/app/id6846486047">App Store'dan Ücretsiz İndir</a>
-  <div class="free">App Store'a yönlendiriliyorsun…</div>
+  <a class="btn btn2" id="gp" href="https://play.google.com/store/apps/details?id=com.izeagames.hurdausta">Google Play'den Ücretsiz İndir</a>
+  <div class="free" id="yon">Mağazaya yönlendiriliyorsun…</div>
   <div class="ig" id="ig">Buton açılmazsa sağ üstteki <b>⋯</b> menüsünden <b>“Tarayıcıda aç”</b> seç.</div>
   <ul>
     <li>🔧 Motoru sök, kaportayı düzelt, boya ve teslim et</li>
@@ -43,19 +45,24 @@ li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-
   <div class="foot">© IZEA Games</div>
 </div>
 <script>
+// iPhone/iPad → App Store, Android → Google Play, bilgisayar → iki düğme, yönlendirme yok.
 (function(){
   var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),
+      android=/Android/i.test(ua),
       inApp=/Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|Line\//i.test(ua),
-      web='https://apps.apple.com/tr/app/id6846486047', store='itms-apps://apps.apple.com/tr/app/id6846486047';
-  var b=document.getElementById('go');
+      web='https://apps.apple.com/tr/app/id6846486047', store='itms-apps://apps.apple.com/tr/app/id6846486047',
+      play='https://play.google.com/store/apps/details?id=com.izeagames.hurdausta', market='market://details?id=com.izeagames.hurdausta';
+  var b=document.getElementById('go'), g=document.getElementById('gp');
   if(inApp) document.getElementById('ig').style.display='block';
-  function open(){
-    if(!ios){ location.href=web; return; }   // masaüstü/Android: App Store web sayfası
-    var t=Date.now(); location.href=store;   // iPhone/iPad: App Store uygulamasını doğrudan aç
-    setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1200);
-  }
-  b.addEventListener('click',function(e){ e.preventDefault(); open(); });
-  setTimeout(open,1000);                     // 1 sn sonra kendiliğinden App Store'a yönlendir
+  if(ios) g.style.display='none';
+  if(android){ b.style.display='none'; g.style.marginTop='0'; }
+  if(!ios&&!android) document.getElementById('yon').textContent='Telefonuna uygun mağazayı seç.';
+  function openIos(){ var t=Date.now(); location.href=store; setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1200); }
+  function openAndroid(){ var t=Date.now(); location.href=market; setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=play; },1200); }
+  b.addEventListener('click',function(e){ if(ios){ e.preventDefault(); openIos(); } });
+  g.addEventListener('click',function(e){ if(android){ e.preventDefault(); openAndroid(); } });
+  if(ios) setTimeout(openIos,1000);          // 1 sn sonra kendiliğinden mağazaya
+  if(android) setTimeout(openAndroid,1000);
 })();
 </script>
 </body>
