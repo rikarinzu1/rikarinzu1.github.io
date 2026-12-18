@@ -417,7 +417,7 @@ function hidePaint(){
 async function hideSet(uid, v, name){
   const l = hideList().filter(x => x !== uid); if (v) l.push(uid);
   const nm = Object.assign({}, (cur && cur.lbHideN) || {}); if (v) nm[uid] = name || nm[uid] || uid; else delete nm[uid];
-  const o = Object.assign({}, cur, {lbHide:l, lbHideN:nm, updated:Date.now()});
+  const o = Object.assign({}, cur, {lbHide:l.join(','), lbHideN:nm, updated:Date.now()});
   try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; toast(v ? '🙈 Sıralamada gizlendi' : '👁 Sıralamada tekrar görünür'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
   hidePaint();
 }
