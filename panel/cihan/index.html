@@ -78,7 +78,7 @@ const DEF = {
   epidemicOn: true, epidemic: .012, epiFirstOn: true, epiFirstMin: 20, epiFirstInc: 1000, epiFirstMax: 15, rivalOn: true, rivalMin: 10, rivalMax: 18, rivalCap: 18, armyCapK: 0,
   electYears: 5, oppYears: 2, adMinutes: 5, adMult: 2, offlineHours: 4, ambVol: 1, ambGap: 9, minAppVer: 0, minAppVerAnd: 0, monthMin: 0, monthSecX: 0, tradeCdMin: 5, tradeCostK: 1, diziCdMin: 5, diziCostK: 1, aidCdMin: 5, aidCostK: 1, embCdMin: 5, embCostK: 1, coupOn: true, coupAt: 80, coupP: .3, allyK: 1, fwChance: .06, pactJoin: .35, revoltOn: true, revoltAt: 65, revoltP: .08, aggrWar: 25, aggrConq: 15, aggrCoal: 60, coalP: .25, truceM: 6, dailyMult: 1, questMult: 1,
   minRent: .035, adTest: false, adFallback: true, invMinRel: 45, invCost: 3, invCD: 10, worldMinMem: 3, worldPass: 50, unlockSec: 35, unlockSvc: 10, unlockArmy: 10, unlockAsup: 3, unlockInst: 10, chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, newAdFree: 10, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' },
-  shopOn: true, shopSell: false, shp_gelir: 10, shp_ordu: 10, shp_gece: 5, shp_mimar: 5, shp_halk: 5, shp_elci: 5, shp_afet: 5, shp_x2: 2, shp_nakit: 2, shpNakitMax: 10, shp_yorgun: 3, shp_destek: 3, shp_cerceve: 8, shp_bayrak: 10, shp_unvan: 15, shp_tac: 100, shpTacWin: 3, shpPackDays: 3, shpStart: 3, shpDay2: 1, shpDay7: 2, shpWeek: 2, shpAdWk: 3, shpEvWin: 2, shpEvJoin: 1,
+  shopOn: true, shopSell: false, shp_gelir: 10, shp_ordu: 10, shp_gece: 5, shp_mimar: 5, shp_halk: 5, shp_elci: 5, shp_afet: 5, shp_x2: 2, shp_nakit: 2, shpNakitMax: 10, shp_yorgun: 3, shp_destek: 3, shp_agresif: 5, shp_ateskes: 5, shp_cerceve: 8, shp_bayrak: 10, shp_unvan: 15, shp_tac: 100, shpTacWin: 3, shpPackDays: 3, shpStart: 3, shpDay2: 1, shpDay7: 2, shpWeek: 2, shpAdWk: 3, shpEvWin: 2, shpEvJoin: 1,
   evViyana: false, evViyanaStart: 0, evViyanaEnd: 0, evAnkara: false, evAnkaraStart: 0, evAnkaraEnd: 0, evFreeTries: 1, evBoard: '', bfOn: true, bfWrong: 55, bfNorm: 10, bfPress: 22, bfRiv: 18, an_zafer_c: 30, an_zafer_m: 4, an_zafer_u: 0.1, an_heykel_c: 25, an_heykel_m: 3, an_heykel_u: 0.06, an_ates_c: 20, an_ates_m: 3, an_ates_u: 0.05, an_kule_c: 22, an_kule_m: 4, an_kule_u: 0.06, an_kopru_c: 45, an_kopru_m: 6, an_kopru_u: 0.15, an_muze_c: 35, an_muze_m: 5, an_muze_u: 0.12, an_meydan_c: 28, an_meydan_m: 4, an_meydan_u: 0.08, an_kemer_c: 40, an_kemer_m: 6, an_kemer_u: 0.14, an_kale_c: 50, an_kale_m: 7, an_kale_u: 0.18, an_obelisk_c: 60, an_obelisk_m: 8, an_obelisk_u: 0.25
 };
 const $ = s => document.querySelector(s);
@@ -107,6 +107,8 @@ const GROUPS = [
   ['shpNakitMax', '2 saatlik gelir: günlük sınır', '', 'n', 0, 100, 1, 'kez'],
   ['shp_yorgun', 'Savaş yorgunluğunu sıfırla', 'Günde 1.', 'n', 0, 200, 1, '🎖️'],
   ['shp_destek', 'Halk desteği +%15', 'Günde 1.', 'n', 0, 200, 1, '🎖️'],
+  ['shp_agresif', 'Savaş agresifliğini sıfırla', 'Günde 1. Oyunda bir sonraki güncellemeyle görünür.', 'n', 0, 200, 1, '🎖️'],
+  ['shp_ateskes', 'Ateşkes süresini sıfırla', 'Günde 1, yalnız ateşkes varken. Oyunda bir sonraki güncellemeyle görünür.', 'n', 0, 200, 1, '🎖️'],
   ['shp_cerceve', 'Altın Lider Çerçevesi', '', 'n', 0, 500, 1, '🎖️'],
   ['shp_bayrak', 'Altın Parti Bayrağı', '', 'n', 0, 500, 1, '🎖️'],
   ['shp_unvan', 'Etkinlik unvanı', '', 'n', 0, 500, 1, '🎖️'],
