@@ -75,6 +75,22 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="btn gh" onclick="clearAnn()">Duyuruyu kaldır</button><button class="btn" onclick="sendAnn()">Yayınla</button></div>
         <div id="annNow" class="mut" style="margin-top:8px"></div>
       </div>
+      <div class="card"><h2>🎯 Tanıtım penceresi (diğer oyunlarımız)</h2><div class="mut">Oyuncu oyuna girdikten bir süre sonra resimli bir pencere çıkar; "App Store'da aç"a dokununca tanıtılan oyunun mağaza sayfası açılır. Her oyuncuya en fazla <b>gösterim sayısı</b> kadar, en az <b>saat aralığı</b> kadar arayla gösterilir. Yeni kampanya için kimliği değiştir (yetkiliservis-2 gibi), sayaç sıfırlanır. Android bağlantısı boşsa Android'de çıkmaz. Tanıtım penceresi olan sürümden itibaren çalışır.</div>
+        <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="pmOn"> <b>Tanıtım penceresi açık</b></label>
+        <div class="grid">
+          <div><div class="mut">Kampanya kimliği</div><input type="text" id="pmId"></div>
+          <div><div class="mut">Başlık</div><input type="text" id="pmTitle"></div>
+          <div><div class="mut">Resim adresi</div><input type="text" id="pmImg"></div>
+          <div><div class="mut">iPhone mağaza bağlantısı</div><input type="text" id="pmIos"></div>
+          <div><div class="mut">Android mağaza bağlantısı</div><input type="text" id="pmAnd"></div>
+          <div><div class="mut">Gösterim sayısı (oyuncu başına)</div><input type="number" id="pmMax" min="1" max="20"></div>
+          <div><div class="mut">En az kaç saat arayla</div><input type="number" id="pmGapH" min="1" max="720"></div>
+          <div><div class="mut">Oyuna girdikten kaç saniye sonra</div><input type="number" id="pmDelayS" min="5" max="600"></div>
+        </div>
+        <textarea id="pmText" rows="3" style="margin-top:8px" placeholder="Tanıtım metni"></textarea>
+        <div id="pmPrev" style="margin-top:8px"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="savePromo()">💾 Kaydet</button></div>
+      </div>
     </section>
 
     <section id="t-hediye" class="hidden">
@@ -342,7 +358,14 @@ async function saveCfg(){
   try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; toast('✅ Ayarlar kaydedildi'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
 }
 function resetCfg(){ for (const [k,,,,,,,def] of FIELDS){ $('c_' + k).value = def; $('v_' + k).textContent = def.toLocaleString('tr-TR'); $('d_' + k).style.display = 'none'; } cfgTabs(); toast('Varsayılanlar yüklendi, kaydetmeyi unutma.'); }
-function showAnn(){ $('annNow').textContent = cur.ann ? 'Şu an yayında: "' + cur.ann + '"' : 'Şu an yayında duyuru yok.'; $('annType').value = cur.annType || 'info'; }
+const PM_DEF = {pmOn:false, pmId:'yetkiliservis-1', pmTitle:'Yetkili Servis: Oto Tamir', pmText:"IZEA Games'in yeni oyunu! Arızayı bul, arabayı kendi ellerinle onar, dükkânını büyüt.", pmImg:'https://izeagames.com/yetkiliservis-poster.jpg', pmIos:'itms-apps://apps.apple.com/app/id6846486047', pmAnd:'', pmMax:3, pmGapH:24, pmDelayS:40};
+function showPromo(){ for (const k in PM_DEF){ const el = $(k); if (!el) continue; const v = cur[k] !== undefined ? cur[k] : PM_DEF[k]; if (el.type==='checkbox') el.checked = !!v; else el.value = v; } $('pmPrev').innerHTML = $('pmImg').value ? '<img src="' + $('pmImg').value.replace(/"/g,'') + '" style="max-width:240px;border-radius:12px">' : ''; }
+async function savePromo(){
+  const o = Object.assign({}, cur, {pmOn:$('pmOn').checked, pmId:$('pmId').value.trim().replace(/[^a-zA-Z0-9_-]/g,''), pmTitle:$('pmTitle').value.trim(), pmText:$('pmText').value.trim(), pmImg:$('pmImg').value.trim(), pmIos:$('pmIos').value.trim(), pmAnd:$('pmAnd').value.trim(), pmMax:+$('pmMax').value||3, pmGapH:+$('pmGapH').value||24, pmDelayS:+$('pmDelayS').value||40, updated:Date.now()});
+  if (o.pmOn && (!o.pmId || !o.pmTitle || !(o.pmIos || o.pmAnd))) return toast('Kimlik, başlık ve en az bir mağaza bağlantısı gerekli.');
+  try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; showPromo(); toast('✅ Tanıtım penceresi kaydedildi'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
+}
+function showAnn(){ showPromo(); $('annNow').textContent = cur.ann ? 'Şu an yayında: "' + cur.ann + '"' : 'Şu an yayında duyuru yok.'; $('annType').value = cur.annType || 'info'; }
 async function sendAnn(){
   const t = $('annText').value.trim(); if (!t) return toast('Duyuru metni yaz.');
   const o = Object.assign({}, cur, {ann:t, annId:String(Date.now()), annType:$('annType').value, updated:Date.now()});
