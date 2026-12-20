@@ -365,7 +365,7 @@ $('#gfSend').onclick = async () => {
 ['evSel', 'evMode'].forEach(id => $('#' + id).onchange = loadEv); $('#evRef').onclick = loadEv;
 // ---- 📅 Etkinlikler sekmesi: cfg.events (oyun 1.0.14+) ----
 const EV_PRE = {
-  plevne: { id: 'plevne', on: false, n: 'Plevne Savunması · 1877', sh: 'Plevne 1877', ic: '🏰', url: 'https://izeagames.com/etkinlik/plevne/', img: 'https://izeagames.com/etkinlik/plevne/kart.webp', key: 'plevne1877', hard: true,
+  plevne: { id: 'plevne', on: false, n: 'Plevne Savunması · 1877', sh: 'Plevne 1877', ic: '🏰', url: '', img: 'https://izeagames.com/etkinlik/plevne/kart.webp', key: 'plevne1877', hard: true,
     q: 'Gerçekte Plevne beş ay dayandıktan sonra düştü. Bu kez müdafaa sende.', p: 'Tabyaları kaz, Rus hücumlarını püskürt, Sofya yolunu açık tut ve yardım ordusu gelene kadar dayan.', go: '🏰 Müdafaaya katıl',
     l: ['🛡️ Tabya savunması, kazı ve gece baskınları', '🚚 Sofya yolu ve ikmal kolları', '⚔️ Son büyük hücum'], minVer: 0, st: 0, en: 0 } };
 const EV_NEW = () => ({ id: '', on: false, n: '', sh: '', ic: '⚔️', url: 'https://izeagames.com/etkinlik/', img: '', key: '', hard: false, q: '', p: '', go: '⚔️ Etkinliğe katıl', l: [], minVer: 0, st: 0, en: 0 });
@@ -402,7 +402,7 @@ function evRender() {
    ${F(i, 'ic', 'Simge', 'Tek emoji.', T(i, 'ic', '🏰', 4))}
    ${F(i, 'st', 'Açılış zamanı', 'Boş = hemen açılır.', `<div class="row"><input type="datetime-local" data-ev="${i}" data-f="st" value="${dtLocal(e.st)}" style="flex:1"><button class="gold" data-evclr="${i}" data-f="st" style="padding:6px 10px">Temizle</button></div>`)}
    ${F(i, 'en', 'Bitiş zamanı', 'Bu saatte kapanır, madalyalar verilir.', `<div class="row"><input type="datetime-local" data-ev="${i}" data-f="en" value="${dtLocal(e.en)}" style="flex:1"><button class="gold" data-evclr="${i}" data-f="en" style="padding:6px 10px">Temizle</button></div>`)}
-   ${F(i, 'url', 'Sayfa adresi', 'Etkinliğin oyunu. izeagames.com/etkinlik/kimlik/ klasörüne konur.', T(i, 'url', 'https://izeagames.com/etkinlik/plevne/', 200))}
+   ${F(i, 'url', 'Sayfa adresi (anahtarlı)', 'Sayfalar kimlik ve şifreyle kilitli. Oyunun açabilmesi için Claude\'un verdiği <b>?k=…</b> ile biten adresi olduğu gibi yapıştır.', T(i, 'url', 'https://izeagames.com/etkinlik/plevne/', 200))}
    ${F(i, 'img', 'Sekme arka plan resmi', 'Boş = oyundaki varsayılan resim.', T(i, 'img', 'https://izeagames.com/etkinlik/plevne/kart.webp', 200))}
    ${F(i, 'key', 'Sıralama listesi', 'Değiştirirsen yeni, boş bir sıralama başlar. Genelde dokunma.', T(i, 'key', e.id || 'kimlik', 30))}
    ${F(i, 'go', 'Katıl düğmesi', '', T(i, 'go', '⚔️ Etkinliğe katıl', 40))}
