@@ -30,24 +30,42 @@ textarea{min-height:90px;resize:vertical}
 #plTbl{width:100%;border-collapse:collapse;font-size:12.5px}#plTbl th{text-align:right;color:#9fb0c6;font-weight:800;padding:6px 8px;border-bottom:1px solid #ffffff22;white-space:nowrap}#plTbl th:first-child,#plTbl td:first-child{text-align:left}
 #plTbl td{text-align:right;padding:6px 8px;border-bottom:1px solid #ffffff10;white-space:nowrap}#plTbl tr.pr{cursor:pointer}#plTbl tr.pr:hover{background:#ffffff08}.neg{color:#ff8080}.pos{color:#7fd39a}#plTbl tr.det td{text-align:left;white-space:normal;background:#0b1828;color:#cfd9e6}code{background:#081321;padding:2px 6px;border-radius:6px;font-size:12px}
 .sel{background:#081321;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:7px}.card.fold>h2{cursor:pointer;user-select:none}.card.fold>h2::after{content:" ▾";color:#9fb0c6;font-size:.8em}.card.fold.shut>h2::after{content:" ▸ (açmak için dokun)";font-weight:400}.card.fold.shut>:not(h2){display:none!important}
+#tabs{position:sticky;top:53px;z-index:4;display:flex;gap:6px;padding:8px 18px;background:#0b1828;border-bottom:1px solid #ffffff14}
+#tabs button{background:#10223a;border:1px solid #ffffff14;padding:8px 14px}#tabs button.on{background:linear-gradient(180deg,#f3cf6a,#c98f1d);color:#2a1a00}
+.evc{border:1px solid #e9b94955;border-radius:14px;padding:12px;margin:10px 0;background:#0d1c31}.evc.off{opacity:.75;border-color:#ffffff22}
+.evh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.evh b{font-size:15px}.evst{font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;background:#081321}
+.evst.live{color:#3fd47a}.evst.soon{color:#f2c230}.evst.over{color:#ff8a80}.evw{color:#ff8a80;font-size:12px;font-weight:700;margin-top:6px}
+.f input[type=datetime-local]{background:#081321;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:6px}
+.apl{background:#081321;border:1px dashed #ffffff33;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.55;color:#cfd9e6}.apl b{color:#f6d77a}
 </style></head><body>
 <header><h1>IZEA Games · <span>Cihan Devleti Paneli</span></h1><div class="sp"></div><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
 <div id="setup" class="card hidden" style="display:none"><h2>İlk kurulum</h2><p>Firebase konsolunda <b>izea-panel</b> projesinin <b>Proje ayarları → Genel → Uygulamalarınız</b> bölümündeki <code>firebaseConfig</code> kod bloğunu olduğu gibi kopyalayıp aşağıya yapıştır. Bu işlem sadece bir kez yapılır.</p>
 <textarea id="cfgIn" placeholder="const firebaseConfig = { apiKey: ... };"></textarea><br><br><button class="gold" id="cfgSave">Kaydet ve devam et</button></div>
 <div id="login" class="card hidden"><h2>Giriş yap</h2><p>Panele sadece yetkili IZEA Games hesapları girebilir.</p><button class="gold" id="inBtn">Google ile giriş yap</button><p><a href="../" style="color:#7fb4ff;font-size:12px">← Şantiye Holding paneline dön</a></p></div>
+<nav id="tabs" class="hidden"><button data-tab="ayar">⚙️ Oyun ve oyuncular</button><button data-tab="etk">📅 Etkinlikler</button></nav>
 <main id="app" class="hidden">
- <div class="card" id="liveCard"><h2>🟢 Anlık oyuncu sayacı</h2><p>Oyun açıkken her oyuncu dakikada bir "buradayım" der. Son 2 dakikada sinyal gelenler "şu an oyunda" sayılır. 30 saniyede bir kendiliğinden yenilenir. Sayaç, bu özelliği içeren sürümden (1.0.7 ve sonrası yeni derlemeler) itibaren dolmaya başlar.</p>
+ <div class="card" id="evMgr" data-tabp="etk"><h2>📅 Etkinlikler (derleme gerekmez)</h2><p>1.0.14 ve sonrası sürümlerde, buradaki her etkinlik oyunun <b>Etkinlikler</b> sekmesinde görünür. Etkinliğin sayfası <code>izeagames.com/etkinlik/&lt;kimlik&gt;/</code> adresinden açılır; yeni etkinlik için uygulama güncellemesi gerekmez. Açılış saati gelince kendiliğinden açılır, bitiş saatinde kapanır, bitince sıralamaya göre madalyalar oyuncu oyunu açtığında kendiliğinden verilir. Değişiklikler <b>💾 Kaydet ve yayınla</b> ile oyunculara gider.</p>
+ <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"><button class="gold" id="evAdd">＋ Yeni etkinlik</button><select id="evPre" class="sel"><option value="">Hazır etkinlik ekle…</option></select></div>
+ <div id="evList"></div>
+ <h3 style="margin:16px 0 6px">🍎 App Store etkinlik kartı (genel duyuru)</h3>
+ <div class="apl">App Store'daki etkinlik kartı <b>genel</b> bir duyurudur; hangi tarih etkinliğinin açık olduğu oyunun içinde belli olur. App Store Connect → Cihan Devleti → <b>Uygulama İçi Etkinlikler</b>:<br>
+ • <b>Derin bağlantı:</b> <code>cihandevleti://etkinlik</code> (oyunu açar, Etkinlikler sekmesini gösterir; tek bir etkinliği açmak için <code>cihandevleti://etkinlik/&lt;kimlik&gt;</code>)<br>
+ • <b>Süre:</b> App Store'da bir etkinlik en fazla <b>31 gün</b> sürebilir; App Store'da en erken <b>14 gün</b> önceden gösterilebilir. Bittikten sonra yenisi aynı şekilde açılır.<br>
+ • Kart yayındayken oyunda en az bir etkinliğin <b>açık</b> olmasına dikkat et (Apple incelemesi bağlantıyı dener).</div>
+ </div>
+ <div class="card" id="evLegacy" data-tabp="etk" style="padding:0;border:0;background:none"></div>
+ <div class="card" id="liveCard" data-tabp="ayar"><h2>🟢 Anlık oyuncu sayacı</h2><p>Oyun açıkken her oyuncu dakikada bir "buradayım" der. Son 2 dakikada sinyal gelenler "şu an oyunda" sayılır. 30 saniyede bir kendiliğinden yenilenir. Sayaç, bu özelliği içeren sürümden (1.0.7 ve sonrası yeni derlemeler) itibaren dolmaya başlar.</p>
  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
   <div class="f" style="text-align:center"><small style="margin:0">Şu an oyunda</small><div id="lvNow" style="font-size:34px;font-weight:900;color:#3fd47a">—</div><small id="lvSplit" style="margin:0">—</small></div>
   <div class="f" style="text-align:center"><small style="margin:0">Son 1 saat</small><div id="lvHour" style="font-size:26px;font-weight:900">—</div></div>
   <div class="f" style="text-align:center"><small style="margin:0">Bugün (gece yarısından beri)</small><div id="lvDay" style="font-size:26px;font-weight:900">—</div><small id="lvDaySplit" style="margin:0">—</small></div>
   <div class="f" style="text-align:center"><small style="margin:0">Son 7 gün</small><div id="lvWeek" style="font-size:26px;font-weight:900">—</div><small id="lvAt" style="margin:0">—</small></div>
  </div></div>
- <div class="card fold shut" id="plCard"><h2>👥 Oyuncular · gelir, gider ve ordu gücü</h2><p>Son 7 günde oyunu açan her oyuncunun son durumu (oyun açıkken dakikada bir güncellenir). Satıra dokununca gider kalemleri ve ordu birlikleri açılır. Bu bilgileri 1.0.9 ve sonraki sürümler gönderir; eski sürümdeki oyuncular "eski sürüm" olarak görünür.</p>
+ <div class="card fold shut" id="plCard" data-tabp="ayar"><h2>👥 Oyuncular · gelir, gider ve ordu gücü</h2><p>Son 7 günde oyunu açan her oyuncunun son durumu (oyun açıkken dakikada bir güncellenir). Satıra dokununca gider kalemleri ve ordu birlikleri açılır. Bu bilgileri 1.0.9 ve sonraki sürümler gönderir; eski sürümdeki oyuncular "eski sürüm" olarak görünür.</p>
  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input type="text" id="plQ" placeholder="Lider veya parti ara" style="max-width:220px"><select id="plSort" style="background:#081321;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:7px"><option value="t">Son görülme</option><option value="ni">Net gelir</option><option value="gi">Brüt gelir</option><option value="gd">Toplam gider</option><option value="po">Ordu gücü</option><option value="mo">Hazine</option><option value="uy">Birlik üyesi</option></select><label style="font-size:12px;color:#9fb0c6"><input type="checkbox" id="plOld"> Eski sürümleri de göster</label><button id="plRef" style="padding:6px 12px">Yenile</button><small id="plInfo" style="color:#9fb0c6"></small></div>
  <div style="overflow-x:auto"><table id="plTbl"></table></div></div>
 
- <div class="card fold" id="evCard"><h2>🏆 Etkinlik sıralaması ve 🎖️ madalyalar</h2><p>Oyundaki "Tarihi Değiştirenler" listesinin aynısı (en iyi 50, en kısa süre önde). Etkinlik bitince oyun, ilk 5'teki oyunculara <b>Tarihin Seyrini Değiştiren</b> madalyasını (10 · 7 · 5 · 3 · 1) oyuncu oyunu açtığında kendiliğinden verir. Madalya yalnızca <b>Normal</b> listeden verilir. <b style="color:#f2c230">Önemli:</b> Etkinlik bittikten sonra Etkinlikler bölümündeki etkinlik düğmesini <b>kapatma</b>, bitiş tarihini <b>silme</b> ve "liste adı"nı <b>değiştirme</b>. Bunlardan biri yapılırsa oyun etkinliği "bitti" saymaz, madalyalar dağıtılmaz.</p>
+ <div class="card fold" id="evCard" data-tabp="etk"><h2>🏆 Etkinlik sıralaması ve 🎖️ madalyalar</h2><p>Oyundaki "Tarihi Değiştirenler" listesinin aynısı (en iyi 50, en kısa süre önde). Etkinlik bitince oyun, sıralamadaki oyunculara <b>Tarihin Seyrini Değiştiren</b> madalyasını (yeni etkinliklerde yukarıdaki madalya ayarına göre, Viyana ve Ankara'da 10 · 7 · 5 · 3 · 1) oyuncu oyunu açtığında kendiliğinden verir. Madalya yalnızca <b>Normal</b> listeden verilir. <b style="color:#f2c230">Önemli:</b> Etkinlik bittikten sonra Etkinlikler bölümündeki etkinlik düğmesini <b>kapatma</b>, bitiş tarihini <b>silme</b> ve "liste adı"nı <b>değiştirme</b>. Bunlardan biri yapılırsa oyun etkinliği "bitti" saymaz, madalyalar dağıtılmaz.</p>
  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="evSel" class="sel"><option value="viyana">⚔️ II. Viyana Kuşatması (1683)</option><option value="ankara">🛡️ Ankara Savaşı (1402)</option></select><select id="evMode" class="sel"><option value="0">Normal liste (madalyalı)</option><option value="1">Zor liste</option></select><button class="gold" id="evRef" style="padding:6px 12px">↻ Yenile</button><small id="evInfo" style="color:#9fb0c6"></small></div>
  <div style="overflow-x:auto"><table id="evTbl"></table></div>
  <h3 style="margin:18px 0 6px">🎖️ Oyuncuya madalya gönder</h3><p style="margin-top:0">Sıralamadaki veya Oyuncular listesindeki "🎖️ Gönder" düğmesine dokununca oyuncu buraya gelir. Oyuncu oyunu açtığında (en geç 1,5 dakika içinde) madalyayı ve notunu ekranda görür. Bu özellik <b>1.0.10 ve sonrası</b> sürümlerde çalışır; eski sürümdeki oyuncuya gönderilen madalya, oyuncu güncelleyince teslim edilir. Göndermek için panele <b>destek@izeagames.com</b> ile girilmiş olmalı.</p>
@@ -59,9 +77,9 @@ textarea{min-height:90px;resize:vertical}
  <h3 style="margin:18px 0 6px">📬 Bekleyen gönderimler</h3><p style="margin-top:0">Gönderilen ama oyuncunun henüz oyunu açıp almadığı madalyalar. Oyuncu alınca buradan kalkar ve aşağıdaki deftere işlenir.</p><div style="overflow-x:auto"><table id="gfTbl"></table></div>
  <h3 style="margin:18px 0 6px">📒 Madalya defteri</h3><p style="margin-top:0">Oyuncuların oyunda gerçekten aldığı madalyalar (1.0.10 ve sonrası sürümler bildirir).</p><div style="overflow-x:auto"><table id="mdTbl"></table></div>
  </div>
- <div class="card"><h2>Cihan Devleti · Oyun ayarları</h2><p>Burada yaptığın değişiklikler oyuncuların oyununa bir sonraki açılışta uygulanır. "Kaydet"e basmadan hiçbir şey değişmez. Son kayıt: <b id="last">—</b></p>
+ <div class="card" data-tabp="ayar"><h2>Cihan Devleti · Oyun ayarları</h2><p>Burada yaptığın değişiklikler oyuncuların oyununa bir sonraki açılışta uygulanır. "Kaydet"e basmadan hiçbir şey değişmez. Son kayıt: <b id="last">—</b></p>
  <div class="presets"><b style="align-self:center;font-size:12.5px">Olay sıklığı hazır ayarları:</b><button data-p="calm">😌 Sakin</button><button data-p="normal">🙂 Normal</button><button data-p="chaos">🔥 Kaotik</button><button class="red" id="defBtn">Tümünü varsayılana döndür</button></div></div>
- <div id="groups"></div>
+ <div id="groups" data-tabp="ayar"></div>
 </main>
 <div class="bar hidden" id="bar"><small id="dirty" style="align-self:center;color:#f2c230;font-weight:800"></small><button class="green" id="saveBtn">💾 Kaydet ve yayınla</button></div>
 <div id="msg"></div>
@@ -79,12 +97,12 @@ const DEF = {
   electYears: 5, oppYears: 2, adMinutes: 5, adMult: 2, offlineHours: 4, ambVol: 1, ambGap: 9, minAppVer: 0, minAppVerAnd: 0, monthMin: 0, monthSecX: 0, tradeCdMin: 5, tradeCostK: 1, diziCdMin: 5, diziCostK: 1, aidCdMin: 5, aidCostK: 1, embCdMin: 5, embCostK: 1, coupOn: true, coupAt: 80, coupP: .3, allyK: 1, fwChance: .06, pactJoin: .35, revoltOn: true, revoltAt: 65, revoltP: .08, aggrWar: 25, aggrConq: 15, aggrCoal: 60, coalP: .25, truceM: 6, dailyMult: 1, questMult: 1,
   minRent: .035, adTest: false, adFallback: true, invMinRel: 45, invCost: 3, invCD: 10, worldMinMem: 3, worldPass: 50, unlockSec: 35, unlockSvc: 10, unlockArmy: 10, unlockAsup: 3, unlockInst: 10, chatOn: true, chatRate: .12, feudRate: 1, escalate: .25, decGap: 70, decFirst: 45, decQueueMax: 2, chatGap: 45, chatPopOn: true, fpsCap: 60, mapRes: 1.5, interMin: 4, newAdFree: 10, interIntel: true, adCashMin: 1000, adCashMins: 2, adCashCd: 90, news: [], announce: { id: '', title: '', text: '' },
   shopOn: true, shopSell: false, shp_gelir: 10, shp_ordu: 10, shp_gece: 5, shp_mimar: 5, shp_halk: 5, shp_elci: 5, shp_afet: 5, shp_x2: 2, shp_nakit: 2, shpNakitMax: 10, shp_yorgun: 3, shp_destek: 3, shp_agresif: 5, shp_ateskes: 5, shp_cerceve: 8, shp_bayrak: 10, shp_unvan: 15, shp_tac: 100, shpTacWin: 3, shpPackDays: 3, shpStart: 3, shpDay2: 1, shpDay7: 2, shpWeek: 2, shpAdWk: 3, shpEvWin: 2, shpEvJoin: 1,
-  evViyana: false, evViyanaStart: 0, evViyanaEnd: 0, evAnkara: false, evAnkaraStart: 0, evAnkaraEnd: 0, evFreeTries: 1, evBoard: '', bfOn: true, bfWrong: 55, bfNorm: 10, bfPress: 22, bfRiv: 18, an_zafer_c: 30, an_zafer_m: 4, an_zafer_u: 0.1, an_heykel_c: 25, an_heykel_m: 3, an_heykel_u: 0.06, an_ates_c: 20, an_ates_m: 3, an_ates_u: 0.05, an_kule_c: 22, an_kule_m: 4, an_kule_u: 0.06, an_kopru_c: 45, an_kopru_m: 6, an_kopru_u: 0.15, an_muze_c: 35, an_muze_m: 5, an_muze_u: 0.12, an_meydan_c: 28, an_meydan_m: 4, an_meydan_u: 0.08, an_kemer_c: 40, an_kemer_m: 6, an_kemer_u: 0.14, an_kale_c: 50, an_kale_m: 7, an_kale_u: 0.18, an_obelisk_c: 60, an_obelisk_m: 8, an_obelisk_u: 0.25
+  evViyana: false, evViyanaStart: 0, evViyanaEnd: 0, evAnkara: false, evAnkaraStart: 0, evAnkaraEnd: 0, evFreeTries: 1, evBoard: '', events: [], bfOn: true, bfWrong: 55, bfNorm: 10, bfPress: 22, bfRiv: 18, an_zafer_c: 30, an_zafer_m: 4, an_zafer_u: 0.1, an_heykel_c: 25, an_heykel_m: 3, an_heykel_u: 0.06, an_ates_c: 20, an_ates_m: 3, an_ates_u: 0.05, an_kule_c: 22, an_kule_m: 4, an_kule_u: 0.06, an_kopru_c: 45, an_kopru_m: 6, an_kopru_u: 0.15, an_muze_c: 35, an_muze_m: 5, an_muze_u: 0.12, an_meydan_c: 28, an_meydan_m: 4, an_meydan_u: 0.08, an_kemer_c: 40, an_kemer_m: 6, an_kemer_u: 0.14, an_kale_c: 50, an_kale_m: 7, an_kale_u: 0.18, an_obelisk_c: 60, an_obelisk_m: 8, an_obelisk_u: 0.25
 };
 const $ = s => document.querySelector(s);
 // [anahtar, başlık, açıklama, tür, min, max, adım, birim]
 const GROUPS = [
- ['🏰 Etkinlikler', 'Tarih Odası etkinlikleri oyundaki "Etkinlik" sekmesinden açılır. Açık değilken sekmede açılışa geri sayım görünür. Açılış saati gelince etkinlik kendiliğinden açılır, bitiş saatinde kapanır. "Tarihi Değiştirenler" listesi kalıcıdır, etkinlik bitince de oyunda görünür.', [
+ ['🏰 Ortak etkinlik ayarları · eski sürüm etkinlikleri (Viyana, Ankara)', '<b>Günlük ücretsiz deneme</b> ve <b>Liste adı</b> bütün etkinlikler için geçerlidir. Viyana ve Ankara düğmeleri yalnızca 1.0.13 ve önceki sürümler içindir. Tarih Odası etkinlikleri oyundaki "Etkinlik" sekmesinden açılır. Açık değilken sekmede açılışa geri sayım görünür. Açılış saati gelince etkinlik kendiliğinden açılır, bitiş saatinde kapanır. "Tarihi Değiştirenler" listesi kalıcıdır, etkinlik bitince de oyunda görünür.', [
   ['evViyana', 'II. Viyana Kuşatması (1683)', 'Kapalıyken sekmede "Çok yakında" yazar.', 't'],
   ['evViyanaStart', 'Açılış zamanı', 'Bu saatten sonra oyuncular etkinliğe girebilir. Boş = hemen açılır.', 'dt'],
   ['evViyanaEnd', 'Bitiş zamanı', 'Bu saatte etkinlik kapanır. Boş = süresiz açık kalır.', 'dt'],
@@ -199,6 +217,8 @@ function render() {
   });
   document.querySelectorAll('[data-clr]').forEach(bt => bt.onclick = () => { cfg[bt.dataset.clr] = 0; render(); });
   evStat();
+  { const lg = $('#groups .card'); if (lg && $('#evLegacy')) $('#evLegacy').replaceChildren(lg); }
+  evRender();
   ['news', 'aId', 'aTitle', 'aText', 'pOn', 'pId', 'pTitle', 'pText', 'pImg', 'pIos', 'pAnd', 'pMax', 'pGap', 'pDelay'].forEach(id => { const el = $('#' + id); if (el) el.oninput = el.onchange = () => { collect(); mark(); }; });
   mark();
 }
@@ -269,6 +289,13 @@ function renderPlayers() {
 ['plQ', 'plSort', 'plOld'].forEach(id => $('#' + id).oninput = renderPlayers); $('#plRef').onclick = loadPlayers;
 // ---- Etkinlik sıralaması, madalya gönderme, bekleyenler, defter ----
 const EVK = { viyana: 'viyana1683', ankara: 'ankara1402' }, EVN = { viyana: 'Viyana 1683', ankara: 'Ankara 1402' }, MEDALS = [10, 7, 5, 3, 1];
+const EVMD = {};
+function evSync() { // panelde tanımlı etkinlikleri sıralama seçimine ekle
+  (cfg.events || []).forEach(e => { if (!e || !/^[a-z0-9]{2,20}$/.test(e.id || '')) return; EVK[e.id] = (String(e.key || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 30)) || e.id; EVN[e.id] = e.sh || e.n || e.id; EVMD[e.id] = Array.isArray(e.md) ? e.md : [10, 7, 5, 3, 3, 3, 3, 3, 3, 3]; });
+  const sel = $('#evSel'); if (!sel) return; const cur = sel.value;
+  sel.innerHTML = '<option value="viyana">⚔️ II. Viyana Kuşatması (1683)</option><option value="ankara">🛡️ Ankara Savaşı (1402)</option>' + (cfg.events || []).filter(e => e && EVK[e.id] && e.id !== 'viyana' && e.id !== 'ankara').map(e => `<option value="${esc(e.id)}">${esc(e.ic || '⚔️')} ${esc(e.n || e.id)}</option>`).join('');
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
 let mdRows = {};
 function evBoardKey(id, h) { const b = String(cfg.evBoard || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20); return EVK[id] + (b ? '_' + b : '') + (h ? '_z' : ''); }
 function fmtT(t) { t = +t || 0; const m = Math.floor(t / 60), sx = (t % 60).toFixed(1).replace('.', ','); return m ? m + ' dk ' + sx + ' sn' : sx + ' sn'; }
@@ -281,12 +308,12 @@ async function loadEv() {
     await loadMd();
     const sn = await getDocs(query(collection(db, 'mg', key, 'u'), orderBy('t'), limit(50)));
     const rows = sn.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number' && x.t > 30);
-    const end = +cfg[id === 'viyana' ? 'evViyanaEnd' : 'evAnkaraEnd'] || 0, over = cfg[id === 'viyana' ? 'evViyana' : 'evAnkara'] && end && Date.now() >= end;
+    const dy = (cfg.events || []).find(e => e && e.id === id), end = dy ? +dy.en || 0 : +cfg[id === 'viyana' ? 'evViyanaEnd' : 'evAnkaraEnd'] || 0, over = (dy ? dy.on : cfg[id === 'viyana' ? 'evViyana' : 'evAnkara']) && end && Date.now() >= end;
     let html = '<tr><th>Sıra</th><th>Lider</th><th>Parti</th><th>Süre</th><th>Madalya hakkı</th><th>Teslim</th><th></th></tr>';
     if (!rows.length) html += '<tr><td colspan="7" style="text-align:center;color:#9fb0c6;padding:16px">Bu listede henüz kimse yok.</td></tr>';
     const nk = evBoardKey(id, 0);
     rows.forEach((x, i) => {
-      const m = !h && i < 5 ? MEDALS[i] : 0, md = mdRows[x.id], got = md && md.ev && (nk in md.ev);
+      const mt = EVMD[id] || MEDALS, m = !h && i < mt.length ? (+mt[i] || 0) : 0, md = mdRows[x.id], got = md && md.ev && (nk in md.ev);
       const st = !m ? '<span style="color:#8ea0b8">—</span>' : got ? `✅ Aldı (${md.ev[nk]}. sıra)` : over ? '⏳ Oyunu açınca alacak' : '⌛ Etkinlik bitince';
       html += `<tr><td><b>${i + 1}.</b></td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(x.c || '#c0392b')};margin-right:6px"></span><b>${esc(x.n || 'Lider')}</b></td><td>${esc(x.p || '—')}</td><td>${fmtT(x.t)}</td><td>${m ? '🎖️ ' + m : '—'}</td><td>${st}</td><td><button class="gold gfPick" data-id="${esc(x.id)}" data-n="${esc(x.n || 'Lider')}" data-r="${EVN[id]} ${i + 1}." data-m="${m || 1}" data-note="${esc(EVN[id] + ' ' + (i + 1) + '.lik ödülü')}" style="padding:3px 9px">🎖️ Gönder</button></td></tr>`;
     });
@@ -336,6 +363,79 @@ $('#gfSend').onclick = async () => {
     msg(`✅ ${n} madalya gönderildi`); $('#gfNote').value = ''; loadGifts(); } catch (e) { msg('Gönderilemedi: ' + (e.code || e.message) + (e.code === 'permission-denied' ? ' · destek@izeagames.com ile gir' : '')); }
 };
 ['evSel', 'evMode'].forEach(id => $('#' + id).onchange = loadEv); $('#evRef').onclick = loadEv;
+// ---- 📅 Etkinlikler sekmesi: cfg.events (oyun 1.0.14+) ----
+const EV_PRE = {
+  plevne: { id: 'plevne', on: false, n: 'Plevne Savunması · 1877', sh: 'Plevne 1877', ic: '🏰', url: 'https://izeagames.com/etkinlik/plevne/', img: 'https://izeagames.com/etkinlik/plevne/kart.webp', key: 'plevne1877', hard: true,
+    q: 'Gerçekte Plevne beş ay dayandıktan sonra düştü. Bu kez müdafaa sende.', p: 'Tabyaları kaz, Rus hücumlarını püskürt, Sofya yolunu açık tut ve yardım ordusu gelene kadar dayan.', go: '🏰 Müdafaaya katıl',
+    l: ['🛡️ Tabya savunması, kazı ve gece baskınları', '🚚 Sofya yolu ve ikmal kolları', '⚔️ Son büyük hücum'], md: [10, 7, 5, 3, 3, 3, 3, 3, 3, 3], mdWin: '', mdJoin: '', minVer: 0, st: 0, en: 0 } };
+const EV_NEW = () => ({ id: '', on: false, n: '', sh: '', ic: '⚔️', url: 'https://izeagames.com/etkinlik/', img: '', key: '', hard: false, q: '', p: '', go: '⚔️ Etkinliğe katıl', l: [], md: [10, 7, 5, 3, 3, 3, 3, 3, 3, 3], mdWin: '', mdJoin: '', minVer: 0, st: 0, en: 0 });
+function evLeft(ms) { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + ' gün ' : '') + (h ? h + ' saat ' : '') + (m % 60) + ' dk'; }
+function evStatus(e) { const n = Date.now(), a = +e.st || 0, b = +e.en || 0;
+  if (!e.on) return ['', 'Kapalı · oyunda görünmez'];
+  if (b && n >= b) return ['over', 'Sona erdi · madalyalar dağıtılıyor'];
+  if (a && n < a) return ['soon', 'Açılışa ' + evLeft(a - n) + ' (sekmede geri sayım)'];
+  return ['live', 'ŞU AN AÇIK' + (b ? ' · bitişe ' + evLeft(b - n) : ' · bitiş saati yok')]; }
+function evWarn(e, i) { const w = [], ids = (cfg.events || []).map(x => x && x.id);
+  if (!/^[a-z0-9]{2,20}$/.test(e.id || '')) w.push('Kimlik yalnızca küçük harf ve rakam olmalı (2-20), örn. plevne');
+  else if (ids.indexOf(e.id) !== i) w.push('Bu kimlik iki kez kullanılmış');
+  else if (e.id === 'viyana' || e.id === 'ankara') w.push('viyana ve ankara eski etkinliklere ayrıldı, başka kimlik seç');
+  if (!/^https:\/\/(www\.)?izeagames\.com\/|^https:\/\/rikarinzu1\.github\.io\//.test(e.url || '')) w.push('Sayfa adresi izeagames.com ile başlamalı');
+  if (!e.n) w.push('Etkinlik adı boş');
+  if (e.on && !e.en) w.push('Bitiş saati yok: madalyalar ancak bitiş saati geçince verilir');
+  if (e.st && e.en && +e.en <= +e.st) w.push('Bitiş, açılıştan önce olamaz');
+  return w; }
+function evRender() {
+  evSync(); const L = $('#evList'); if (!L) return; const E = cfg.events || (cfg.events = []);
+  const pre = $('#evPre'); pre.innerHTML = '<option value="">Hazır etkinlik ekle…</option>' + Object.values(EV_PRE).filter(p => !E.some(e => e && e.id === p.id)).map(p => `<option value="${p.id}">${p.ic} ${esc(p.n)}</option>`).join('');
+  if (!E.length) { L.innerHTML = '<p style="color:#9fb0c6;font-size:13px;margin:10px 0">Henüz etkinlik yok. "Hazır etkinlik ekle" listesinden Plevne\'yi seçebilir ya da yeni etkinlik ekleyebilirsin.</p>'; return; }
+  const F = (i, k, lbl, h, inner) => `<div class="f"><label>${lbl}</label>${h ? `<small>${h}</small>` : ''}${inner}</div>`;
+  const T = (i, k, ph, mx) => `<input type="text" data-ev="${i}" data-f="${k}" value="${esc(Array.isArray(E[i][k]) ? E[i][k].join(', ') : E[i][k] == null ? '' : E[i][k])}" ${ph ? `placeholder="${esc(ph)}"` : ''} maxlength="${mx || 200}">`;
+  L.innerHTML = E.map((e, i) => { const [cls, st] = evStatus(e), w = evWarn(e, i); return `<div class="evc ${e.on ? '' : 'off'}">
+   <div class="evh"><label style="display:flex;gap:6px;align-items:center;font-weight:900"><input type="checkbox" data-ev="${i}" data-f="on" ${e.on ? 'checked' : ''} style="width:20px;height:20px;accent-color:#3ccf6e"> Açık</label>
+   <b>${esc(e.ic || '⚔️')} ${esc(e.n || 'Adsız etkinlik')}</b><span class="evst ${cls}">${st}</span><span style="flex:1"></span>
+   <button data-evup="${i}" ${i ? '' : 'disabled'} style="padding:5px 9px">▲</button><button data-evdn="${i}" ${i < E.length - 1 ? '' : 'disabled'} style="padding:5px 9px">▼</button>
+   ${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener"><button style="padding:5px 10px">🔗 Sayfayı aç</button></a>` : ''}<button class="red" data-evdel="${i}" style="padding:5px 10px">🗑️ Sil</button></div>
+   <div class="grid">
+   ${F(i, 'id', 'Kimlik', 'Sayfa adresi ve App Store bağlantısı bununla çalışır: cihandevleti://etkinlik/' + esc(e.id || 'kimlik'), T(i, 'id', 'plevne', 20))}
+   ${F(i, 'n', 'Etkinlik adı', 'Sekmede büyük başlık.', T(i, 'n', 'Plevne Savunması · 1877', 60))}
+   ${F(i, 'sh', 'Kısa ad', 'Birden fazla etkinlik açıksa sekme düğmesinde yazar.', T(i, 'sh', 'Plevne 1877', 24))}
+   ${F(i, 'ic', 'Simge', 'Tek emoji.', T(i, 'ic', '🏰', 4))}
+   ${F(i, 'st', 'Açılış zamanı', 'Boş = hemen açılır.', `<div class="row"><input type="datetime-local" data-ev="${i}" data-f="st" value="${dtLocal(e.st)}" style="flex:1"><button class="gold" data-evclr="${i}" data-f="st" style="padding:6px 10px">Temizle</button></div>`)}
+   ${F(i, 'en', 'Bitiş zamanı', 'Bu saatte kapanır, madalyalar verilir.', `<div class="row"><input type="datetime-local" data-ev="${i}" data-f="en" value="${dtLocal(e.en)}" style="flex:1"><button class="gold" data-evclr="${i}" data-f="en" style="padding:6px 10px">Temizle</button></div>`)}
+   ${F(i, 'url', 'Sayfa adresi', 'Etkinliğin oyunu. izeagames.com/etkinlik/kimlik/ klasörüne konur.', T(i, 'url', 'https://izeagames.com/etkinlik/plevne/', 200))}
+   ${F(i, 'img', 'Sekme arka plan resmi', 'Boş = oyundaki varsayılan resim.', T(i, 'img', 'https://izeagames.com/etkinlik/plevne/kart.webp', 200))}
+   ${F(i, 'key', 'Sıralama listesi', 'Değiştirirsen yeni, boş bir sıralama başlar. Genelde dokunma.', T(i, 'key', e.id || 'kimlik', 30))}
+   ${F(i, 'go', 'Katıl düğmesi', '', T(i, 'go', '⚔️ Etkinliğe katıl', 40))}
+   ${F(i, 'q', 'Alıntı', 'Başlığın altındaki italik cümle.', T(i, 'q', '', 140))}
+   ${F(i, 'p', 'Açıklama', '', `<textarea data-ev="${i}" data-f="p" style="min-height:60px">${esc(e.p || '')}</textarea>`)}
+   ${F(i, 'l', 'Yakında ekranındaki maddeler', 'Her satır bir madde.', `<textarea data-ev="${i}" data-f="l" style="min-height:60px">${esc((e.l || []).join('\n'))}</textarea>`)}
+   ${F(i, 'md', 'Sıralama madalyaları', '1., 2., 3.… için virgülle. Varsayılan: 10, 7, 5, 3, 3, 3, 3, 3, 3, 3', T(i, 'md', '10, 7, 5, 3, 3, 3, 3, 3, 3, 3', 120))}
+   ${F(i, 'mdWin', 'Kazanan madalyası (sıralama dışı)', 'Boş = Madalya Mağazası ayarı (' + (cfg.shpEvWin ?? 2) + ').', T(i, 'mdWin', '', 4))}
+   ${F(i, 'mdJoin', 'Katılan madalyası', 'Boş = Madalya Mağazası ayarı (' + (cfg.shpEvJoin ?? 1) + ').', T(i, 'mdJoin', '', 4))}
+   ${F(i, 'hard', 'Zor mod listesi', 'Sayfada zor mod varsa sıralamada Normal/Zor seçimi çıkar.', `<label class="tg"><span>Var</span><input type="checkbox" data-ev="${i}" data-f="hard" ${e.hard ? 'checked' : ''}></label>`)}
+   ${F(i, 'minVer', 'En düşük oyun sürümü (build)', '0 = 1.0.14 ve sonrası herkes. Yeni özellik isteyen etkinlik için.', `<input type="number" data-ev="${i}" data-f="minVer" min="0" max="9999" value="${+e.minVer || 0}">`)}
+   </div>${w.length ? `<div class="evw">⚠️ ${w.map(esc).join(' · ')}</div>` : ''}</div>`; }).join('');
+  L.querySelectorAll('[data-ev]').forEach(el => el.oninput = el.onchange = () => {
+    const e = E[+el.dataset.ev], k = el.dataset.f; let v = el.type === 'checkbox' ? el.checked : el.value;
+    if (k === 'id') v = String(v).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
+    if (k === 'key') v = String(v).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 30);
+    if (k === 'st' || k === 'en') v = v ? new Date(v).getTime() : 0;
+    if (k === 'l') v = String(v).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6);
+    if (k === 'md') v = String(v).split(/[,;\s]+/).filter(Boolean).map(x => Math.max(0, Math.round(+x || 0))).slice(0, 50);
+    if (k === 'minVer') v = Math.max(0, Math.round(+v || 0));
+    if ((k === 'mdWin' || k === 'mdJoin') && v !== '') v = Math.max(0, Math.round(+v || 0));
+    e[k] = v; mark();
+    if (el.type === 'checkbox' || k === 'st' || k === 'en' || k === 'id' || k === 'n' || k === 'url') { if (el.type === 'checkbox' || el.type === 'datetime-local') evRender(); else { const c = el.closest('.evc'); const [cls, st] = evStatus(e); const sb = c && c.querySelector('.evst'); if (sb) { sb.className = 'evst ' + cls; sb.textContent = st; } } }
+  });
+  L.querySelectorAll('[data-evclr]').forEach(b => b.onclick = () => { E[+b.dataset.evclr][b.dataset.f] = 0; mark(); evRender(); });
+  L.querySelectorAll('[data-evdel]').forEach(b => b.onclick = () => { const e = E[+b.dataset.evdel]; if (!confirm(`"${e.n || e.id || 'Adsız'}" etkinliği silinsin mi? Sıralama listesi silinmez.`)) return; E.splice(+b.dataset.evdel, 1); mark(); evRender(); });
+  L.querySelectorAll('[data-evup],[data-evdn]').forEach(b => b.onclick = () => { const i = +(b.dataset.evup ?? b.dataset.evdn), j = b.dataset.evup != null ? i - 1 : i + 1; if (j < 0 || j >= E.length) return; [E[i], E[j]] = [E[j], E[i]]; mark(); evRender(); });
+}
+$('#evAdd').onclick = () => { (cfg.events = cfg.events || []).push(EV_NEW()); mark(); evRender(); $('#evList').lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('#evPre').onchange = () => { const p = EV_PRE[$('#evPre').value]; if (!p) return; (cfg.events = cfg.events || []).push(JSON.parse(JSON.stringify(p))); mark(); evRender(); msg(p.n + ' eklendi · tarihleri seçip kaydet'); };
+setInterval(() => { document.querySelectorAll('#evList .evc').forEach((c, i) => { const e = (cfg.events || [])[i]; if (!e) return; const [cls, st] = evStatus(e), sb = c.querySelector('.evst'); if (sb) { sb.className = 'evst ' + cls; sb.textContent = st; } }); }, 15000);
+function tabGo(t) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); document.querySelectorAll('[data-tabp]').forEach(el => el.classList.toggle('hidden', el.dataset.tabp !== t)); try { localStorage.setItem('cihanTab', t); } catch (e) { } }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => tabGo(b.dataset.tab));
 function collect() { cfg.news = $('#news').value.split('\n').map(s => s.trim()).filter(Boolean); cfg.announce = { id: $('#aId').value.trim(), title: $('#aTitle').value.trim(), text: $('#aText').value.trim() }; if ($('#pId')) cfg.promo = { on: $('#pOn').checked, id: $('#pId').value.trim().replace(/[^a-zA-Z0-9_-]/g, ''), title: $('#pTitle').value.trim(), text: $('#pText').value.trim(), img: $('#pImg').value.trim(), ios: $('#pIos').value.trim(), and: $('#pAnd').value.trim(), max: +$('#pMax').value || 3, gapH: +$('#pGap').value || 24, delayS: +$('#pDelay').value || 40 }; }
 function mark() { $('#dirty').textContent = JSON.stringify(cfg) !== saved ? 'Kaydedilmemiş değişiklikler var' : ''; evStat(); }
 function msg(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(m._t); m._t = setTimeout(() => m.style.display = 'none', 2600); }
@@ -353,14 +453,14 @@ $('#inBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catc
 $('#outBtn').onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
   user = u; $('#outBtn').classList.toggle('hidden', !u); $('#who').textContent = u ? u.email : '';
-  if (!u) { $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#bar').classList.add('hidden'); return; }
+  if (!u) { $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#bar').classList.add('hidden'); $('#tabs').classList.add('hidden'); return; }
   if (!ALLOWED.includes(u.email)) { msg('Bu hesabın yetkisi yok'); signOut(auth); return; }
-  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden');
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); $('#tabs').classList.remove('hidden'); let _t = 'ayar'; try { _t = localStorage.getItem('cihanTab') || 'ayar'; } catch (e) { } tabGo(_t);
   try { const s = await getDoc(doc(db, ...DOC)); if (s.exists()) { const d = s.data(); cfg = { ...DEF, ...JSON.parse(d.json || '{}') }; $('#last').textContent = d.updatedAt ? new Date(d.updatedAt).toLocaleString('tr-TR') + ' · ' + (d.by || '') : '—'; } } catch (e) { msg('Ayarlar okunamadı: ' + e.code); }
   saved = JSON.stringify(cfg); render();
   live(); clearInterval(liveT); liveT = setInterval(live, 30000); loadPlayers(); setInterval(loadPlayers, 60000); loadEv(); setInterval(loadEv, 120000);
 });
-$('#saveBtn').onclick = async () => { collect(); try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); saved = JSON.stringify(cfg); mark(); $('#last').textContent = new Date(now).toLocaleString('tr-TR') + ' · ' + user.email; msg('✅ Kaydedildi ve yayınlandı'); } catch (e) { msg('Kaydedilemedi: ' + e.code); } };
+$('#saveBtn').onclick = async () => { collect(); { const bad = (cfg.events || []).map((e, i) => evWarn(e, i).length ? (e.n || e.id || 'Adsız') : '').filter(Boolean); if (bad.length && !confirm('Uyarılı etkinlik var: ' + bad.join(', ') + '\nYine de kaydedilsin mi?')) return; } try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); saved = JSON.stringify(cfg); mark(); $('#last').textContent = new Date(now).toLocaleString('tr-TR') + ' · ' + user.email; msg('✅ Kaydedildi ve yayınlandı'); } catch (e) { msg('Kaydedilemedi: ' + e.code); } };
 })();
 </script><script>
 document.querySelectorAll('.card.fold').forEach(c => { try { const v = localStorage.getItem('fold_' + c.id); if (v === '1') c.classList.add('shut'); if (v === '0') c.classList.remove('shut'); } catch (e) { }
