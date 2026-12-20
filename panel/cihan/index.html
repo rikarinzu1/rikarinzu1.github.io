@@ -365,10 +365,10 @@ $('#gfSend').onclick = async () => {
 ['evSel', 'evMode'].forEach(id => $('#' + id).onchange = loadEv); $('#evRef').onclick = loadEv;
 // ---- 📅 Etkinlikler sekmesi: cfg.events (oyun 1.0.14+) ----
 const EV_PRE = {
-  plevne: { id: 'plevne', on: false, n: 'Plevne Savunması · 1877', sh: 'Plevne 1877', ic: '🏰', url: '', img: 'https://izeagames.com/etkinlik/plevne/kart.webp', key: 'plevne1877', hard: true,
+  plevne: { id: 'plevne', on: false, n: 'Plevne Savunması · 1877', sh: 'Plevne 1877', ic: '🏰', url: '', img: 'https://izeagames.com/etkinlik/plevne/kart.webp', key: 'plevne1877', min: 60, hard: true,
     q: 'Gerçekte Plevne beş ay dayandıktan sonra düştü. Bu kez müdafaa sende.', p: 'Tabyaları kaz, Rus hücumlarını püskürt, Sofya yolunu açık tut ve yardım ordusu gelene kadar dayan.', go: '🏰 Müdafaaya katıl',
     l: ['🛡️ Tabya savunması, kazı ve gece baskınları', '🚚 Sofya yolu ve ikmal kolları', '⚔️ Son büyük hücum'], minVer: 0, st: 0, en: 0 } };
-const EV_NEW = () => ({ id: '', on: false, n: '', sh: '', ic: '⚔️', url: 'https://izeagames.com/etkinlik/', img: '', key: '', hard: false, q: '', p: '', go: '⚔️ Etkinliğe katıl', l: [], minVer: 0, st: 0, en: 0 });
+const EV_NEW = () => ({ id: '', on: false, n: '', sh: '', ic: '⚔️', url: '', img: '', key: '', min: 60, hard: false, q: '', p: '', go: '⚔️ Etkinliğe katıl', l: [], minVer: 0, st: 0, en: 0 });
 function evLeft(ms) { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + ' gün ' : '') + (h ? h + ' saat ' : '') + (m % 60) + ' dk'; }
 function evStatus(e) { const n = Date.now(), a = +e.st || 0, b = +e.en || 0;
   if (!e.on) return ['', 'Kapalı · oyunda görünmez'];
@@ -381,6 +381,7 @@ function evWarn(e, i) { const w = [], ids = (cfg.events || []).map(x => x && x.i
   else if (e.id === 'viyana' || e.id === 'ankara') w.push('viyana ve ankara eski etkinliklere ayrıldı, başka kimlik seç');
   if (!/^https:\/\/(www\.)?izeagames\.com\/|^https:\/\/rikarinzu1\.github\.io\//.test(e.url || '')) w.push('Sayfa adresi izeagames.com ile başlamalı');
   if (!e.n) w.push('Etkinlik adı boş');
+  if (!/^[a-z]+[0-9]{4}$/.test(e.key || '')) w.push('Sıralama listesi adı harf + yıl olmalı (örn. plevne1877); yoksa hile koruması çalışmaz');
   if (e.on && !e.en) w.push('Bitiş saati yok: madalyalar ancak bitiş saati geçince verilir');
   if (e.st && e.en && +e.en <= +e.st) w.push('Bitiş, açılıştan önce olamaz');
   return w; }
@@ -410,6 +411,7 @@ function evRender() {
    ${F(i, 'p', 'Açıklama', '', `<textarea data-ev="${i}" data-f="p" style="min-height:60px">${esc(e.p || '')}</textarea>`)}
    ${F(i, 'l', 'Yakında ekranındaki maddeler', 'Her satır bir madde.', `<textarea data-ev="${i}" data-f="l" style="min-height:60px">${esc((e.l || []).join('\n'))}</textarea>`)}
    ${F(i, 'mdx', 'Madalyalar (sabit)', 'Bütün etkinliklerde aynı.', `<div style="font-weight:800;font-size:13px;line-height:1.5">1. 10 · 2. 7 · 3. 5 · 4-10. 3<br>Kazanan ${cfg.shpEvWin ?? 2} · Katılan ${cfg.shpEvJoin ?? 1} <span style="color:#9fb0c6;font-weight:600">(Madalya Mağazası ayarı)</span></div>`)}
+   ${F(i, 'min', 'En kısa geçerli süre (sn)', 'Hile koruması: bundan kısa süreler sıralamaya yazılamaz. İlk gerçek oyuncuların sürelerine bakıp gerekirse yükselt.', `<input type="number" data-ev="${i}" data-f="min" min="10" max="3600" value="${+e.min || 60}">`)}
    ${F(i, 'hard', 'Zor mod listesi', 'Sayfada zor mod varsa sıralamada Normal/Zor seçimi çıkar.', `<label class="tg"><span>Var</span><input type="checkbox" data-ev="${i}" data-f="hard" ${e.hard ? 'checked' : ''}></label>`)}
    ${F(i, 'minVer', 'En düşük oyun sürümü (build)', '0 = 1.0.14 ve sonrası herkes. Yeni özellik isteyen etkinlik için.', `<input type="number" data-ev="${i}" data-f="minVer" min="0" max="9999" value="${+e.minVer || 0}">`)}
    </div>${w.length ? `<div class="evw">⚠️ ${w.map(esc).join(' · ')}</div>` : ''}</div>`; }).join('');
@@ -421,6 +423,7 @@ function evRender() {
     if (k === 'l') v = String(v).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6);
     if (k === 'md') v = String(v).split(/[,;\s]+/).filter(Boolean).map(x => Math.max(0, Math.round(+x || 0))).slice(0, 50);
     if (k === 'minVer') v = Math.max(0, Math.round(+v || 0));
+    if (k === 'min') v = Math.min(3600, Math.max(10, Math.round(+v || 60)));
     if ((k === 'mdWin' || k === 'mdJoin') && v !== '') v = Math.max(0, Math.round(+v || 0));
     e[k] = v; mark();
     if (el.type === 'checkbox' || k === 'st' || k === 'en' || k === 'id' || k === 'n' || k === 'url') { if (el.type === 'checkbox' || el.type === 'datetime-local') evRender(); else { const c = el.closest('.evc'); const [cls, st] = evStatus(e); const sb = c && c.querySelector('.evst'); if (sb) { sb.className = 'evst ' + cls; sb.textContent = st; } } }
@@ -458,7 +461,11 @@ onAuthStateChanged(auth, async u => {
   saved = JSON.stringify(cfg); render();
   live(); clearInterval(liveT); liveT = setInterval(live, 30000); loadPlayers(); setInterval(loadPlayers, 60000); loadEv(); setInterval(loadEv, 120000);
 });
-$('#saveBtn').onclick = async () => { collect(); (cfg.events || []).forEach(e => { if (e) { delete e.md; delete e.mdWin; delete e.mdJoin; } }); { const bad = (cfg.events || []).map((e, i) => evWarn(e, i).length ? (e.n || e.id || 'Adsız') : '').filter(Boolean); if (bad.length && !confirm('Uyarılı etkinlik var: ' + bad.join(', ') + '\nYine de kaydedilsin mi?')) return; } try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); saved = JSON.stringify(cfg); mark(); $('#last').textContent = new Date(now).toLocaleString('tr-TR') + ' · ' + user.email; msg('✅ Kaydedildi ve yayınlandı'); } catch (e) { msg('Kaydedilemedi: ' + e.code); } };
+$('#saveBtn').onclick = async () => { collect(); (cfg.events || []).forEach(e => { if (e) { delete e.md; delete e.mdWin; delete e.mdJoin; } }); { const bad = (cfg.events || []).map((e, i) => evWarn(e, i).length ? (e.n || e.id || 'Adsız') : '').filter(Boolean); if (bad.length && !confirm('Uyarılı etkinlik var: ' + bad.join(', ') + '\nYine de kaydedilsin mi?')) return; } try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); saved = JSON.stringify(cfg); mark(); $('#last').textContent = new Date(now).toLocaleString('tr-TR') + ' · ' + user.email; msg('✅ Kaydedildi ve yayınlandı');
+    // hile koruması: her etkinliğin en kısa geçerli süresi (Firestore kuralı bunu okur)
+    let mf = 0; for (const e of (cfg.events || [])) { if (!e || !/^[a-z]+[0-9]{4}$/.test(e.key || '')) continue; try { await setDoc(doc(db, 'mgmin', e.key), { min: Math.min(3600, Math.max(10, +e.min || 60)), at: now, by: user.email }); } catch (x) { mf++; } }
+    if (mf) msg('✅ Kaydedildi · ⚠️ hile koruması süresi yazılamadı (Firestore kuralları güncel değil)');
+  } catch (e) { msg('Kaydedilemedi: ' + e.code); } };
 })();
 </script><script>
 document.querySelectorAll('.card.fold').forEach(c => { try { const v = localStorage.getItem('fold_' + c.id); if (v === '1') c.classList.add('shut'); if (v === '0') c.classList.remove('shut'); } catch (e) { }
