@@ -58,6 +58,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="dm">✉️ Özel mesaj <i id="dmBadge" style="font-style:normal"></i></button>
       <button data-t="oyuncu">👥 Oyuncular</button>
       <button data-t="mudahale">🛠️ Hesap müdahalesi</button>
+      <button data-t="veri">🧩 Oyun verileri <i id="vBadge" style="font-style:normal"></i></button>
       <button data-t="mod">🛡️ Moderatörler <i id="modBadge" style="font-style:normal"></i></button>
     </div>
 
@@ -177,6 +178,15 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
         <div id="modLog" style="margin-top:8px">Yükleniyor…</div>
       </div>
     </section>
+    <section id="t-veri" class="hidden">
+      <div class="card"><h2>🧩 Oyun verileri</h2><div class="mut">Oyunun içindeki bütün tablolar: binalar, semt arsa fiyatları, ihaleler, olaylar, görevler, makineler, fabrikalar, prestij, sezon, birlik pazarı, botlar ve bot mesajları. Bir hücreyi değiştir, satır kopyala (➕) ya da sil (🗑), sonra <b>Kaydet</b>. Oyuncular 5 dakika içinde ya da oyunu açınca yeni halini alır (1.8.1 ve sonrası). Değişen hücreler turuncu görünür; varsayılana döndürmek için hücreyi eski değerine getir ya da "Bu tabloyu sıfırla"ya bas. Kilitli (gri) alanlar oyunun kodu ya da sunucu kurallarına bağlı olduğu için değiştirilemez.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><span class="mut" id="vStat" style="flex:1"></span><button class="btn gh sm" onclick="vResetT()">Bu tabloyu sıfırla</button><button class="btn gh sm" onclick="vResetAll()">Hepsini sıfırla</button><button class="btn" onclick="vSave()">💾 Kaydet</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(200px,270px) 1fr;gap:12px;align-items:start">
+        <div class="card" style="margin:0;max-height:78vh;overflow-y:auto;position:sticky;top:60px" id="vList">Yükleniyor…</div>
+        <div class="card" style="margin:0;min-width:0" id="vMain"></div>
+      </div>
+    </section>
   </div>
 </main>
 <script src="fb.js"></script>
@@ -208,7 +218,7 @@ async function setWorld(w){
 function resetAndToken(){ try { localStorage.removeItem('acDbgA'); } catch(e){} toast('Android jetonu silindi; sayfayı yenileyip yeniden gir.'); }
 
 const GROUPS = {
-  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', bildirim:'🔔 Bildirimler', vergi:'🏛️ Vergi, prestij binaları, holding binası', surum:'🚀 Zorunlu güncelleme ve bakım', mod:'🛡️ Moderatör', etk:'🚄 Mega etkinlik'
+  eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', bildirim:'🔔 Bildirimler', vergi:'🏛️ Vergi, prestij binaları, holding binası', surum:'🚀 Zorunlu güncelleme ve bakım', mod:'🛡️ Moderatör', etk:'🚄 Mega etkinlik', bot:'🤖 Sohbet botları'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
 const FIELDS = [
@@ -256,7 +266,7 @@ const FIELDS = [
   ,['ipoScore','ipo','Halka arz: en düşük kredi notu','Başvuru şartı.',600,1900,10,1300,'Halka arz başvurusu için gereken en düşük kredi notu. Yükseltirsen borsaya daha az ve daha sağlam firma girer.'],
   ['ipoRep','ipo','Halka arz: en düşük itibar','Başvuru şartı (0–100).',0,100,1,70,'70 = yaklaşık 3,5 yıldız.'],
   ['ipoNw','ipo','Halka arz: en düşük net değer','Başvuru şartı.',5e8,5e10,5e8,4e9,'Varsayılan 4 Mr ₺.'],
-  ['ipoInc','ipo','Halka arz: haftalık kazanç','Son 7 oyun gününde net değer artışı. 0 = şart kapalı.',0,2e9,1e7,1.5e8,'Varsayılan 150 Mn ₺. Bu şart borsadaki firmalar için de her oyun haftası (~2 dk) kontrol ediliyor; 4 kez tutmazsa firma borsadan atılıyor. Kod düzeltmesi gelene kadar 0 önerilir.'],
+  ['ipoInc','ipo','Halka arz: haftalık kazanç','Son 7 oyun gününde net değer artışı. 0 = şart kapalı.',0,2e9,1e7,1.5e8,'Varsayılan 150 Mn ₺. Bu şart borsadaki firmalar için de her oyun haftası (~2 dk) kontrol ediliyor; 4 kez tutmazsa firma borsadan atılıyor. 1.8.1 ve sonrasında oyun kapalıyken geçen haftalar sayılmıyor ve ödenen temettü kazançtan düşülmüyor (eski sürümlerde oyuncu yokken atılabiliyordu). Herkes 1.8.1\'e geçene kadar 0 önerilir.'],
   ['ipoLvl','ipo','Halka arz: ofis seviyesi','0 Konteyner … 5 Holding Kulesi.',0,5,1,3,'Varsayılan 3 (Plaza düzeyi).'],
   ['ipoTem','ipo','Teminat oranı','Net değerin kilitlenen kısmı.',.02,.5,.01,.1,'Halka arzda net değerin bu kadarı kilitlenir (en az 400 Mn). Firma iflas ederse bu para hissedarlara dağıtılır, borsadan çıkınca iade edilir.'],
   ['ipoFee','ipo','Aracı kurum payı','Halka arz gelirinden kesilen pay.',0,.1,.005,.02,'Varsayılan %2.'],
@@ -305,7 +315,21 @@ const FIELDS = [
   ['mevDays','etk','📅 Etkinlik süresi (gün)','15 Aralık 2026\'dan itibaren kaç gerçek gün sürsün.',14,240,1,62,'Varsayılan 62 gün (15 Şubat 2027\'ye kadar). Uzatmak için büyüt; oyunculara kalan süre bu değere göre gösterilir. Kısaltırsan etkinlik o gün biter, yapım süresi işleyen aşamalar yine tamamlanır.'],
   ['mevCost','etk','💰 Katkı payı çarpanı','Her aşamada istenen paranın çarpanı.',.2,3,.05,1,'Katkı payı = küçük taban (1 Mn → 50 Mn, toplam 159 Mn) ya da net değerin %0,5–2,8\'i (toplam ~%15), hangisi büyükse. Yaklaşık 200 Mn altı servette taban ödenir; üstünde herkes servetinin aynı oranını öder, böylece zengin de küçük de orantılı zorlanır. Bu para oyundan çıkar. Çarpan hem tabanı hem oranı birlikte değiştirir.'],
   ['mevRew','etk','🏅 Prestij ödülü çarpanı','Aşama ve açılış ödüllerinin çarpanı.',.2,5,.1,1,'Varsayılan toplam: aşamalardan 37 + açılış 15 = 52 prestij puanı (herkese eşit, Gümüş rozetin üstü). 2 yaparsan iki katı. Çok yükseltme: prestij mağazasındaki kalıcı bonuslar ucuzlar.'],
-  ['mevTime','etk','⏱️ Yapım süresi çarpanı','Aşama yapım sürelerinin (gerçek saat) çarpanı.',.1,3,.05,1,'Varsayılan aşama süreleri 3 saatten 30 saate kadar, toplam yaklaşık 5,5 gün. 0,5 yaparsan yarıya iner. Zaten başlamış aşamaları etkilemez.']
+  ['mevTime','etk','⏱️ Yapım süresi çarpanı','Aşama yapım sürelerinin (gerçek saat) çarpanı.',.1,3,.05,1,'Varsayılan aşama süreleri 3 saatten 30 saate kadar, toplam yaklaşık 5,5 gün. 0,5 yaparsan yarıya iner. Zaten başlamış aşamaları etkilemez.'],
+  ['ceoDays','eko','👔 CEO sözleşme süresi (gün)','CEO yardımcısı işe alınınca kaç oyun günü çalışır.',10,365,1,60,'Varsayılan 60 gün. Süre bitince ayrılır; oyuncu ücret ödeyip uzatabilir.'],
+  ['ceoFee','eko','👔 CEO sözleşme uzatma ücreti (₺)','Sözleşmeyi uzatmanın fiyatı.',0,1e12,1e6,1e8,'Varsayılan 100 Mn ₺. 0 yaparsan uzatma bedava olur.'],
+  ['kupLvl','kupon','🎟️ Kupon arsa seviye şartı (ek)','Her kupon saatinin seviye şartına eklenir.',0,7,1,0,'0 = olduğu gibi. 2 yaparsan her kupon arsa için 2 ofis seviyesi daha yüksek olmak gerekir. Saat saat şart için Oyun verileri → Kupon arsa seviye şartı.'],
+  ['nwMax','firsat','📊 Dünya sıralaması üst sınırı (₺)','Net değeri bunun üstündeki firmalar dünya sıralamasında görünmez.',1e9,1e15,1e9,1e15,'Varsayılan 1.000 Tn (sınır yok). Hileyle aşırı büyümüş hesapları listeden çıkarmak için düşür. Oyuncu kendini yine görür.'],
+  ['bakimMsg','surum','🛠️ Bakım ekranı yazısı','Bakım modu açıkken ekranda çıkan yazı. Boş bırakırsan hazır yazı çıkar.',0,0,0,'','Hazır yazı: "Oyunu daha iyi hale getirmek için kısa bir bakım yapıyoruz. Kısa süre sonra tekrar dene." Bakımı yukarıdaki iOS / Android bakım modu ayarı açar.'],
+  ['bot40On','bot','🤖 Sohbet botları açık','1 = botlar sohbette yazar, cevap verir, arkadaşlığı kabul eder, birlik görevine katkı yapar. 0 = hepsi durur.',0,1,1,1,'1.8.1 ve sonrasında çalışır. Botların adı, şehri, yazış tarzı, saatleri ve mesajları Oyun verileri → Botlar sekmesinden değiştirilir.'],
+  ['bot40Rate','bot','💬 Sohbet sıklığı','Botların kendiliğinden yazma sıklığı.',.1,5,.1,1,'1 = oyuncular aktifken 3–8 dakikada bir, sessizken 12–26 dakikada bir mesaj. 2 = iki kat sık, 0,5 = yarısı.'],
+  ['bot40Max','bot','⏱️ Saatte en fazla bot mesajı','Kendiliğinden yazılan mesajların saatlik sınırı.',1,60,1,10,'Oyunculara verilen cevaplar bu sınıra dahil değil.'],
+  ['bot40Rep','bot','🗨️ Cevap verme isteği','Oyuncu sorduğunda botların cevap verme ihtimali.',0,3,.1,1,'1 = konu oyunla ilgiliyse yaklaşık %70, selama %55. 0 = genel sohbette oyunculara cevap vermezler (özel mesaja yine cevap verirler).'],
+  ['bot40Fr','bot','🤝 Arkadaşlık kabul oranı (%)','Bota gelen arkadaşlık isteğinin kabul edilme ihtimali.',0,100,1,85,'Kabul 1–18 dakika içinde gelir, gerçek oyuncu gibi.'],
+  ['bot40Req','bot','📨 Günde bot arkadaşlık isteği','Botların sohbette yazan oyunculara günde toplam kaç istek attığı.',0,20,1,3,'0 = botlar istek atmaz, yalnızca gelen isteği kabul eder.'],
+  ['bot40Lb','bot','📊 Botlar sıralamada görünsün','1 = botlar dünya sıralamasında kendi net değerleriyle görünür.',0,1,1,1,'Ligde hiçbir zaman yer almazlar (oyuncunun lig yarışını etkilemezler).'],
+  ['bot40Gld','bot','🏰 Bot birlikleri','1 = botlar kendi birliklerini kurar, oyuncular katılabilir, botlar haftalık görevlere katkı yapar.',0,1,1,1,'Bot başına haftada 15–60 inşaat katkısı (sunucu kuralları en çok 60\'a izin verir). Birlik listesi Oyun verileri → Bot birlikleri.'],
+  ['bot40Night','bot','🌙 Botlar gece uyusun','1 = gece 03:00–07:00 arası hiçbir bot yazmaz, 02:00–08:00 arası neredeyse hiç yazmaz.',0,1,1,1,'Özel mesajlara uyandıklarında cevap verirler.'],
 ];
 let cur = {};
 const $ = id => document.getElementById(id);
@@ -323,7 +347,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
   chStop(); dmStop(); if (b.dataset.t==='sohbet') chStart(); if (b.dataset.t==='dm') dmStart();
-  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad();
+  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad();
 });
 async function loadCfg(){
   try { const s = await FB.getDoc(FB.doc(db, 'config', 'live')); cur = s.exists() ? s.data() : {}; } catch(e){ cur = {}; toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
@@ -332,9 +356,10 @@ async function loadCfg(){
 function renderCfg(){
   let h = '', last = '';
   if (!GROUPS[cfgG]) cfgG = Object.keys(GROUPS)[0];
-  for (const [k,g,n,d,mi,ma,st,def,long] of FIELDS){
+  for (const [k,g,n,d,mi,ma,st,def,long] of Object.keys(GROUPS).flatMap(G => FIELDS.filter(f => f[1]===G))){
     if (g!==last){ h += '<h2 data-g="' + g + '" style="grid-column:1/-1;margin:14px 0 0' + (g===cfgG ? '' : ';display:none') + '">' + GROUPS[g] + '</h2>'; last = g; }
     const v = cur[k]!=null ? cur[k] : def;
+    if (typeof def === 'string'){ h += '<div class="f" data-g="' + g + '"' + (g===cfgG ? '' : ' style="display:none"') + '><label>' + n + '</label><div class="mut">' + d + '</div><textarea id="c_' + k + '" rows="3" style="margin-top:8px" oninput="cfgTabs()">' + esc(v) + '</textarea><div style="margin-top:6px;font-size:12.5px;line-height:1.45;color:#a79e92;border-top:1px dashed var(--line);padding-top:6px">ℹ️ ' + long + '</div></div>'; continue; }
     h += '<div class="f" data-g="' + g + '"' + (g===cfgG ? '' : ' style="display:none"') + '><label>' + n + '</label><div class="mut">' + d + '</div><div class="row"><input type="range" min="' + mi + '" max="' + ma + '" step="' + st + '" value="' + v + '" id="c_' + k + '" oninput="document.getElementById(\'v_' + k + '\').textContent=(+this.value).toLocaleString(\'tr-TR\');document.getElementById(\'d_' + k + '\').style.display=(+this.value===' + def + ')?\'none\':\'block\';cfgTabs()"><span class="val" id="v_' + k + '">' + (+v).toLocaleString('tr-TR') + '</span></div>'
       + (ma < 1e6 ? '<div class="row" style="margin-top:4px"><input type="number" inputmode="decimal" min="' + mi + '" max="' + ma + '" step="any" placeholder="Rakamı yaz (ör. ' + (st<1 ? '1.61' : '5') + ')" style="flex:1" onchange="cfgType(\'' + k + '\', this.value);this.value=\'\'"><span class="mut">yaz</span></div>' : '')
       + (ma >= 1e6 ? '<div class="row" style="margin-top:4px"><input type="number" min="0" step="0.1" placeholder="Tutarı yaz (Mn ₺)" style="flex:1" onchange="cfgSet(\'' + k + '\', this.value*1e6, ' + mi + ', ' + ma + ');this.value=\'\'"><span class="mut">Mn ₺</span></div>' : '')
@@ -348,16 +373,16 @@ let cfgG = 'eko';
 function cfgSet(k, v, mi, ma){ const el = $('c_' + k); if (!el || !(v >= 0)) return; v = Math.min(ma, Math.max(mi, Math.round(v))); el.max = Math.max(+el.max, v); el.value = v; el.dispatchEvent(new Event('input')); }
 function cfgType(k, raw){ const el = $('c_' + k); let v = parseFloat(String(raw).replace(',', '.')); if (!el || !isFinite(v)) return; const st = +el.step || 1; v = Math.min(+el.max, Math.max(+el.min, Math.round(v/st)*st)); el.value = +v.toFixed(6); el.dispatchEvent(new Event('input')); }
 function cfgTabs(){
-  const ch = {}; for (const [k,g,,,,,,def] of FIELDS){ const el = $('c_' + k); if (el && +el.value !== def) ch[g] = (ch[g]||0) + 1; }
+  const ch = {}; for (const [k,g,,,,,,def] of FIELDS){ const el = $('c_' + k); if (el && (typeof def === 'string' ? el.value !== def : +el.value !== def)) ch[g] = (ch[g]||0) + 1; }
   $('cfgTabs').innerHTML = Object.keys(GROUPS).filter(g => FIELDS.some(f => f[1]===g)).map(g => '<button class="' + (g===cfgG ? 'on' : '') + '" onclick="cfgPick(\'' + g + '\')">' + GROUPS[g] + (ch[g] ? '<i title="Varsayılandan farklı ayar">' + ch[g] + '</i>' : '') + '</button>').join('');
 }
 function cfgPick(g){ cfgG = g; document.querySelectorAll('#cfgGrid [data-g]').forEach(e => e.style.display = e.dataset.g===g ? '' : 'none'); cfgTabs(); }
 async function saveCfg(){
-  const o = Object.assign({}, cur); for (const [k] of FIELDS) o[k] = +$('c_' + k).value;
+  const o = Object.assign({}, cur); for (const [k,,,,,,,def] of FIELDS) o[k] = typeof def === 'string' ? $('c_' + k).value.trim() : +$('c_' + k).value;
   o.updated = Date.now();
   try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; toast('✅ Ayarlar kaydedildi'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
 }
-function resetCfg(){ for (const [k,,,,,,,def] of FIELDS){ $('c_' + k).value = def; $('v_' + k).textContent = def.toLocaleString('tr-TR'); $('d_' + k).style.display = 'none'; } cfgTabs(); toast('Varsayılanlar yüklendi, kaydetmeyi unutma.'); }
+function resetCfg(){ for (const [k,,,,,,,def] of FIELDS){ $('c_' + k).value = def; if (typeof def === 'string') continue; $('v_' + k).textContent = def.toLocaleString('tr-TR'); $('d_' + k).style.display = 'none'; } cfgTabs(); toast('Varsayılanlar yüklendi, kaydetmeyi unutma.'); }
 const PM_DEF = {pmOn:false, pmId:'yetkiliservis-1', pmTitle:'Yetkili Servis: Oto Tamir', pmText:"IZEA Games'in yeni oyunu! Arızayı bul, arabayı kendi ellerinle onar, dükkânını büyüt.", pmImg:'https://izeagames.com/yetkiliservis-poster.jpg', pmIos:'itms-apps://apps.apple.com/app/id6846486047', pmAnd:'', pmMax:3, pmGapH:24, pmDelayS:40};
 function showPromo(){ for (const k in PM_DEF){ const el = $(k); if (!el) continue; const v = cur[k] !== undefined ? cur[k] : PM_DEF[k]; if (el.type==='checkbox') el.checked = !!v; else el.value = v; } $('pmPrev').innerHTML = $('pmImg').value ? '<img src="' + $('pmImg').value.replace(/"/g,'') + '" style="max-width:240px;border-radius:12px">' : ''; }
 async function savePromo(){
@@ -662,6 +687,118 @@ async function dmSend(){
   inp.disabled = false; inp.focus();
 }
 setInterval(() => { if (DM.timer || !dmMe() || !document.querySelector('#app:not(.hidden)')) return; if (DM.w !== WORLD) DM = {w:WORLD, room:null, msgs:[], last:0, timer:null, busy:false}; dmTick(); }, 30000);
+
+/* ===== 🧩 Oyun verileri (config/live → dat40) ===== */
+let VD = null, VOV = {}, VT = '', VQ = '', VP = 0, VCH = false, VDIRTY = false;
+const VLBL = {n:'ad', t:'başlık', d:'açıklama', cost:'maliyet', c:'fiyat', p:'fiyat / puan', lvl:'seviye', l:'seviye', lv:'seviye', val:'değer', dur:'süre', e:'bedel', r:'ödül', g:'hedef', k:'kimlik', id:'kimlik', ic:'simge', x:'yazı', s:'tarz', h:'saatler', nw:'net değer', gr:'büyüme %', on:'açık', unlock:'açılış fiyatı', land:'m² fiyatı', dem:'talep', days:'gün', w:'ağırlık', _:'değer', tag:'kısaltma', own:'kurucu', m:'üyeler', col:'renk', need:'şart', unit:'m²', maxP:'şantiye', sal:'maaş', inc:'gelir', b:'bonus', tl:'para fiyatı', a:'ortalama'};
+const VLBL_T = {BOT40:{c:'şehir', p:'rozet', lv:'ofis', on:'açık (1/0)'}, BGLD40:{m:'üye botlar', own:'kurucu bot', on:'açık (1/0)'}, BMSG40:{c:'tür', x:'yazı'}, MACH:{p:'fiyat', b:'hız bonusu'}, PB17:{c:'fiyat', d:'süre (gün)', p:'prestij'}, MEGA:{p:'pay', d:'süre (gün)', c:'bedel'}, MEV_STAGES:{b:'en az katkı', p:'net değer oranı', h:'süre (saat)', r:'prestij'}, IH:{e:'bedel', l:'ofis seviyesi'}, NPC39:{m:'üye sayısı', a:'ortalama katkı'}, SEAT39:{x:'xp', k:'sayaç', need:'hedef'}, CL39:{'0':'firma', '1':'simge', '2':'renk'}, KP_TIMES:{'0':'saat', '1':'dakika'}, TEAM8:{d:'gün', c:'fiyat'}, GMKT39:{k:'külçe', lv:'birlik seviyesi'}, STOCKS:{p:'fiyat'}, FAB8:{p:'fiyat'}};
+const vLbl = (k, p) => ((VLBL_T[k] || {})[p]) || VLBL[p] || '';
+const vShort = v => { const a = Math.abs(v); return a >= 1e12 ? (v/1e12).toLocaleString('tr-TR', {maximumFractionDigits:2}) + ' Tn' : a >= 1e9 ? (v/1e9).toLocaleString('tr-TR', {maximumFractionDigits:2}) + ' Mr' : a >= 1e6 ? (v/1e6).toLocaleString('tr-TR', {maximumFractionDigits:2}) + ' Mn' : ''; };
+async function veriLoad(){
+  if (!VD){ try { VD = await (await fetch('santiye-veri.json?' + Date.now())).json(); } catch(e){ $('vList').textContent = 'Tablo listesi okunamadı.'; return; } }
+  if (!VDIRTY){ try { VOV = cur.dat40 ? JSON.parse(cur.dat40) : {}; } catch(e){ VOV = {}; } }
+  if (!VT) VT = VD.tables[0].k;
+  vPaint();
+}
+const vTab = k => VD.tables.find(t => t.k === k);
+const vO = k => (VOV[k] = VOV[k] || {s:{}, a:{}, x:[]});
+function vCnt(k){ const o = VOV[k]; if (!o) return 0; let n = 0; for (const id in (o.s || {})) n += Object.keys(o.s[id]).length; return n + Object.keys(o.a || {}).length + (o.x || []).length; }
+function vRows(t){
+  const o = VOV[t.k] || {}, rows = t.rows.map(r => ({id:r.id, f:r.f, add:false}));
+  for (const id in (o.a || {})){ const a = o.a[id], src = t.rows.find(r => r.id === a.from) || t.rows[0]; const f = Object.assign({}, src ? src.f : {}); if (t.id) f[t.id] = id; rows.push({id, f, add:true, from:a.from}); }
+  return rows;
+}
+function vVal(t, r, p){ const o = VOV[t.k] || {}; if (r.add){ const a = (o.a || {})[r.id] || {}; return (a.s && p in a.s) ? a.s[p] : r.f[p]; } const s = (o.s || {})[r.id]; return s && p in s ? s[p] : r.f[p]; }
+function vChanged(t, r, p){ const o = VOV[t.k] || {}; if (r.add) return true; const s = (o.s || {})[r.id]; return !!(s && p in s); }
+function vLocked(t, id, p){ return (t.lockF || []).includes(p) || ((t.lock || {})[id] || []).includes(p) || (t.id && p === t.id); }
+function vPaint(){
+  const groups = [...new Set(VD.tables.map(t => t.g))];
+  let tot = 0; VD.tables.forEach(t => tot += vCnt(t.k));
+  $('vBadge').textContent = tot ? tot : ''; $('vBadge').style.cssText = tot ? 'font-style:normal;background:#ff6b1a;border-radius:999px;padding:0 6px;margin-left:4px;font-size:11px' : 'font-style:normal';
+  $('vStat').innerHTML = (tot ? '<b style="color:#ff6b1a">' + tot + ' değişiklik</b>' : 'Değişiklik yok') + (VDIRTY ? ' · <span style="color:#ff6b1a">kaydedilmedi</span>' : '') + ' · tablo listesi: ' + new Date(VD.at).toLocaleDateString('tr-TR');
+  $('vList').innerHTML = groups.map(g => '<div class="mut" style="margin:10px 0 4px;font-weight:700">' + esc(g) + '</div>' + VD.tables.filter(t => t.g === g).map(t => { const c = vCnt(t.k); return '<div onclick="vPick(\'' + t.k + '\')" style="cursor:pointer;padding:6px 8px;border-radius:8px;font-size:14px;' + (t.k === VT ? 'background:#ff6b1a22;color:#ffb27a;font-weight:700' : '') + '">' + esc(t.n) + ' <span class="mut">(' + t.rows.length + ')</span>' + (c ? ' <i style="font-style:normal;background:#ff6b1a;color:#fff;border-radius:999px;padding:0 6px;font-size:11px">' + c + '</i>' : '') + '</div>'; }).join('')).join('');
+  vTable();
+}
+function vPick(k){ VT = k; VQ = ''; VP = 0; VCH = false; vPaint(); }
+function vTable(){
+  const t = vTab(VT); if (!t) return;
+  const o = VOV[t.k] || {}, xs = o.x || [];
+  let rows = vRows(t);
+  if (VQ){ const q = VQ.toLocaleLowerCase('tr'); rows = rows.filter(r => r.id.toLocaleLowerCase('tr').includes(q) || Object.keys(r.f).some(p => String(vVal(t, r, p)).toLocaleLowerCase('tr').includes(q))); }
+  if (VCH) rows = rows.filter(r => r.add || xs.includes(r.id) || Object.keys(r.f).some(p => vChanged(t, r, p)));
+  const fields = []; vRows(t).forEach(r => Object.keys(r.f).forEach(p => { if (!fields.includes(p)) fields.push(p); }));
+  const per = 40, pages = Math.max(1, Math.ceil(rows.length / per)); VP = Math.min(VP, pages - 1);
+  const page = rows.slice(VP*per, VP*per + per);
+  let h = '<h2>' + esc(t.n) + '</h2>' + (t.info ? '<div class="mut" style="margin-bottom:8px">ℹ️ ' + esc(t.info) + '</div>' : '')
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input placeholder="Ara…" value="' + esc(VQ) + '" oninput="VQ=this.value;VP=0;vTable();this.focus()" id="vQ" style="max-width:260px"><label class="mut" style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" ' + (VCH ? 'checked' : '') + ' onchange="VCH=this.checked;VP=0;vTable()"> Yalnız değişenler</label>'
+    + '<span class="mut">' + rows.length + ' satır' + (t.add ? ' · ➕ kopyalayıp yeni satır ekleyebilirsin' : '') + (t.del === 'hide' ? ' · 🙈 gizlenebilir' : t.del ? ' · 🗑 silinebilir' : '') + '</span></div>'
+    + '<div style="overflow-x:auto"><table style="min-width:100%"><tr><th>#</th>' + fields.map(p => '<th>' + esc(p) + (vLbl(t.k, p) ? '<br><small style="font-weight:400">' + esc(vLbl(t.k, p)) + '</small>' : '') + '</th>').join('') + '<th></th></tr>';
+  for (const r of page){
+    const del = xs.includes(r.id);
+    h += '<tr style="' + (del ? 'opacity:.4;text-decoration:line-through' : r.add ? 'background:#ff6b1a14' : '') + '"><td class="mut" style="white-space:nowrap">' + esc(r.add ? '➕ ' + r.id : r.id) + '</td>';
+    for (const p of fields){
+      if (!(p in r.f)){ h += '<td></td>'; continue; }
+      const v = vVal(t, r, p), lk = vLocked(t, r.id, p), ch = vChanged(t, r, p), num = typeof r.f[p] === 'number', bool = typeof r.f[p] === 'boolean';
+      const st = 'min-width:' + (num ? '90px' : String(v).length > 30 ? '260px' : '120px') + ';padding:6px;' + (ch ? 'border-color:#ff6b1a;color:#ffb27a;' : '') + (lk ? 'opacity:.5;' : '');
+      const js = 'vSet(\'' + t.k + '\',' + JSON.stringify(r.id).replace(/"/g, '&quot;') + ',' + JSON.stringify(p).replace(/"/g, '&quot;') + ',this.value)';
+      h += '<td>' + (bool ? '<select style="' + st + '" ' + (lk ? 'disabled' : '') + ' onchange="' + js + '"><option value="1"' + (v ? ' selected' : '') + '>evet</option><option value="0"' + (v ? '' : ' selected') + '>hayır</option></select>'
+        : String(v).length > 60 && !num ? '<textarea rows="2" style="' + st + '" ' + (lk ? 'disabled' : '') + ' onchange="' + js + '">' + esc(v) + '</textarea>'
+        : '<input type="text" inputmode="' + (num ? 'decimal' : 'text') + '" value="' + esc(num ? String(v).replace('.', ',') : v) + '" style="' + st + '" ' + (lk ? 'disabled' : '') + ' onchange="' + js + '">')
+        + (num && vShort(v) ? '<div class="mut" style="font-size:11px">' + vShort(v) + '</div>' : '') + '</td>';
+    }
+    const idj = JSON.stringify(r.id).replace(/"/g, '&quot;');
+    h += '<td style="white-space:nowrap">' + (t.add ? '<button class="btn gh sm" title="Bu satırı kopyala" onclick="vAdd(\'' + t.k + '\',' + idj + ')">➕</button> ' : '')
+      + (r.add ? '<button class="btn gh sm" title="Eklenen satırı kaldır" onclick="vDel(\'' + t.k + '\',' + idj + ')">🗑</button>' : t.del ? '<button class="btn gh sm" title="' + (t.del === 'hide' ? 'Gizle / geri al' : 'Sil / geri al') + '" onclick="vDel(\'' + t.k + '\',' + idj + ')">' + (del ? '↩️' : t.del === 'hide' ? '🙈' : '🗑') + '</button>' : '') + '</td></tr>';
+  }
+  h += '</table></div>';
+  if (pages > 1) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + Array.from({length:pages}, (_, i) => '<button class="btn ' + (i === VP ? '' : 'gh ') + 'sm" onclick="VP=' + i + ';vTable()">' + (i + 1) + '</button>').join('') + '</div>';
+  $('vMain').innerHTML = h;
+}
+function vCoerce(t, r, p, raw){
+  const d = r.f[p];
+  if (typeof d === 'number'){ let x = String(raw).replace(/\s/g, ''); if (x.includes(',') || x.split('.').length > 2 || /^-?\d{1,3}\.\d{3}$/.test(x)) x = x.replace(/\./g, '').replace(',', '.'); const n = parseFloat(x); return isFinite(n) && /^-?[\d.]+(e[+-]?\d+)?$/i.test(x) ? n : null; }
+  if (typeof d === 'boolean') return raw === '1' || raw === true;
+  return String(raw).slice(0, 600);
+}
+function vSet(k, id, p, raw){
+  const t = vTab(k), r = vRows(t).find(x => x.id === id); if (!t || !r || vLocked(t, id, p)) return;
+  const v = vCoerce(t, r, p, raw); if (v === null){ toast('Sayı yaz (ör. 1,5)'); vTable(); return; }
+  if (k === 'BOT40' && p === 'h' && !/^\d{1,2}\s*-\s*\d{1,2}$/.test(v)){ toast('Saatler "9-24" gibi yazılmalı'); vTable(); return; }
+  const o = vO(k);
+  if (r.add){ const a = o.a[id]; a.s = a.s || {}; if (v === r.f[p]) delete a.s[p]; else a.s[p] = v; }
+  else { o.s[id] = o.s[id] || {}; if (v === r.f[p]) delete o.s[id][p]; else o.s[id][p] = v; if (!Object.keys(o.s[id]).length) delete o.s[id]; }
+  VDIRTY = true; vPaint();
+}
+function vAdd(k, from){
+  const t = vTab(k); if (!t || !t.add) return;
+  let id;
+  if (t.id){
+    const hint = k === 'BOT40' ? 'Yeni botun kimliği (küçük harf ve rakam, ör. ahmet2)' : k === 'BGLD40' ? 'Yeni birliğin kısaltması (3 büyük harf, ör. GNC)' : 'Yeni satırın kimliği (benzersiz)';
+    id = (prompt(hint) || '').trim(); if (!id) return;
+    if (k === 'BOT40' && !/^[a-z0-9]{2,20}$/.test(id)) return toast('Yalnızca küçük harf ve rakam');
+    if (k === 'BGLD40' && !/^[A-Z]{3}$/.test(id)) return toast('3 büyük harf olmalı');
+    if (vRows(t).some(r => r.id === id)) return toast('Bu kimlik zaten var');
+  } else id = '+' + Date.now().toString(36);
+  vO(k).a[id] = {from, s:{}}; VDIRTY = true; VQ = ''; VCH = true; VP = 0; vPaint(); toast('Satır eklendi; aşağıda turuncu görünüyor, alanlarını düzenle.');
+}
+function vDel(k, id){
+  const t = vTab(k), o = vO(k);
+  if (o.a[id]){ delete o.a[id]; VDIRTY = true; return vPaint(); }
+  if (!t.del) return;
+  const i = o.x.indexOf(id); if (i >= 0) o.x.splice(i, 1); else {
+    const left = vRows(t).length - o.x.length - 1; if (t.del === 'splice' && left < (t.min == null ? 1 : t.min)) return toast('Bu tabloda en az ' + t.min + ' satır kalmalı');
+    o.x.push(id);
+  }
+  VDIRTY = true; vPaint();
+}
+function vResetT(){ const t = vTab(VT); if (!t || !vCnt(VT)) return; if (!confirm(t.n + ' tablosundaki bütün değişiklikler silinsin mi? (Kaydet\'e basınca oyuna yansır)')) return; delete VOV[VT]; VDIRTY = true; vPaint(); }
+function vResetAll(){ if (!confirm('Bütün tablolar varsayılana dönsün mü? (Kaydet\'e basınca oyuna yansır)')) return; VOV = {}; VDIRTY = true; vPaint(); }
+function vClean(){ const out = {}; for (const k in VOV){ const o = VOV[k], c = {}; if (o.s && Object.keys(o.s).length) c.s = o.s; if (o.a && Object.keys(o.a).length) c.a = o.a; if (o.x && o.x.length) c.x = o.x; if (Object.keys(c).length) out[k] = c; } return out; }
+async function vSave(){
+  const d = JSON.stringify(vClean()); if (d.length > 800000) return toast('Değişiklikler çok büyük (' + Math.round(d.length/1000) + ' KB). Biraz azalt.');
+  const o = Object.assign({}, cur, {dat40:d === '{}' ? '' : d, updated:Date.now()});
+  try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; VDIRTY = false; vPaint(); toast('✅ Oyun verileri kaydedildi'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
+}
 </script>
 </body>
 </html>
