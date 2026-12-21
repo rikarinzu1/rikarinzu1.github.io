@@ -31,7 +31,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 <div class="card"><h2>Kafeterya</h2><p>Müşteriler kafeteryada çay içer; 2. seviyede çırak işe başlar, çayını içen müşteriye tost götürür. Fiyatlar her satışta kasaya girer.</p><div id="kaf"></div></div>
 <div class="card"><h2>Duyuru ekranı</h2><p>Açıksa oyuncu oyunu açınca, ekranda başka pencere yokken çıkar (iPhone ve Android). Başlığı, yazıyı ya da görseli değiştirirsen yeni duyuru sayılır, herkese yeniden gösterilir.</p>
   <div class="it"><div><b>Duyuru açık</b><small>Kapatınca hiç kimseye çıkmaz.</small></div><label class="sw"><input type="checkbox" id="dyAcik" aria-label="Duyuru açık"><i></i></label></div>
-  <div style="padding-top:13px"><b>Görsel</b><small style="display:block">Görselleri Claude hazırlayıp izeagames.com'a koyar, buradan seçersin.</small><select id="dyGorsel" style="margin-top:8px;width:100%"></select></div>
+  <div style="padding-top:13px"><b>Görsel</b><small style="display:block">Görselleri Claude hazırlayıp izeagames.com'a koyar, buradan seçersin.</small><select id="dyGorsel" style="margin-top:8px;width:100%"></select><div style="margin-top:10px"><label class="gold" style="display:inline-block;font-weight:700;border-radius:10px;padding:11px 16px;background:#ffc933;color:#14202a;cursor:pointer">Telefondan / bilgisayardan görsel yükle<input type="file" id="dyYukle" accept="image/*" style="display:none"></label><small id="dyYMsg" style="display:block;margin-top:6px">Yatay (16:9) görsel en iyisi. Yüklediğin görsel hemen seçilir; Kaydet deyince oyunculara gider.</small></div></div>
   <div style="padding-top:13px"><b>Başlık</b><small style="display:block">Boş bırakabilirsin (görselde yazı varsa). En çok 60 harf.</small><textarea id="dyBaslik" maxlength="60"></textarea></div>
   <div style="padding-top:13px"><b>Yazı</b><small style="display:block">En çok 400 harf. Boş bırakabilirsin.</small><textarea id="dyMetin" maxlength="400"></textarea></div>
   <div style="padding-top:13px"><b>Düğme yazısı</b><small style="display:block">Boş bırakırsan "Tamam" yazar.</small><textarea id="dyDugme" maxlength="24" placeholder="Tamam" style="min-height:44px"></textarea></div>
@@ -77,7 +77,9 @@ const ATL = [['tGaleri','Galerici teklifi','Arabanın değerinin yüzdesi.',96,5
 // Arıza sıklığı: Kapalı (arizaKapali) ya da çarpan (arizaSik, oyunda 0,1-4)
 const SIK = [[0,'Kapalı'],[0.4,'Az'],[1,'Normal'],[2,'Sık'],[3.5,'Çok sık']];
 const DUYURU_LISTE = '../../yetkiliservis/duyuru/liste.json', DUYURU_YER = 'https://izeagames.com/yetkiliservis/duyuru/'; let gorseller = null;
-const DY0 = () => ({ acik: 0, baslik: '', metin: '', gorsel: '', dugme: '', bas: 0, bit: 0, kez: 1 });
+// Varsayılan: Japon arabaları duyurusu (21 Aralık 2026'dan itibaren, bitişsiz). Oyundaki ayar.js DUYURU0 ile aynı.
+const DY0 = () => ({ acik: 1, baslik: '', metin: 'Efsane Japon arabaları çok yakında servisine geliyor. Takipte kal!', gorsel: 'https://izeagames.com/yetkiliservis/duyuru/japon-arabalari-cok-yakinda.jpg', dugme: 'Harika', bas: 1797800400000, bit: 0, kez: 1 });
+let fsGorsel = {};
 const PAKET_LISTE = '../../yetkiliservis/arabalar/liste.json', TUR = ['Spor','Kompakt','Arazi','Sedan','Pikap','Klasik','Van'], SEMT = ['Pendik','Kartal','Tuzla','Kadıköy','Beşiktaş','Sarıyer'];
 let paketler = null;
 // Oyundaki araba numaraları (www/economy.js cars): m gerçekçi Meshy, p PIT 34 modeli, v yalnız VIP
@@ -110,13 +112,14 @@ function duyuruCiz() {
   const d = cfg.duyuru, yer = x => { if (!x) return ''; const z = new Date(x - new Date(x).getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
   if (gorseller === null) { gorseller = []; fetch(DUYURU_LISTE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(L => { gorseller = Array.isArray(L) ? L : []; duyuruCiz(); }); }
   const L = gorseller, sel = $('#dyGorsel');
-  sel.innerHTML = '<option value="">Görselsiz</option>' + L.map(g => `<option value="${DUYURU_YER + g.dosya}">${g.ad}</option>`).join('') + (d.gorsel && !L.some(g => DUYURU_YER + g.dosya === d.gorsel) ? `<option value="${d.gorsel}">${d.gorsel.split('/').pop()}</option>` : '');
+  sel.innerHTML = '<option value="">Görselsiz</option>' + L.map(g => `<option value="${DUYURU_YER + g.dosya}">${g.ad}</option>`).join('') + (d.gorsel && !L.some(g => DUYURU_YER + g.dosya === d.gorsel) ? `<option value="${d.gorsel}">${d.gorsel.startsWith('fs:') ? 'Yüklediğin görsel' : d.gorsel.split('/').pop()}</option>` : '');
   sel.value = d.gorsel || ''; $('#dyAcik').checked = !!d.acik; $('#dyBaslik').value = d.baslik; $('#dyMetin').value = d.metin; $('#dyDugme').value = d.dugme; $('#dyBas').value = yer(d.bas); $('#dyBit').value = yer(d.bit); $('#dyKez').value = d.kez;
   duyuruOn();
 }
 function duyuruOn() {
   const d = cfg.duyuru, e = s => String(s).replace(/[<>&"]/g, '');
-  $('#dyOn').innerHTML = `<div style="background:#152331;border:2px solid #ffc933;border-radius:16px;overflow:hidden;max-width:560px;${d.acik ? '' : 'opacity:.45'}">${d.gorsel ? `<img src="${d.gorsel.replace('https://izeagames.com/', '../../')}" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover" alt="">` : ''}<div style="padding:14px 18px 16px">${d.baslik ? `<div style="color:#ffc933;font-weight:800;font-size:20px">${e(d.baslik)}</div>` : ''}${d.metin ? `<div style="color:#cdd8e0;white-space:pre-line;margin-top:6px">${e(d.metin)}</div>` : ''}<div style="margin-top:12px;background:#ffc933;color:#14202a;border-radius:10px;padding:11px;text-align:center;font-weight:800">${e(d.dugme || 'Tamam')}</div></div></div>${d.acik ? '' : '<small>Duyuru kapalı, oyuncular görmez.</small>'}`;
+  if (d.gorsel.startsWith('fs:') && fsGorsel[d.gorsel] === undefined && db) { fsGorsel[d.gorsel] = ''; window.FB.getDoc(window.FB.doc(db, 'config', d.gorsel.slice(3))).then(x => { fsGorsel[d.gorsel] = x.exists() ? x.data().img || '' : ''; duyuruOn(); }).catch(() => {}); }
+  $('#dyOn').innerHTML = `<div style="background:#152331;border:2px solid #ffc933;border-radius:16px;overflow:hidden;max-width:560px;${d.acik ? '' : 'opacity:.45'}">${d.gorsel && (!d.gorsel.startsWith('fs:') || fsGorsel[d.gorsel]) ? `<img src="${d.gorsel.startsWith('fs:') ? fsGorsel[d.gorsel] : d.gorsel.replace('https://izeagames.com/', '../../')}" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover" alt="">` : ''}<div style="padding:14px 18px 16px">${d.baslik ? `<div style="color:#ffc933;font-weight:800;font-size:20px">${e(d.baslik)}</div>` : ''}${d.metin ? `<div style="color:#cdd8e0;white-space:pre-line;margin-top:6px">${e(d.metin)}</div>` : ''}<div style="margin-top:12px;background:#ffc933;color:#14202a;border-radius:10px;padding:11px;text-align:center;font-weight:800">${e(d.dugme || 'Tamam')}</div></div></div>${d.acik ? '' : '<small>Duyuru kapalı, oyuncular görmez.</small>'}`;
 }
 function duyuruBagla() {
   const d = () => cfg.duyuru, ms = v => v ? new Date(v).getTime() || 0 : 0, de = () => { dirty(); duyuruOn(); };
@@ -127,6 +130,21 @@ function duyuruBagla() {
   $('#dyDugme').oninput = e => { d().dugme = e.target.value.trim(); de(); };
   $('#dyBas').onchange = e => { d().bas = ms(e.target.value); de(); };
   $('#dyBit').onchange = e => { d().bit = ms(e.target.value); de(); };
+  $('#dyYukle').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return; const m = $('#dyYMsg');
+    try {
+      m.textContent = 'Görsel hazırlanıyor…';
+      const im = await createImageBitmap(f), W = Math.min(1280, im.width), H = Math.round(im.height * W / im.width), c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, 0, 0, W, H);
+      let q = .85, u = c.toDataURL('image/jpeg', q); while (u.length > 700000 && q > .4) { q -= .1; u = c.toDataURL('image/jpeg', q); }
+      if (u.length > 900000) throw new Error('Görsel çok büyük');
+      if (!db || !user) { fsGorsel['fs:onizleme'] = u; d().gorsel = 'fs:onizleme'; } else {
+        m.textContent = 'Yükleniyor…'; const id = 'ys-gorsel-' + Date.now();
+        await window.FB.setDoc(window.FB.doc(db, 'config', id), { img: u, at: Date.now(), by: user.email });
+        fsGorsel['fs:' + id] = u; d().gorsel = 'fs:' + id;
+      }
+      m.textContent = 'Görsel yüklendi (' + Math.round(u.length / 1024) + ' KB). Kaydet ve yayınla deyince oyunculara gider.'; duyuruCiz(); dirty();
+    } catch (x) { m.textContent = 'Yüklenemedi: ' + (x.code || x.message || x); }
+  };
   $('#dyKez').onchange = e => { const v = Math.min(50, Math.max(1, Math.round(+e.target.value || 1))); d().kez = v; e.target.value = v; de(); };
 }
 duyuruBagla();
