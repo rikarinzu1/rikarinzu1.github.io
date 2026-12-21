@@ -251,13 +251,14 @@ async function live() {
   } catch (e) { $('#lvAt').textContent = 'Okunamadı: ' + (e.code || e.message); }
 }
 // ---- Oyuncular: mg/cp/u kayıtlarındaki "s" (1.0.9+) ----
-let plRows = [], plOpen = {};
+let plRows = [], plOpen = {}, plBan = {};
 const ARMYN = { kara: '🪖 Kara', jand: '🛡️ Jandarma', deniz: '⚓ Deniz', hava: '🛩️ Hava', ozel: '🎯 Özel Kuvvetler', iha: '🛸 İHA/SİHA', denizalti: '🌊 Denizaltı' };
 function fmtN(n) { n = Math.round(+n || 0); const a = Math.abs(n); if (a < 1000) return '' + n; const u = ['', 'B', 'Mn', 'Mr', 'Tn', 'Kn', 'Kt', 'Sk', 'Sp', 'Ok']; let k = 0, v = a; while (v >= 1000 && k < u.length - 1) { v /= 1000; k++; } return (n < 0 ? '−' : '') + v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0).replace('.', ',') + ' ' + u[k]; }
 function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? '🟢 şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; }
 function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 async function loadPlayers() {
   if (!db || !user) return;
+  try { const bs = await getDocs(collection(db, 'ban')); plBan = {}; bs.docs.forEach(d => plBan[d.id] = d.data() || {}); } catch (e) { }
   try { const wk = Date.now() - 7 * 864e5; const sn = await getDocs(query(collection(db, 'mg', 'cp', 'u'), where('t', '>', wk)));
     plRows = sn.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number'); renderPlayers();
   } catch (e) { $('#plInfo').textContent = 'Okunamadı: ' + (e.code || e.message); }
@@ -275,16 +276,33 @@ function renderPlayers() {
     const s = x.s;
     if (!s) { h += `<tr><td>${pf(x.p)} <span style="color:#8ea0b8">Eski sürüm (build ${esc(x.v || '?')})</span></td><td>${ago(x.t)}</td><td colspan="7" style="text-align:center;color:#8ea0b8">—</td></tr>`; continue; }
     const g = gd(s);
-    h += `<tr class="pr" data-id="${esc(x.id)}"><td>${pf(x.p)} <b>${esc(s.ld || 'İsimsiz lider')}</b><br><small style="color:#8ea0b8">${esc(s.pt || '—')} · ${esc(s.ay || '')} · Çağ ${s.era || 1}${s.war ? ' · ⚔️ ' + esc(s.war) : ''}${s.opp ? ' · muhalefette' : ''}</small></td><td>${ago(x.t)}</td><td>${fmtN(s.mo)} ₺</td><td class="pos">${fmtN(s.gi)} ₺</td><td class="neg">${fmtN(g)} ₺</td><td class="${s.ni < 0 ? 'neg' : 'pos'}"><b>${fmtN(s.ni)} ₺</b></td><td><b>${fmtN(s.po)}</b>${s.pw > s.po ? `<br><small style="color:#8ea0b8">birlikle ${fmtN(s.pw)}</small>` : ''}</td><td>${s.uy || 0}${s.cq ? `<br><small style="color:#8ea0b8">${s.cq} fetih</small>` : ''}</td><td>${fmtN(s.nf)}</td></tr>`;
+    h += `<tr class="pr" data-id="${esc(x.id)}"><td>${pf(x.p)} <b>${esc(s.ld || 'İsimsiz lider')}</b>${plBan[x.id] ? ' <span style="color:#ff6b6b;font-weight:800">🚫 engelli</span>' : ''}<br><small style="color:#8ea0b8">${esc(s.pt || '—')} · ${esc(s.ay || '')} · Çağ ${s.era || 1}${s.war ? ' · ⚔️ ' + esc(s.war) : ''}${s.opp ? ' · muhalefette' : ''}</small></td><td>${ago(x.t)}</td><td>${fmtN(s.mo)} ₺</td><td class="pos">${fmtN(s.gi)} ₺</td><td class="neg">${fmtN(g)} ₺</td><td class="${s.ni < 0 ? 'neg' : 'pos'}"><b>${fmtN(s.ni)} ₺</b></td><td><b>${fmtN(s.po)}</b>${s.pw > s.po ? `<br><small style="color:#8ea0b8">birlikle ${fmtN(s.pw)}</small>` : ''}</td><td>${s.uy || 0}${s.cq ? `<br><small style="color:#8ea0b8">${s.cq} fetih</small>` : ''}</td><td>${fmtN(s.nf)}</td></tr>`;
     if (plOpen[x.id]) {
       const it = [['🪖 Ordu bakımı', s.ar], ['🏛️ Kurum fonları', s.or], ['👔 Bakan maaşları', s.cb], ['🏢 Kurum bakımı', s.ins], ['🏦 Kredi taksiti', s.ln], ['🗿 Anıt bakımı', s.an]];
       const au = Object.entries(s.au || {}).map(([k, l]) => `${ARMYN[k] || k}: <b>${l}</b>`).join(' · ') || 'Ordu birliği yok';
-      h += `<tr class="det"><td colspan="9"><b>Gider kalemleri (aylık):</b> ${it.map(([n, v]) => `${n} <b>${fmtN(v)} ₺</b>`).join(' · ')}<br><b>Ordu birlikleri (seviye):</b> ${au}<br><small style="color:#8ea0b8">Halk desteği %${s.sup || 0} · Platform ${esc(x.p)} · build ${esc(x.v)} · kimlik ${esc(x.id.slice(0, 8))}</small> <button class="gold gfPick" data-id="${esc(x.id)}" data-n="${esc(s.ld || 'İsimsiz lider')}" style="padding:3px 9px;margin-left:6px">🎖️ Gönder</button></td></tr>`;
+      h += `<tr class="det"><td colspan="9"><b>Gider kalemleri (aylık):</b> ${it.map(([n, v]) => `${n} <b>${fmtN(v)} ₺</b>`).join(' · ')}<br><b>Ordu birlikleri (seviye):</b> ${au}<br><small style="color:#8ea0b8">Halk desteği %${s.sup || 0} · Platform ${esc(x.p)} · build ${esc(x.v)} · kimlik ${esc(x.id.slice(0, 8))}</small> <button class="gold gfPick" data-id="${esc(x.id)}" data-n="${esc(s.ld || 'İsimsiz lider')}" style="padding:3px 9px;margin-left:6px">🎖️ Gönder</button> ${plBan[x.id] ? `<button class="plUnban" data-id="${esc(x.id)}" style="padding:3px 9px;margin-left:6px">Engeli kaldır</button>` : `<button class="red plBan" data-id="${esc(x.id)}" data-n="${esc(s.ld || '')}" style="padding:3px 9px;margin-left:6px">🚫 Engelle</button> <button class="red plBanAll" data-n="${esc(s.ld || '')}" style="padding:3px 9px;margin-left:6px">🚫 Bu isimdeki tüm kayıtları engelle</button>`}</td></tr>`;
     }
   }
   $('#plTbl').innerHTML = h;
   document.querySelectorAll('#plTbl tr.pr').forEach(tr => tr.onclick = () => { plOpen[tr.dataset.id] = !plOpen[tr.dataset.id]; renderPlayers(); });
   gfBind('#plTbl');
+  document.querySelectorAll('#plTbl .plBan').forEach(b => b.onclick = e => { e.stopPropagation(); plBanDo([b.dataset.id], b.dataset.n); });
+  document.querySelectorAll('#plTbl .plBanAll').forEach(b => b.onclick = e => { e.stopPropagation(); const ids = plRows.filter(x => x.s && x.s.ld === b.dataset.n).map(x => x.id); plBanDo(ids, b.dataset.n); });
+  document.querySelectorAll('#plTbl .plUnban').forEach(b => b.onclick = async e => { e.stopPropagation(); if (!confirm('Engel kaldırılsın mı?')) return; try { await deleteDoc(doc(db, 'ban', b.dataset.id)); msg('Engel kaldırıldı'); loadPlayers(); } catch (er) { msg('Kaldırılamadı: ' + (er.code || er.message)); } });
+}
+// Engelle: ban/{uid} yazılır (Firestore kuralı bu kimliklerin sıralama/etkinlik/madalya/sunucu saati yazmasını engeller)
+// ve oyuncunun bütün etkinlik listelerindeki satırları silinir. Panel listesinde görünmeye devam eder.
+async function plBanDo(ids, name) {
+  ids = [...new Set(ids)].filter(Boolean); if (!ids.length) return;
+  if (!confirm(`${name || 'Bu oyuncu'} · ${ids.length} kayıt engellensin mi?\n\nEtkinlik sıralamalarındaki satırları silinir ve bir daha sıralamaya, etkinliğe ve madalya defterine yazamaz.`)) return;
+  try { evSync(); } catch (e) { }
+  const keys = []; Object.keys(EVK).forEach(id => [0, 1].forEach(h => { try { keys.push(evBoardKey(id, h)); } catch (e) { } }));
+  let ok = 0, del = 0;
+  for (const id of ids) {
+    try { await setDoc(doc(db, 'ban', id), { n: String(name || '').slice(0, 40), at: Date.now(), by: user.email }); ok++; } catch (e) { msg('Engellenemedi: ' + (e.code || e.message)); return; }
+    for (const k of keys) { try { const r = doc(db, 'mg', k, 'u', id); const g = await getDoc(r); if (g.exists()) { await deleteDoc(r); del++; } } catch (e) { } }
+  }
+  msg(`🚫 ${ok} kayıt engellendi · ${del} sıralama satırı silindi`); loadPlayers();
 }
 ['plQ', 'plSort', 'plOld'].forEach(id => $('#' + id).oninput = renderPlayers); $('#plRef').onclick = loadPlayers;
 // ---- Etkinlik sıralaması, madalya gönderme, bekleyenler, defter ----
