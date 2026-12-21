@@ -35,6 +35,11 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
   <div style="padding-top:13px"><b>Başlık</b><small style="display:block">Boş bırakabilirsin (görselde yazı varsa). En çok 60 harf.</small><textarea id="dyBaslik" maxlength="60"></textarea></div>
   <div style="padding-top:13px"><b>Yazı</b><small style="display:block">En çok 400 harf. Boş bırakabilirsin.</small><textarea id="dyMetin" maxlength="400"></textarea></div>
   <div style="padding-top:13px"><b>Düğme yazısı</b><small style="display:block">Boş bırakırsan "Tamam" yazar.</small><textarea id="dyDugme" maxlength="24" placeholder="Tamam" style="min-height:44px"></textarea></div>
+  <div style="padding-top:16px;border-top:1px solid #ffffff22;margin-top:14px"><b>İngilizce (English)</b><small style="display:block">Oyunu İngilizce oynayanlar bunları görür. Boş bırakırsan Türkçesi çıkar.</small></div>
+  <div style="padding-top:10px"><b>Görsel (English)</b><select id="dyGorselEn" style="margin-top:8px;width:100%"></select><div style="margin-top:10px"><label style="display:inline-block;font-weight:700;border-radius:10px;padding:11px 16px;background:#ffc933;color:#14202a;cursor:pointer">İngilizce görsel yükle<input type="file" id="dyYukleEn" accept="image/*" style="display:none"></label></div></div>
+  <div style="padding-top:13px"><b>Title</b><textarea id="dyBaslikEn" maxlength="60"></textarea></div>
+  <div style="padding-top:13px"><b>Text</b><textarea id="dyMetinEn" maxlength="400"></textarea></div>
+  <div style="padding-top:13px"><b>Button</b><textarea id="dyDugmeEn" maxlength="24" placeholder="OK" style="min-height:44px"></textarea></div>
   <div class="it"><div><b>Başlangıç</b><small>Boşsa hemen başlar.</small></div><input type="datetime-local" id="dyBas" style="background:#0a1119;color:#fff;border:1px solid #ffffff3a;border-radius:9px;padding:8px"></div>
   <div class="it"><div><b>Bitiş</b><small>Boşsa kapatana kadar sürer.</small></div><input type="datetime-local" id="dyBit" style="background:#0a1119;color:#fff;border:1px solid #ffffff3a;border-radius:9px;padding:8px"></div>
   <div class="it"><div><b>Oyuncu başına kaç kez</b><small>Her açılışta en çok bir kez. Varsayılan 1.</small></div><label class="num"><input type="number" id="dyKez" min="1" max="50" step="1" aria-label="Kaç kez">kez</label></div>
@@ -78,7 +83,7 @@ const ATL = [['tGaleri','Galerici teklifi','Arabanın değerinin yüzdesi.',96,5
 const SIK = [[0,'Kapalı'],[0.4,'Az'],[1,'Normal'],[2,'Sık'],[3.5,'Çok sık']];
 const DUYURU_LISTE = '../../yetkiliservis/duyuru/liste.json', DUYURU_YER = 'https://izeagames.com/yetkiliservis/duyuru/'; let gorseller = null;
 // Varsayılan: Japon arabaları duyurusu (21 Aralık 2026'dan itibaren, bitişsiz). Oyundaki ayar.js DUYURU0 ile aynı.
-const DY0 = () => ({ acik: 1, baslik: '', metin: 'Efsane Japon arabaları çok yakında servisine geliyor. Takipte kal!', gorsel: 'https://izeagames.com/yetkiliservis/duyuru/japon-arabalari-cok-yakinda.jpg', dugme: 'Harika', bas: 1797800400000, bit: 0, kez: 1 });
+const DY0 = () => ({ acik: 1, baslik: '', metin: 'Efsane Japon arabaları çok yakında servisine geliyor. Takipte kal!', gorsel: 'https://izeagames.com/yetkiliservis/duyuru/japon-arabalari-cok-yakinda.jpg', dugme: 'Harika', baslikEn: '', metinEn: 'Legendary Japanese cars are coming to your garage soon. Stay tuned!', gorselEn: 'https://izeagames.com/yetkiliservis/duyuru/japanese-cars-coming-soon.jpg', dugmeEn: 'Awesome', bas: 1797800400000, bit: 0, kez: 1 });
 let fsGorsel = {};
 const PAKET_LISTE = '../../yetkiliservis/arabalar/liste.json', TUR = ['Spor','Kompakt','Arazi','Sedan','Pikap','Klasik','Van'], SEMT = ['Pendik','Kartal','Tuzla','Kadıköy','Beşiktaş','Sarıyer'];
 let paketler = null;
@@ -111,9 +116,9 @@ function paketCiz() {
 function duyuruCiz() {
   const d = cfg.duyuru, yer = x => { if (!x) return ''; const z = new Date(x - new Date(x).getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
   if (gorseller === null) { gorseller = []; fetch(DUYURU_LISTE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(L => { gorseller = Array.isArray(L) ? L : []; duyuruCiz(); }); }
-  const L = gorseller, sel = $('#dyGorsel');
-  sel.innerHTML = '<option value="">Görselsiz</option>' + L.map(g => `<option value="${DUYURU_YER + g.dosya}">${g.ad}</option>`).join('') + (d.gorsel && !L.some(g => DUYURU_YER + g.dosya === d.gorsel) ? `<option value="${d.gorsel}">${d.gorsel.startsWith('fs:') ? 'Yüklediğin görsel' : d.gorsel.split('/').pop()}</option>` : '');
-  sel.value = d.gorsel || ''; $('#dyAcik').checked = !!d.acik; $('#dyBaslik').value = d.baslik; $('#dyMetin').value = d.metin; $('#dyDugme').value = d.dugme; $('#dyBas').value = yer(d.bas); $('#dyBit').value = yer(d.bit); $('#dyKez').value = d.kez;
+  const L = gorseller, liste = (sel, v, bos) => { sel.innerHTML = '<option value="">' + bos + '</option>' + L.map(g => `<option value="${DUYURU_YER + g.dosya}">${g.ad}</option>`).join('') + (v && !L.some(g => DUYURU_YER + g.dosya === v) ? `<option value="${v}">${v.startsWith('fs:') ? 'Yüklediğin görsel' : v.split('/').pop()}</option>` : ''); sel.value = v || ''; };
+  liste($('#dyGorsel'), d.gorsel, 'Görselsiz'); liste($('#dyGorselEn'), d.gorselEn, 'Türkçe görseli kullan');
+  $('#dyBaslikEn').value = d.baslikEn; $('#dyMetinEn').value = d.metinEn; $('#dyDugmeEn').value = d.dugmeEn; $('#dyAcik').checked = !!d.acik; $('#dyBaslik').value = d.baslik; $('#dyMetin').value = d.metin; $('#dyDugme').value = d.dugme; $('#dyBas').value = yer(d.bas); $('#dyBit').value = yer(d.bit); $('#dyKez').value = d.kez;
   duyuruOn();
 }
 function duyuruOn() {
@@ -125,26 +130,31 @@ function duyuruBagla() {
   const d = () => cfg.duyuru, ms = v => v ? new Date(v).getTime() || 0 : 0, de = () => { dirty(); duyuruOn(); };
   $('#dyAcik').onchange = e => { d().acik = e.target.checked ? 1 : 0; de(); };
   $('#dyGorsel').onchange = e => { d().gorsel = e.target.value; de(); };
+  $('#dyGorselEn').onchange = e => { d().gorselEn = e.target.value; de(); };
+  $('#dyBaslikEn').oninput = e => { d().baslikEn = e.target.value.trim(); de(); };
+  $('#dyMetinEn').oninput = e => { d().metinEn = e.target.value.trim(); de(); };
+  $('#dyDugmeEn').oninput = e => { d().dugmeEn = e.target.value.trim(); de(); };
   $('#dyBaslik').oninput = e => { d().baslik = e.target.value.trim(); de(); };
   $('#dyMetin').oninput = e => { d().metin = e.target.value.trim(); de(); };
   $('#dyDugme').oninput = e => { d().dugme = e.target.value.trim(); de(); };
   $('#dyBas').onchange = e => { d().bas = ms(e.target.value); de(); };
   $('#dyBit').onchange = e => { d().bit = ms(e.target.value); de(); };
-  $('#dyYukle').onchange = async e => {
+  const yukle = alan => async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return; const m = $('#dyYMsg');
     try {
       m.textContent = 'Görsel hazırlanıyor…';
       const im = await createImageBitmap(f), W = Math.min(1280, im.width), H = Math.round(im.height * W / im.width), c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, 0, 0, W, H);
       let q = .85, u = c.toDataURL('image/jpeg', q); while (u.length > 700000 && q > .4) { q -= .1; u = c.toDataURL('image/jpeg', q); }
       if (u.length > 900000) throw new Error('Görsel çok büyük');
-      if (!db || !user) { fsGorsel['fs:onizleme'] = u; d().gorsel = 'fs:onizleme'; } else {
+      if (!db || !user) { fsGorsel['fs:onizleme'] = u; d()[alan] = 'fs:onizleme'; } else {
         m.textContent = 'Yükleniyor…'; const id = 'ys-gorsel-' + Date.now();
         await window.FB.setDoc(window.FB.doc(db, 'config', id), { img: u, at: Date.now(), by: user.email });
-        fsGorsel['fs:' + id] = u; d().gorsel = 'fs:' + id;
+        fsGorsel['fs:' + id] = u; d()[alan] = 'fs:' + id;
       }
       m.textContent = 'Görsel yüklendi (' + Math.round(u.length / 1024) + ' KB). Kaydet ve yayınla deyince oyunculara gider.'; duyuruCiz(); dirty();
     } catch (x) { m.textContent = 'Yüklenemedi: ' + (x.code || x.message || x); }
   };
+  $('#dyYukle').onchange = yukle('gorsel'); $('#dyYukleEn').onchange = yukle('gorselEn');
   $('#dyKez').onchange = e => { const v = Math.min(50, Math.max(1, Math.round(+e.target.value || 1))); d().kez = v; e.target.value = v; de(); };
 }
 duyuruBagla();
