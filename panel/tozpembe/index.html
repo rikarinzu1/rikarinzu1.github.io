@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Toz Pembe Pizza Evi · Kontrol Paneli</title>
+<style>
+:root{--ink:#5b1238;--pink:#d81b72;--soft:#8a5470;--line:#f3cfdf;--bg:#fff3f8;--card:#fff;--blue:#1c5fae;--ok:#1f7a35;--err:#b3162f}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+body{background:var(--bg);color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--pink);color:#fff}header h1{font-size:18px;flex:1}header small{font-size:13px;color:#fff}
+nav{position:sticky;top:0;z-index:3;background:#ffe3ef;border-bottom:1px solid var(--line);display:flex;gap:6px;padding:9px 14px;overflow-x:auto}
+nav button{background:transparent;color:var(--ink);padding:9px 14px;white-space:nowrap}nav button.on{background:var(--pink);color:#fff}
+main{max-width:880px;margin:0 auto;padding:18px 16px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}.card h2{font-size:18px;color:var(--pink);margin-bottom:4px}
+p,small{font-size:14px;color:var(--soft);line-height:1.45}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.it b{font-size:15px}.it small{display:block}.it.uzun{grid-template-columns:1fr}
+.it.deg b::after{content:'değişti';font-size:11px;font-weight:700;color:#fff;background:var(--pink);border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:1px}
+.it.hata input,.it.hata textarea{border-color:var(--err);background:#fff0f2}.hm{color:var(--err);font-weight:700;font-size:13px}
+.sag{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+input,select,textarea{background:#fff;color:var(--ink);border:1.5px solid #e2a8c3;border-radius:9px;padding:9px 10px;font-size:16px;font-weight:600}
+input[type=number]{width:128px;text-align:right}input[type=text],textarea{width:100%;font-weight:500}textarea{min-height:64px;resize:vertical;line-height:1.4}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--pink);flex:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #ff9cc7;outline-offset:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:#ffe3ef;color:var(--ink);font-size:15px}button:disabled{opacity:.5;cursor:default}
+.ana{background:var(--pink);color:#fff}.mavi{background:var(--blue);color:#fff}.mini{padding:8px 12px;font-size:14px}.geri{padding:8px 10px;font-size:14px;visibility:hidden}.deg .geri{visibility:visible}
+.sira{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.alan{margin-top:14px}.alan>b{display:block;font-size:15px;margin-bottom:5px}.onay{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600;font-size:15px}
+.not{border-left:4px solid var(--pink);background:#fff0f6;padding:11px 14px;border-radius:6px;margin-bottom:14px;color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:11px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:3}#msg{flex:1 1 200px;font-weight:700;font-size:15px}
+.gh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.gh small{display:block}
+details.card{padding:0}details.card>summary{padding:16px 18px;cursor:pointer;font-size:17px;font-weight:700;color:var(--pink)}details.card>div{padding:0 18px 14px}
+dialog{margin:auto;border:0;border-radius:16px;padding:22px;max-width:430px;width:calc(100% - 32px);color:var(--ink)}dialog::backdrop{background:#5b123880}dialog h3{font-size:19px;color:var(--pink);margin-bottom:8px}dialog .sira{justify-content:flex-end;margin-top:18px}
+.hidden{display:none!important}
+</style></head><body>
+<header><h1>Toz Pembe Pizza Evi Paneli</h1><small id="who"></small><button id="outBtn" class="hidden mini">Çıkış</button></header>
+<nav id="nav" class="hidden"></nav>
+<main>
+<div class="card" id="login"><h2>Yönetici girişi</h2><p id="lmsg">Yalnızca destek@izeagames.com hesabıyla girilir.</p><br><button class="ana" id="inBtn">Google ile giriş yap</button></div>
+<div id="app" class="hidden">
+<p class="not">Panel, oyunun <b>1.0.1</b> ve sonraki sürümlerinde çalışır. TestFlight'taki 1.0.0 (1) paneli okumaz. Son kayıt: <b id="last">henüz yok</b></p>
+
+<section data-s="hediye">
+ <div class="card"><h2>Herkese hediye gönder</h2><p>Oyunu açan her oyuncuya <b>bir kez</b> verilir, ekranda "Sana Hediye Var!" penceresi çıkar. Oyunu o an açık olmayan, bir sonraki açılışta alır.</p>
+  <div class="sira" style="margin-top:14px"><button class="mavi" id="g10">💎 Herkese 10.000 elmas gönder</button></div>
+  <div class="alan"><b>Başka bir hediye</b><div class="sira"><label>Elmas <input type="number" id="hE" min="0" max="1000000" step="1" value="0"></label><label>Altın <input type="number" id="hP" min="0" max="1000000" step="1" value="0"></label></div></div>
+  <div class="alan"><b>Not</b><input type="text" id="hN" maxlength="160" placeholder="Pizza Evi ekibinden sevgilerle!" aria-label="Hediye notu"><small>10.000 elmas düğmesinde de bu not görünür. Boş bırakabilirsin.</small></div>
+  <div class="alan"><b>Son alma günü</b><select id="hB" aria-label="Son alma günü"><option value="0">Süresiz</option><option value="1">1 gün</option><option value="3">3 gün</option><option value="7">1 hafta</option><option value="30">1 ay</option></select></div>
+  <label class="onay"><input type="checkbox" id="hY" checked>Oyuna sonradan başlayanlar da alsın</label>
+  <div class="sira" style="margin-top:14px"><button class="ana" id="hG">Bu hediyeyi gönder</button></div>
+ </div>
+ <div class="card"><h2>Başlangıç elması</h2><p>Oyuna yeni başlayan bu kadar elmasla başlar. Şu anki oyuncuları etkilemez.</p>
+  <div class="sira" style="margin-top:12px"><input type="number" id="bE" min="0" max="1000000" step="1" aria-label="Başlangıç elması"><button class="mini" data-b="10000">10.000</button><button class="mini" data-b="1000">1.000</button><button class="mini" data-b="10">10 (oyunun kendi değeri)</button></div>
+  <div class="sira" style="margin-top:12px"><button class="ana" id="bK">Başlangıç elmasını kaydet</button></div><p id="bU" class="hidden" style="margin-top:10px;color:var(--err);font-weight:600"></p>
+ </div>
+ <div class="card"><h2>Gönderilen hediyeler</h2><div id="hL"></div></div>
+</section>
+
+<section data-s="duyuru"><div class="card"><h2>Duyuru</h2><p>Oyuncu oyunu açınca bir kez görür. Değiştirip kaydedince herkes yeniden görür.</p>
+ <label class="onay"><input type="checkbox" id="dA">Duyuru açık</label>
+ <div class="alan"><b>Başlık</b><input type="text" id="dB" maxlength="40" placeholder="Haberler" aria-label="Duyuru başlığı"></div>
+ <div class="alan"><b>Yazı</b><textarea id="dM" maxlength="400" aria-label="Duyuru yazısı" placeholder="Örnek: Bu hafta sonu bütün bahşişler iki kat!"></textarea><small>En çok 400 harf.</small></div>
+ <div class="alan"><b>Düğme yazısı</b><input type="text" id="dD" maxlength="18" placeholder="Tamam" aria-label="Düğme yazısı"></div>
+ <div class="alan"><b>Bitiş</b><div class="sira"><input type="datetime-local" id="dT" aria-label="Bitiş zamanı"><button class="mini" id="dX">Süresiz</button></div></div></div>
+ <div class="card"><h2>Güncelleme uyarısı</h2><p>Oyuncunun yapı numarası buradakinden küçükse oyun açılınca "Yeni sürüm hazır!" penceresi çıkar.</p>
+ <div class="alan"><b>En düşük yapı numarası</b><input type="number" id="yM" min="0" max="100000" step="1" aria-label="En düşük yapı numarası"><small style="display:block;margin-top:4px">TestFlight'ta parantez içindeki sayı: 1.0.1 (2) için 2. 0 = kapalı. Yalnızca o yapı oyuncuların eline geçtikten sonra yükselt.</small></div>
+ <label class="onay"><input type="checkbox" id="yZ">Zorunlu olsun ("Sonra" düğmesi çıkmasın)</label>
+ <div class="alan"><b>"Güncelle" düğmesi nereyi açsın</b><select id="yU" aria-label="Güncelle bağlantısı"><option value="">App Store'daki oyun sayfası</option><option value="itms-beta://">TestFlight uygulaması</option></select></div></div>
+</section>
+<section data-s="ara" id="araS"><div class="card"><h2>Ara</h2><input type="text" id="q" placeholder="Zeytin, kira, sabır..." aria-label="Ayar ara"></div><div id="qL"></div></section>
+<div id="gruplar"></div>
+</div>
+</main>
+<div class="bar hidden" id="bar"><span id="msg" role="status"></span><button id="vaz">Değişiklikleri geri al</button><button class="ana" id="kaydet">Kaydet ve yayınla</button></div>
+<dialog id="dlg"><h3 id="dlgB"></h3><p id="dlgM"></p><div class="sira"><button id="dlgH">Vazgeç</button><button class="ana" id="dlgE"></button></div></dialog>
+<script src="../fb.js"></script>
+<script>
+(async () => {
+const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
+const ALLOWED = ['destek@izeagames.com'], DOC = ['config', 'pizzaevi'];
+const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const fmt = n => Number(n).toLocaleString('tr-TR'), tarih = t => new Date(t).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }), kop = o => JSON.parse(JSON.stringify(o)), ayni = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const BOS = { d: {}, hediye: [], duyuru: null, yapi: { min: 0, zor: 0, url: '' } };
+let db, user, VERI, SAK = kop(BOS), cfg = kop(BOS), sek = 'hediye', dSon = null;
+const ALAN = {}, SATIR = {};           // yol → alan tanımı, yol → ekrandaki satırlar
+const HATA = new Map();
+const msg = (t, k) => { $('#msg').textContent = t; $('#msg').style.color = k === 'ok' ? 'var(--ok)' : k === 'err' ? 'var(--err)' : 'var(--ink)'; };
+const SEK = [['hediye', 'Hediye'], ['duyuru', 'Duyuru ve güncelleme'], ['elmas', 'Elmas'], ['fiyat', 'Dükkân fiyatları'], ['kazanc', 'Kazanç ve gider'], ['zor', 'Gün ve zorluk'], ['yazi', 'Yazılar'], ['ara', 'Ara']];
+
+/* ---------- onay penceresi ---------- */
+const sor = (b, m, e) => new Promise(r => { $('#dlgB').textContent = b; $('#dlgM').textContent = m; $('#dlgE').textContent = e; const d = $('#dlg'); d.returnValue = ''; $('#dlgH').onclick = () => d.close(''); $('#dlgE').onclick = () => d.close('evet'); d.onclose = () => r(d.returnValue === 'evet'); d.showModal(); });
+
+/* ---------- ayar satırları ---------- */
+const deger = y => y in cfg.d ? cfg.d[y] : ALAN[y].v;
+const YERT = { x: /\{x\}/i, a: /\{a\}/, b: /\{b\}/, y: /\{y\}/, p: /\{p\}/ };
+function denet(a, v) {                   // oyundaki denetimin aynısı: hatalıysa açıklama döner
+  if (typeof a.v === 'number') return Number.isFinite(v) && v >= a.a && v <= a.b ? '' : `${fmt(a.a)} ile ${fmt(a.b)} arasında olmalı`;
+  const L = Array.isArray(a.v) ? v : [v];
+  if (!L.length || !L.every(s => s.trim())) return 'Boş bırakılamaz';
+  if (L.length > 60) return 'En çok 60 satır';
+  if (L.some(s => s.length > 300)) return 'Bir satır en çok 300 harf olabilir';
+  if (a.sbt && L.length !== a.sbt) return `${a.sbt} satır olmalı, şu an ${L.length} satır`;
+  for (const t of a.yt || []) if (!L.every(s => YERT[t].test(s))) return `Her satırda {${t}} bulunmalı`;
+  return '';
+}
+function satir(a) {
+  const it = el('div', 'it'), sol = el('div'), sag = el('div', 'sag'), hm = el('span', 'hm'), num = typeof a.v === 'number', liste = Array.isArray(a.v);
+  sol.append(el('b', '', a.ad)); if (a.ac) sol.append(el('small', '', a.ac)); let g;
+  if (a.sec) { g = el('select'); a.sec.forEach((s, i) => { const o = el('option', '', s); o.value = i; g.append(o); }); }
+  else if (a.ac_) { g = el('input'); g.type = 'checkbox'; }
+  else if (num) { g = el('input'); g.type = 'number'; g.min = a.a; g.max = a.b; g.step = a.on ? 0.05 : 1; }
+  else if (liste) { g = el('textarea'); g.rows = Math.min(9, a.v.length + 1); }
+  else { g = el('input'); g.type = 'text'; g.maxLength = 300; }
+  g.setAttribute('aria-label', a.ad);
+  const r = el('button', 'geri', '↺'); r.title = 'Oyunun kendi değeri: ' + (num ? (a.sec ? a.sec[0] : a.ac_ ? (a.v ? 'açık' : 'kapalı') : fmt(a.v)) : liste ? a.v.join(' / ') : a.v); r.setAttribute('aria-label', a.ad + ': oyunun kendi değerine dön');
+  if (!num) { it.classList.add('uzun'); const s = el('div', 'sag'); s.append(g, r); it.append(sol, s); } else { sag.append(g, r); it.append(sol, sag); }
+  it.append(hm);
+  const goster = () => { const v = HATA.has(a.y) ? null : deger(a.y); if (v !== null && document.activeElement !== g) { if (a.ac_) g.checked = !!v; else g.value = liste ? v.join('\n') : v; } it.classList.toggle('deg', a.y in cfg.d); it.classList.toggle('hata', HATA.has(a.y)); hm.textContent = HATA.get(a.y) || ''; };
+  const al = () => { let v = a.ac_ ? (g.checked ? 1 : 0) : num ? (g.value === '' ? NaN : +g.value) : liste ? g.value.split('\n').map(s => s.trim()).filter(Boolean) : g.value.trim();
+    if (num && !a.on && Number.isFinite(v)) v = Math.round(v);
+    const h = denet(a, v); if (h) HATA.set(a.y, h); else { HATA.delete(a.y); const n = s => liste ? s.map(q => q.trim()) : typeof s === 'string' ? s.trim() : s; if (ayni(n(v), n(a.v))) delete cfg.d[a.y]; else cfg.d[a.y] = v; }
+    SATIR[a.y].forEach(f => f()); durum(); };
+  g.oninput = al; g.onchange = al;
+  r.onclick = () => { HATA.delete(a.y); delete cfg.d[a.y]; SATIR[a.y].forEach(f => f()); durum(); };
+  (SATIR[a.y] = SATIR[a.y] || []).push(goster); return it;
+}
+function kur() {
+  SEK.forEach(([k, n]) => { const b = el('button', '', n); b.dataset.k = k; b.onclick = () => ac(k); $('#nav').append(b); });
+  for (const g of VERI.gruplar) { g.alan.forEach(a => ALAN[a.y] = a); const s = el('section'); s.dataset.s = g.sek; let k, ic;
+    if (g.sek === 'yazi') { k = el('details', 'card'); k.append(el('summary', '', g.ad)); ic = el('div'); k.append(ic); k.addEventListener('toggle', () => { if (k.open && !k.dolu) { k.dolu = 1; g.alan.forEach(a => ic.append(satir(a))); goster(); } }); }
+    else { k = el('div', 'card'); k.append(el('h2', '', g.ad)); ic = k; }
+    if (g.acik) ic.append(el('p', '', g.acik)); if (g.sek !== 'yazi') g.alan.forEach(a => ic.append(satir(a))); s.append(k); $('#gruplar').append(s); }
+}
+const ac = k => { sek = k; document.querySelectorAll('[data-s]').forEach(s => s.classList.toggle('hidden', s.dataset.s !== k)); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); if (k === 'ara') $('#q').focus(); scrollTo(0, 0); };
+$('#q').oninput = () => { const t = $('#q').value.toLocaleLowerCase('tr').trim(), L = $('#qL'); L.textContent = ''; if (t.length < 2) return; const c = el('div', 'card'), R = VERI.gruplar.flatMap(g => g.alan.filter(a => (a.ad + ' ' + a.ac + ' ' + g.ad + ' ' + (typeof a.v === 'number' ? '' : a.v)).toLocaleLowerCase('tr').includes(t))).slice(0, 40); if (!R.length) c.append(el('p', '', 'Bu sözle bir ayar bulunamadı.')); R.forEach(a => c.append(satir(a))); L.append(c); goster(); };
+
+/* ---------- hediye, duyuru, sürüm ---------- */
+function hediyeler() {
+  const L = $('#hL'); L.textContent = ''; if (!cfg.hediye.length) { L.append(el('p', '', 'Henüz hediye gönderilmedi.')); return; }
+  [...cfg.hediye].reverse().forEach(h => { const r = el('div', 'gh'), s = el('div'), bitti = h.b && h.b < Date.now(); s.append(el('b', '', [h.e ? fmt(h.e) + ' elmas' : '', h.p ? fmt(h.p) + ' altın' : ''].filter(Boolean).join(' + ')));
+    s.append(el('small', '', `${tarih(h.t)} gönderildi · ${bitti ? 'süresi bitti' : h.b ? tarih(h.b) + ' tarihine kadar alınır' : 'süresiz'}${h.y ? '' : ' · sonradan başlayanlar almaz'}`)); if (h.n) s.append(el('small', '', '“' + h.n + '”'));
+    const b = el('button', 'mini', bitti ? 'Listeden sil' : 'Durdur'); b.onclick = async () => { if (await sor(bitti ? 'Listeden silinsin mi?' : 'Hediye durdurulsun mu?', bitti ? 'Oyuncuların aldıkları değişmez.' : 'Henüz almayanlar artık alamaz. Alanların elması geri alınmaz.', bitti ? 'Sil' : 'Durdur')) await yaz(c => { c.hediye = c.hediye.filter(q => q.id !== h.id); }, 'Hediye kaldırıldı'); };
+    r.append(s, b); L.append(r); });
+}
+async function gonder(e, p) {
+  e = Math.round(e) || 0; p = Math.round(p) || 0; if (e < 0 || p < 0 || e > 1e6 || p > 1e6) return msg('Hediye 0 ile 1.000.000 arasında olmalı', 'err'); if (!e && !p) return msg('Elmas ya da altın miktarı yaz', 'err');
+  const gun = +$('#hB').value, y = $('#hY').checked ? 1 : 0, n = $('#hN').value.trim(), ne = [e ? fmt(e) + ' elmas' : '', p ? fmt(p) + ' altın' : ''].filter(Boolean).join(' ve ');
+  if (!await sor('Herkese gönderilsin mi?', `Oyunu açan her oyuncuya ${ne} verilecek${gun ? ` (${gun} gün boyunca)` : ''}.${y ? ' Sonradan başlayanlar da alır.' : ''} Alınan hediye geri alınamaz.`, 'Gönder')) return;
+  const t = Date.now(); if (await yaz(c => { c.hediye = [...c.hediye, { id: 'h' + t, e, p, n, t, b: gun ? t + gun * 864e5 : 0, y }].slice(-20); }, `Gönderildi: herkese ${ne}`)) { $('#hE').value = $('#hP').value = 0; $('#hN').value = ''; }
+}
+$('#g10').onclick = () => gonder(10000, 0); $('#hG').onclick = () => gonder(+$('#hE').value, +$('#hP').value);
+document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { $('#bE').value = b.dataset.b; uyar(); });
+const uyar = () => { const u = $('#bU'), v = +$('#bE').value, h = cfg.hediye.filter(q => q.y && q.e && (!q.b || q.b > Date.now())).reduce((t, q) => t + q.e, 0), g = v > 10 && h > 0; u.classList.toggle('hidden', !g); u.textContent = g ? `Yeni başlayan oyuncu hem ${fmt(v)} başlangıç elmasını hem de açık olan ${fmt(h)} elmas hediyeyi alır.` : ''; };
+$('#bE').oninput = uyar;
+$('#bK').onclick = () => { const v = $('#bE').value === '' ? NaN : Math.round(+$('#bE').value), h = denet(ALAN['AY.basElmas'], v); if (h) return msg('Başlangıç elması ' + h, 'err'); HATA.delete('AY.basElmas'); yaz(c => { if (v === ALAN['AY.basElmas'].v) delete c.d['AY.basElmas']; else c.d['AY.basElmas'] = v; }, `Yeni oyuncular ${fmt(v)} elmasla başlayacak`); };
+const pad = n => String(n).padStart(2, '0'), yerel = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const dOku = () => ({ acik: $('#dA').checked ? 1 : 0, b: $('#dB').value.trim(), m: $('#dM').value.trim(), d: $('#dD').value.trim(), bit: $('#dT').value ? new Date($('#dT').value).getTime() : 0 });
+const dAl = () => { const o = dOku(); cfg.duyuru = o.acik || o.b || o.m || o.d || o.bit ? { ...o, id: (cfg.duyuru || {}).id || '' } : null; durum(); };
+['#dA', '#dB', '#dM', '#dD', '#dT'].forEach(s => $(s).oninput = dAl); $('#dX').onclick = () => { $('#dT').value = ''; dAl(); };
+const yAl = () => { cfg.yapi = { min: Math.max(0, Math.min(100000, Math.round(+$('#yM').value) || 0)), zor: $('#yZ').checked ? 1 : 0, url: $('#yU').value }; durum(); }; ['#yM', '#yZ', '#yU'].forEach(s => $(s).oninput = yAl);
+
+/* ---------- ekran, okuma, yazma ---------- */
+function goster() { for (const y in SATIR) SATIR[y].forEach(f => f()); }
+function formlar() { $('#bE').value = deger('AY.basElmas'); const d = cfg.duyuru || {}; $('#dA').checked = !!d.acik; $('#dB').value = d.b || ''; $('#dM').value = d.m || ''; $('#dD').value = d.d || ''; $('#dT').value = d.bit ? yerel(d.bit) : ''; $('#yM').value = cfg.yapi.min; $('#yZ').checked = !!cfg.yapi.zor; $('#yU').value = cfg.yapi.url || ''; hediyeler(); uyar(); goster(); durum(); }
+const fark = () => { const y = new Set([...Object.keys(cfg.d), ...Object.keys(SAK.d)]); return [...y].filter(k => !ayni(cfg.d[k], SAK.d[k])).length + (ayni(cfg.duyuru, SAK.duyuru) ? 0 : 1) + (ayni(cfg.yapi, SAK.yapi) ? 0 : 1); };
+function durum() { const n = fark(); $('#kaydet').disabled = !n || HATA.size > 0; $('#vaz').disabled = !n && !HATA.size; if (HATA.size) { const [y, h] = [...HATA][0]; msg(`${ALAN[y].ad}: ${h}`, 'err'); } else if (n) msg(n + ' değişiklik kaydedilmedi'); else msg(''); }
+const ac_ = j => { const o = JSON.parse(j || '{}'); return { d: { ...(o.d || {}) }, hediye: Array.isArray(o.hediye) ? o.hediye : [], duyuru: o.taslak || o.duyuru || null, yapi: { ...BOS.yapi, ...(o.yapi || {}) } }; };
+async function oku() { const s = await getDoc(doc(db, ...DOC)); if (!s.exists()) return kop(BOS); const v = s.data(); $('#last').textContent = tarih(v.updatedAt); return ac_(v.json); }
+/* f, sunucudaki son hâle uygulanır; kaydedilmemiş diğer değişiklikler ekranda kalır */
+async function yaz(f, m, tam) {
+  document.querySelectorAll('button').forEach(b => b.dataset.kap = b.disabled ? 1 : ''); $('#kaydet').disabled = $('#g10').disabled = $('#hG').disabled = $('#bK').disabled = true; msg('Kaydediliyor...');
+  let ok = false; try { const son = await oku(); f(son); const o = { d: son.d, hediye: son.hediye, yapi: son.yapi }; if (son.duyuru) { o.taslak = son.duyuru; if (son.duyuru.acik && son.duyuru.m) o.duyuru = son.duyuru; } const now = Date.now();
+    await setDoc(doc(db, ...DOC), { json: JSON.stringify(o), updatedAt: now, by: user.email }); $('#last').textContent = tarih(now);
+    if (tam) cfg = kop(son); else { cfg.hediye = kop(son.hediye); const y = 'AY.basElmas'; if (son.d[y] !== SAK.d[y]) { if (y in son.d) cfg.d[y] = son.d[y]; else delete cfg.d[y]; } } SAK = kop(son); ok = true;
+  } catch (e) { msg('Kaydedilemedi: ' + (e.code || e.message), 'err'); }
+  $('#g10').disabled = $('#hG').disabled = $('#bK').disabled = false; if (ok) { const t = $('#bE').value; formlar(); if (!tam && +t !== deger('AY.basElmas')) $('#bE').value = deger('AY.basElmas'); const n = fark(); msg('✅ ' + m + (n ? ` · ${n} değişiklik hâlâ kaydedilmedi` : ''), 'ok'); } else $('#kaydet').disabled = false; return ok;
+}
+$('#kaydet').onclick = () => { const Y = v => +deger('AY.' + v); if (!(Y('p5') > Y('p4') && Y('p4') > Y('p3') && Y('p3') > Y('p2'))) return msg('Yıldız puanları sıralı olmalı: 5 yıldız > 4 > 3 > 2', 'err'); if (cfg.duyuru && cfg.duyuru.acik && !cfg.duyuru.m) return msg('Duyuru açık ama yazısı boş', 'err');
+  if (cfg.duyuru) { const s = q => q && [q.acik, q.b, q.m, q.d].join('|'); if (s(cfg.duyuru) !== s(SAK.duyuru) || !cfg.duyuru.id) cfg.duyuru.id = 'd' + Date.now(); }
+  const c = kop(cfg); yaz(s => { s.d = c.d; s.duyuru = c.duyuru; s.yapi = c.yapi; }, 'Kaydedildi. Oyuncular oyunu bir sonraki açışında görür', true); };
+$('#vaz').onclick = () => { HATA.clear(); cfg = kop(SAK); if (document.activeElement) document.activeElement.blur(); formlar(); };
+addEventListener('beforeunload', e => { if (fark()) e.preventDefault(); });
+
+/* ---------- giriş ---------- */
+const lm = t => { $('#lmsg').textContent = t; };
+try { VERI = await (await fetch('veri.json', { cache: 'no-store' })).json(); kur(); } catch (e) { lm('Ayar listesi yüklenemedi, sayfayı yenile.'); return; }
+const t = await (await fetch('../index.html', { cache: 'no-store' })).text(), m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/), fb = {}; // Firebase ayarı ana panelden okunur
+if (m) for (const x of m[1].matchAll(/(\w+)\s*:\s*'([^']*)'/g)) fb[x[1]] = x[2];
+if (!fb.apiKey) { lm('Firebase ayarı okunamadı.'); return; }
+const app = initializeApp(fb, 'pizzaevi-panel'), auth = getAuth(app); db = getFirestore(app);
+$('#inBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => lm('Giriş başarısız: ' + e.code));
+$('#outBtn').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  user = u; $('#outBtn').classList.toggle('hidden', !u); $('#who').textContent = u ? u.email : ''; $('#login').classList.toggle('hidden', !!u); ['#app', '#nav', '#bar'].forEach(s => $(s).classList.add('hidden'));
+  if (!u) return; if (!ALLOWED.includes(u.email)) { await signOut(auth); lm('Bu hesabın yetkisi yok: ' + u.email); return; }
+  try { SAK = await oku(); cfg = kop(SAK); } catch (e) { $('#login').classList.remove('hidden'); lm('Ayarlar okunamadı: ' + (e.code || e.message)); return; }
+  ['#app', '#nav', '#bar'].forEach(s => $(s).classList.remove('hidden')); ac(sek); formlar();
+});
+})();
+</script></body></html>
