@@ -4,470 +4,156 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IZEA Games — Mobil Oyunlar</title>
-<meta name="description" content="IZEA Games: Survivor IDLE, Şantiye Holding, Pop It!, Tasty Tycoon, Cihan Devleti, Hakem Heyeti ve yakında Toplu Taşıma ile Mavi Avcı. Bağımsız mobil oyun stüdyosu.">
+<meta name="description" content="IZEA Games: Cihan Devleti, Şantiye Holding, Yetkili Servis, Survivor IDLE, Pop It!, Hakem Heyeti, Tasty Tycoon ve yakında Toplu Taşıma ile Mavi Avcı. Bağımsız mobil oyun stüdyosu.">
 <meta property="og:title" content="IZEA Games">
 <meta property="og:description" content="Bağımsız mobil oyun stüdyosu · Independent mobile game studio">
 <meta property="og:image" content="https://izeagames.com/cihan-poster.jpg">
+<meta name="theme-color" content="#FF5A3C">
 <link rel="icon" href="survivor.png">
 <style>
-:root{--or:#ff6b1a;--yl:#ffc23d;--gr:#3ddc84;--mut:#b9b9b9;--line:#222}
+@font-face{font-family:Gabarito;font-weight:400;font-display:swap;src:url(site/gabarito-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
+@font-face{font-family:Gabarito;font-weight:400;font-display:swap;src:url(site/gabarito-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
+@font-face{font-family:Gabarito;font-weight:700;font-display:swap;src:url(site/gabarito-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
+@font-face{font-family:Gabarito;font-weight:700;font-display:swap;src:url(site/gabarito-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
+@font-face{font-family:Gabarito;font-weight:900;font-display:swap;src:url(site/gabarito-latin-900-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
+@font-face{font-family:Gabarito;font-weight:900;font-display:swap;src:url(site/gabarito-latin-ext-900-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
+:root{--or:#FF5A3C;--ink:#3A0F2E;--cr:#FFE9B0}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;background:#000;color:#fff;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;cursor:pointer}
-.px{padding-left:48px;padding-right:48px}
-.big{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.88;margin:14px 0 20px}
-
-/* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;height:76px;transition:background .3s}
-nav.solid{background:rgba(0,0,0,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.logo{font-size:26px;font-weight:500;letter-spacing:.02em}.logo span{color:var(--or)}
-.links{display:flex;gap:28px;align-items:center;font-weight:700;font-size:13px;letter-spacing:.14em}
-.links a{opacity:.9}.links a:hover{opacity:1;color:var(--or)}
-.lang{background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:5px 12px;font-size:12px;font-weight:700;letter-spacing:.1em}
-
-/* HERO */
-.hero{position:relative;height:100vh;min-height:640px;max-height:900px;display:flex;align-items:flex-end;overflow:hidden}
-.hero video,.hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.slide{position:absolute;inset:0;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;z-index:0}
-.slide.on{opacity:1;visibility:visible;transition:opacity .9s ease;z-index:1}
-.slide .in{transform:translateY(18px);transition:transform .9s ease}.slide.on .in{transform:none}
-.dots{position:absolute;left:0;bottom:34px;z-index:5;display:flex;gap:10px}
-.dots button{background:none;border:0;padding:8px 0;cursor:pointer;display:flex;flex-direction:column;gap:7px;align-items:flex-start;font-size:11px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.55);text-transform:uppercase}
-.dots button i{display:block;width:64px;height:3px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
-.dots button i:after{content:"";position:absolute;inset:0;background:var(--or);transform:scaleX(0);transform-origin:left}
-.dots button.on{color:#fff}.dots button.on i:after{animation:prog var(--dur,9s) linear forwards}
-.hero.paused .dots button.on i:after{animation-play-state:paused}
-@keyframes prog{to{transform:scaleX(1)}}
-.hero .in{padding-bottom:110px!important}
-.shade:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.55) 45%,rgba(0,0,0,.1) 75%),linear-gradient(0deg,#000 0,transparent 35%)}
-.hero .in{position:relative;z-index:2;padding-bottom:80px;max-width:760px}
-.kick{font-size:13px;font-weight:800;letter-spacing:.25em;color:var(--or);text-transform:uppercase}
-.hero h1{font-size:clamp(64px,11vw,150px)}
-.hero p,.pane p{font-size:19px;color:#ccc;line-height:1.5;margin:0 0 28px;max-width:540px}
-.ap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.ap img{width:68px;height:68px;border-radius:18px}
-.b1{background:#fff;color:#000;font-weight:800;padding:15px 26px;border-radius:6px;border:0;font-size:15px}
-.b2{background:none;border:1.5px solid rgba(255,255,255,.6);font-weight:800;padding:14px 24px;border-radius:6px;font-size:15px}
-.b2.play:before{content:"▶  "}
-.b3{font-weight:700;font-size:14px;color:#aaa;padding:14px 6px;text-decoration:underline;text-underline-offset:4px}
-.b1:hover{background:var(--or);color:#fff}.b2:hover{border-color:#fff;background:rgba(255,255,255,.08)}
-.num{position:absolute;right:48px;bottom:40px;z-index:1;font-size:clamp(120px,16vw,220px);font-weight:800;line-height:.8;color:rgba(255,255,255,.08)}
-
-/* GAMES TABS */
-#oyunlar{padding-top:90px}
-.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px}
-.sh h2{font-size:clamp(44px,6vw,72px);margin:8px 0 0}
-.sh p{color:#999;margin:0;max-width:380px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow-x:auto}
-.tab{background:#0a0a0a;border:0;display:flex;align-items:center;gap:14px;padding:18px 22px;text-align:left;position:relative;transition:background .2s;min-width:220px}
-.tab:hover{background:#141414}
-.tab img,.tab .gl{width:48px;height:48px;border-radius:12px;flex-shrink:0}
-.tab .gl{background:#e30a17;display:grid;place-items:center;font-size:26px}
-.tab b{display:block;font-size:17px;line-height:1.2}
-.tab small{font-size:11px;font-weight:800;letter-spacing:.15em;color:var(--gr)}
-.tab small.y{color:var(--yl)}
-.tab:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--or);transform:scaleX(0);transition:transform .25s}
-.tab[aria-selected=true]{background:#161616}.tab[aria-selected=true]:after{transform:scaleX(1)}
-.pane{display:none;position:relative;min-height:640px;align-items:flex-end;overflow:hidden;background-size:cover;background-position:center}
-.pane.on{display:flex;animation:fade .45s ease}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.pane .in{position:relative;z-index:2;padding-bottom:64px;max-width:760px}
-.pane h3{font-size:clamp(56px,8vw,110px)}
-.pill{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.15em;padding:6px 12px;border:1px solid var(--gr);color:var(--gr);border-radius:4px;vertical-align:middle;margin-left:14px}
-.plc{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:6px 0 14px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18)}
-.plc i{width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.7);animation:plcp 2s infinite}
-@keyframes plcp{70%{box-shadow:0 0 0 8px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
-.plc[hidden]{display:none}
-.pill.y{border-color:var(--yl);color:var(--yl);margin:0}
-.facts{display:flex;gap:10px;flex-wrap:wrap;margin:-10px 0 28px}
-.facts span{font-size:13px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:999px}
-.cihan{background:radial-gradient(circle at 75% 50%,#5a0610 0,#000 62%)}
-.cihan .globe{position:absolute;right:10%;top:50%;transform:translateY(-50%);font-size:clamp(160px,24vw,320px);filter:drop-shadow(0 0 80px rgba(227,10,23,.6))}
-
-/* TRAILER STRIP */
-#fragmanlar{padding-top:90px}
-.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#000}
-.strip button{border:0;height:260px;background-size:cover;background-position:center;position:relative;padding:0}
-.strip button:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.1) 60%);transition:background .2s}
-.strip button:hover:before{background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0) 60%)}
-.strip span{position:absolute;left:22px;bottom:18px;font-size:26px;font-weight:800;text-transform:uppercase}
-.strip i{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);color:#000;display:grid;place-items:center;font-style:normal;font-size:20px;padding-left:4px}
-
-/* VALUES + CONTACT */
-.vals{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:90px}
-.vals div{padding:40px 48px;border-right:1px solid var(--line)}.vals div:last-child{border:0}
-.vals b{display:block;font-size:19px;margin-bottom:6px}.vals span{color:#999;font-size:15px}
-.contact{padding:110px 48px;text-align:center;background:radial-gradient(circle at 50% 0,rgba(255,107,26,.18),transparent 60%)}
-.contact h2{font-size:clamp(44px,7vw,86px);margin:12px 0 10px}
-.contact p{color:#aaa;margin:0 0 30px;font-size:18px}
-.contact .b1{display:inline-block}
-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:30px 48px;border-top:1px solid var(--line);color:#777;font-size:13px}
-footer a:hover{color:#fff}
-
-/* MODAL */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:24px}
-.modal.on{display:flex}
-.modal video{max-width:min(1100px,100%);max-height:86vh;border-radius:10px;background:#000}
-.modal .x{position:absolute;top:18px;right:22px;background:none;border:0;font-size:34px;line-height:1}
-
-@media(max-width:800px){
-  .px{padding-left:22px;padding-right:22px}
-  nav{height:64px}.links a.h{display:none}.logo{font-size:21px}
-  .hero{min-height:600px}.hero .in,.pane .in{padding-bottom:44px}
-  .hero .in{padding-bottom:84px!important}.dots{bottom:22px}.dots button i{width:48px}
-  .hero p,.pane p{font-size:16px}
-  .shade:before{background:linear-gradient(0deg,rgba(0,0,0,.95) 0,rgba(0,0,0,.6) 50%,rgba(0,0,0,.2) 100%)}
-  .num{display:none}.pane{min-height:600px}
-  .tabs{grid-template-columns:repeat(4,minmax(190px,1fr))}
-  .tab{padding:14px 16px}.tab img,.tab .gl{width:40px;height:40px}
-  .cihan .globe{top:28%;right:50%;transform:translate(50%,-50%)}
-  .sh{flex-direction:column;align-items:flex-start}
-  .strip{grid-template-columns:1fr}.strip button{height:200px}
-  .vals{grid-template-columns:1fr}.vals div{border-right:0;border-bottom:1px solid var(--line);padding:28px 22px}
-  .contact{padding:80px 22px}footer{padding:24px 22px}
+body{margin:0;background:var(--or);color:var(--ink);font:19px/1.5 Gabarito,system-ui,sans-serif}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}img{display:block;object-fit:cover}
+a:focus-visible,button:focus-visible{outline:4px solid currentColor;outline-offset:3px}
+h1,h2,.d{font-weight:900;letter-spacing:-.02em;margin:0}
+.w{max-width:1440px;margin:0 auto;padding-left:64px;padding-right:64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:26px;padding-bottom:26px}
+header a{text-decoration:none}.logo{font-size:26px;line-height:1}
+nav{display:flex;align-items:center;gap:30px;font-weight:700}
+#lang{background:none;border:2px solid;border-radius:22px;min-width:56px;height:44px}
+.hero{display:flex;align-items:center;gap:56px;padding-top:20px;padding-bottom:84px}
+.lead{flex:1 1 0;min-width:0}.lead h1{font-size:clamp(46px,7.4vw,108px);line-height:.92;letter-spacing:-.04em}
+.lead p{margin:26px 0 0;max-width:440px;font-size:22px;line-height:1.4}
+.phone{flex:none;width:372px;max-width:100%;height:772px;padding:13px;border-radius:58px;background:var(--ink);scroll-margin-top:16px}
+.scr{position:relative;height:100%;border-radius:46px;overflow:hidden;background:var(--cr)}
+.home{height:100%;padding:62px 22px 22px;display:flex;flex-direction:column;justify-content:space-between}
+.home .d{font-size:30px;line-height:1.05}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;align-items:start}
+.apps button{border:0;background:none;padding:0;font-size:14px;font-weight:700;line-height:1.15}
+.apps img{width:84px;max-width:100%;aspect-ratio:1;margin:0 auto 7px;border-radius:21px;transition:transform .15s}.apps button:hover img{transform:scale(1.06)}
+.tip{background:#fff;border-radius:26px;padding:14px 18px;font-size:15px;line-height:1.35}
+.game{height:100%;display:flex;flex-direction:column;overflow-y:auto;animation:op .22s ease-out}
+@keyframes op{from{transform:scale(.86);border-radius:46px}}
+.game>img{width:100%;height:320px;flex:none}
+.in{flex:1 0 auto;padding:20px 22px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.in h2{font-size:34px;line-height:1}.in p{margin:0;font-size:16px;line-height:1.4}
+.st{font-size:15px;font-weight:700;line-height:1.3}
+.bt{display:flex;flex-wrap:wrap;gap:8px}
+.bt a,.bt button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.in .pv{font-size:14px}
+.back{margin-top:auto;width:100%;min-height:46px;border:2px solid;border-radius:23px;background:none;font-size:15px;font-weight:700}
+.tr{flex:.62 1 0;min-width:0}.tr h2{font-size:28px;margin-bottom:14px}
+.tr button{display:flex;align-items:center;gap:14px;width:100%;padding:0;margin-bottom:12px;border:0;background:none;text-align:left;font-weight:700;font-size:20px;line-height:1.2}
+.th{position:relative;flex:none}.th img{width:112px;height:72px;border-radius:16px}
+.th svg{position:absolute;inset:0;margin:auto;width:34px;height:34px}
+.more{background:var(--cr)}.more .w{padding-top:84px;padding-bottom:96px}
+.more h2{font-size:clamp(36px,4.6vw,66px);line-height:1;margin-bottom:30px}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:34px 22px}
+.g button{border:0;background:none;padding:0;text-align:left;font-size:26px;line-height:1.25}
+.g img{width:100%;height:440px;border-radius:34px;margin-bottom:12px}.g .s img{height:380px}
+.end{background:var(--ink);color:var(--cr)}.end .w{padding-top:80px;padding-bottom:28px}
+.end h2{font-size:clamp(30px,3.6vw,50px);line-height:1.08}.end p{margin:10px 0 18px}
+.mail{font-size:clamp(26px,4.4vw,62px);line-height:1.15}
+footer{margin-top:72px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px}footer span{display:flex;gap:26px}
+dialog{border:0;padding:0;background:none;max-width:100vw;max-height:100vh}dialog::backdrop{background:rgba(30,6,24,.9)}
+dialog video{display:block;max-width:min(1100px,94vw);max-height:80vh;border-radius:18px;background:#000}
+dialog button{display:block;margin:0 0 10px auto;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#fff;color:var(--ink);font-weight:700}
+@media(max-width:1100px){.hero{gap:32px}.w{padding-left:32px;padding-right:32px}}
+@media(max-width:900px){
+.w{padding-left:18px;padding-right:18px}nav a{display:none}
+.hero{flex-direction:column;align-items:stretch;gap:36px;padding-bottom:64px}.lead,.tr{flex:none}.phone{margin:0 auto}
+.lead p{margin-top:16px;font-size:20px}
+.g{grid-template-columns:1fr}.g button{grid-column:auto!important}.g img,.g .s img{height:260px;border-radius:26px}.more .w{padding-top:60px;padding-bottom:64px}
 }
-.toplu{background:radial-gradient(circle at 75% 50%,#06505a 0,#000 62%)!important}
-.mavi{background:radial-gradient(circle at 75% 50%,#073f7a 0,#000 62%)!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.game{animation:none}.apps img{transition:none}}
 </style>
 </head>
 <body>
-
-<nav class="px" id="nav">
-  <a class="logo" href="#">IZEA <span>GAMES</span></a>
-  <div class="links">
-    <a class="h" href="#oyunlar" data-tr="OYUNLAR" data-en="GAMES">OYUNLAR</a>
-    <a class="h" href="#fragmanlar" data-tr="FRAGMANLAR" data-en="TRAILERS">FRAGMANLAR</a>
-    <a class="h" href="#iletisim" data-tr="İLETİŞİM" data-en="CONTACT">İLETİŞİM</a>
-    <button class="lang" id="lang">EN</button>
-  </div>
-</nav>
-
-<!-- HERO: newest release -->
-<header class="hero" id="hero">
-  <div class="slide shade on" data-dur="9000">
-    <img class="bgimg" src="cihan-poster.jpg" alt="" style="object-position:center 40%">
-    <video data-src="cihan-fragman.mp4" muted loop playsinline preload="none" poster="cihan-poster.jpg" style="object-position:center 40%"></video>
-    <div class="in px">
-      <div class="kick" data-tr="Stüdyomuzun en büyük projesi · Yayında" data-en="Our biggest project · Out now">Stüdyomuzun en büyük projesi · Yayında</div>
-      <h1 class="big" lang="tr">Cihan<br>Devleti</h1>
-      <p data-tr="Partini kur, seçimi kazan, Türkiye'yi yönet ve tüm dünyaya açıl. Diplomasi, ittifaklar, ordu ve ekonomi; her kararın ülkenin kaderini belirler." data-en="Found your party, win the election, govern Türkiye and expand across the world. Diplomacy, alliances, army and economy — every decision shapes your nation's fate.">Partini kur, seçimi kazan, Türkiye'yi yönet ve tüm dünyaya açıl. Diplomasi, ittifaklar, ordu ve ekonomi; her kararın ülkenin kaderini belirler.</p>
-      <div class="ap">
-        <img src="cihan.png" alt="Cihan Devleti">
-        <a class="b1" href="https://apps.apple.com/app/id6840445434" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a><button class="b2 play" data-video="cihan-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
-      </div>
-    </div>
-    <div class="num">01</div>
-  </div>
-    <div class="slide shade" data-dur="9000">
-    <img class="bgimg" src="santiye-poster.jpg" alt="" style="object-position:center">
-    <video data-src="santiye-fragman.mp4" muted loop playsinline preload="none" poster="santiye-poster.jpg" style="object-position:center"></video>
-    <div class="in px">
-      <div class="kick" data-tr="Tycoon · Strateji · Yayında" data-en="Tycoon · Strategy · Out now">Tycoon · Strateji · Yayında</div>
-      <h1 class="big" lang="tr">Şantiye<br>Holding</h1>
-      <div class="plc" hidden></div>
-      <p data-tr="Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, şehir şehir büyü, arkadaşlarınla ligde yarış." data-en="From a small contractor to a giant holding. Buy land, build, win tenders, expand city by city and compete with friends in leagues.">Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, şehir şehir büyü, arkadaşlarınla ligde yarış.</p>
-      <div class="ap">
-        <img src="santiye.png" alt="Şantiye Holding">
-        <a class="b1" href="https://apps.apple.com/app/id6837179395" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a><button class="b2 play" data-video="santiye-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
-      </div>
-    </div>
-    <div class="num">02</div>
-  </div>
-    <div class="slide shade" data-dur="9000">
-    <img class="bgimg" src="hakem-poster.jpg" alt="" style="object-position:center 30%">
-    
-    <div class="in px">
-      <div class="kick" data-tr="Simülasyon · Karar verme · Yayında" data-en="Simulation · Decision making · Out now">Simülasyon · Karar verme · Yayında</div>
-      <h1 class="big" lang="tr">Hakem<br>Heyeti</h1>
-      <p data-tr="Tüketici hakem heyetinin başkanı sensin! Delilleri incele, belgelerdeki tarihleri eşleştir, kurula danış ve mührü bas." data-en="You chair the consumer arbitration committee! Examine evidence, match the dates across documents, consult the committee and bring down the stamp.">Tüketici hakem heyetinin başkanı sensin! Delilleri incele, belgelerdeki tarihleri eşleştir, kurula danış ve mührü bas.</p>
-      <div class="ap">
-        <img src="hakem.png" alt="Hakem Heyeti">
-        <a class="b2 play" href="https://drive.google.com/file/d/1Sa7CZ_YHRq_AGuhB_mSuZAmlJlMBGomu/view" target="_blank" rel="noopener" data-tr="Oynanış videosu" data-en="Gameplay video">Oynanış videosu</a>
-      </div>
-    </div>
-    <div class="num">03</div>
-  </div>
-    <div class="slide shade" data-dur="9000">
-    <img class="bgimg" src="survivor-poster.jpg" alt="" style="object-position:center 30%">
-    <video data-src="survivor-fragman.mp4" muted loop playsinline preload="none" poster="survivor-poster.jpg" style="object-position:center 30%"></video>
-    <div class="in px">
-      <div class="kick" data-tr="Aksiyon · Hayatta kalma · Yayında" data-en="Action · Survival · Out now">Aksiyon · Hayatta kalma · Yayında</div>
-      <h1 class="big" lang="en">Survivor<br>IDLE</h1>
-      <p data-tr="Tek parmakla hareket et, saldırılar otomatik. Canavar dalgalarına dayan, efsanevi silahları evrimleştir, dev bosslarla savaş." data-en="Move with one finger, attacks are automatic. Survive monster waves, evolve legendary weapons and fight giant bosses.">Tek parmakla hareket et, saldırılar otomatik. Canavar dalgalarına dayan, efsanevi silahları evrimleştir, dev bosslarla savaş.</p>
-      <div class="ap">
-        <img src="survivor.png" alt="Survivor IDLE">
-        <a class="b1" href="https://apps.apple.com/app/id6840057828" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a><button class="b2 play" data-video="survivor-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
-      </div>
-    </div>
-    <div class="num">04</div>
-  </div>
-    <div class="slide shade" data-dur="9000">
-    <img class="bgimg" src="popit-poster.jpg" alt="" style="object-position:center">
-    <video data-src="popit-fragman.mp4" muted loop playsinline preload="none" poster="popit-poster.jpg" style="object-position:center"></video>
-    <div class="in px">
-      <div class="kick" data-tr="Casual · Refleks · Yayında" data-en="Casual · Reflex · Out now">Casual · Refleks · Yayında</div>
-      <h1 class="big" lang="en">Pop<br>It!</h1>
-      <p data-tr="Mısırları patlat, kombo yap, rekorunu kır! Kısa molalar için birebir, rahatlatıcı bir refleks oyunu." data-en="Pop the corn, chain combos, beat your record! A relaxing reflex game perfect for short breaks.">Mısırları patlat, kombo yap, rekorunu kır! Kısa molalar için birebir, rahatlatıcı bir refleks oyunu.</p>
-      <div class="ap">
-        <img src="popit.png" alt="Pop It!">
-        <a class="b1" href="https://apps.apple.com/app/id6837253142" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a><a class="b1" href="https://play.google.com/store/apps/details?id=com.izeagames.popit" target="_blank" rel="noopener" data-tr="Google Play'den indir" data-en="Get it on Google Play">Google Play'den indir</a><button class="b2 play" data-video="popit-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
-      </div>
-    </div>
-    <div class="num">05</div>
-  </div>
-  <div class="dots px" id="dots"></div>
+<header class="w">
+<a class="logo d" href="/">IZEA Games</a>
+<nav aria-label="Menü"><a href="#oyunlar" data-en="Games">Oyunlar</a><a href="#fragmanlar" data-en="Trailers">Fragmanlar</a><a href="#iletisim" data-en="Contact">İletişim</a><button id="lang" aria-label="Switch to English">EN</button></nav>
 </header>
 
-<!-- GAMES (tabs) -->
-<section id="oyunlar">
-  <div class="sh px">
-    <div><div class="kick" data-tr="Portföy" data-en="Portfolio">Portföy</div><h2 class="big" data-tr="Oyunlarımız" data-en="Our Games">Oyunlarımız</h2></div>
-    <p data-tr="Bir oyun seç, detayları gör. Yayındaki oyunların hepsi ücretsiz." data-en="Pick a game to see the details. All released games are free.">Bir oyun seç, detayları gör. Yayındaki oyunların hepsi ücretsiz.</p>
-  </div>
+<main>
+<section class="w hero">
+<div class="lead"><h1 data-en="Every game is on this phone">Bütün oyunlar bu telefonda</h1>
+<p data-en="IZEA Games is an independent mobile game studio from Türkiye. The games are free and you don’t need an account.">IZEA Games, Türkiye’den bağımsız bir mobil oyun stüdyosu. Oyunlar ücretsiz, hesap açman gerekmez.</p></div>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-t="cihan"><img src="cihan.png" alt=""><div><b>Cihan Devleti</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="santiye"><img src="santiye.png" alt=""><div><b>Şantiye Holding</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="yetkili"><img src="yetkiliservis/icon.png" alt=""><div><b>Yetkili Servis</b><small class="y" data-tr="● YAKINDA" data-en="● COMING SOON">● YAKINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="hakem"><img src="hakem.png" alt=""><div><b>Hakem Heyeti</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="survivor"><img src="survivor.png" alt=""><div><b>Survivor IDLE</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="popit"><img src="popit.png" alt=""><div><b>Pop It!</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="tasty"><img src="https://play-lh.googleusercontent.com/m2zJ3Jjk9tBSCpqGKQzOmI1HIxXXHgd1YJjhm8SAtvrLC1ixi86HGuH_7hZ4p4f-JqWGrIFsuElGmZ49qo_-=w240-h240" alt=""><div><b>Tasty Tycoon</b><small data-tr="● YAYINDA" data-en="● LIVE">● YAYINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="toplu"><div class="gl">🚐</div><div><b>Toplu Taşıma</b><small class="y" data-tr="● YAKINDA" data-en="● COMING SOON">● YAKINDA</small></div></button>
-    <button class="tab" role="tab" aria-selected="false" data-t="maviavci"><div class="gl" style="background:#0a6fb8">🎣</div><div><b>Mavi Avcı</b><small class="y" data-tr="● ÇOK YAKINDA" data-en="● COMING VERY SOON">● ÇOK YAKINDA</small></div></button>
-  </div>
+<div class="phone" id="oyunlar"><div class="scr" aria-live="polite">
+<div class="home" id="home"><div class="d" data-en="What shall we play today?">Bugün ne oynuyoruz?</div><div class="apps" id="apps"></div><div class="tip" data-en="Tap an icon to open the game on the phone.">Bir simgeye dokun, oyun telefonda açılsın.</div></div>
+<div class="game" id="game" hidden></div>
+</div></div>
 
-  <div class="pane shade" id="survivor" role="tabpanel" style="background-image:url(survivor-poster.jpg);background-position:center 30%">
-    <div class="in px">
-      <div class="kick" data-tr="Aksiyon · Hayatta kalma" data-en="Action · Survival">Aksiyon · Hayatta kalma</div>
-      <h3 class="big"><span lang="en">Survivor IDLE</span><span class="pill" data-tr="YAYINDA" data-en="LIVE">YAYINDA</span></h3>
-      <p data-tr="Zombi, canavar ve bitki dalgalarına karşı hayatta kal. Seviye atladıkça yetenek seç, silahlarını birleştirip evrimleştir, her bölümün sonunda dev bossu devir." data-en="Survive waves of zombies, monsters and killer plants. Pick skills as you level up, combine and evolve your weapons, and take down a giant boss at the end of every chapter.">Zombi, canavar ve bitki dalgalarına karşı hayatta kal. Seviye atladıkça yetenek seç, silahlarını birleştirip evrimleştir, her bölümün sonunda dev bossu devir.</p>
-      <div class="facts"><span data-tr="Tek parmak" data-en="One finger">Tek parmak</span><span data-tr="Otomatik saldırı" data-en="Auto attack">Otomatik saldırı</span><span data-tr="Bosslar" data-en="Bosses">Bosslar</span><span data-tr="Evcil hayvanlar" data-en="Pets">Evcil hayvanlar</span></div>
-      <div class="ap">
-        <a class="b1" href="https://apps.apple.com/app/id6840057828" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
-        <button class="b2 play" data-video="survivor-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
-        <a class="b3" href="survivor/privacy.html" target="_blank" rel="noopener" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a>
-      </div>
-    </div>
-    <div class="num">01</div>
-  </div>
-
-  <div class="pane shade" id="santiye" role="tabpanel" style="background-image:url(santiye-poster.jpg)">
-    <div class="in px">
-      <div class="kick" data-tr="Tycoon · Strateji" data-en="Tycoon · Strategy">Tycoon · Strateji</div>
-      <h3 class="big">Şantiye<br>Holding<span class="pill" data-tr="YAYINDA" data-en="LIVE">YAYINDA</span></h3>
-      <div class="plc" hidden></div>
-      <p data-tr="Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, şehir şehir büyü, arkadaşlarınla ligde yarış." data-en="From a small contractor to a giant holding. Buy land, build, win tenders, expand city by city and compete with friends in leagues.">Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, şehir şehir büyü, arkadaşlarınla ligde yarış.</p>
-      <div class="facts"><span data-tr="İnşaat" data-en="Construction">İnşaat</span><span data-tr="İhaleler" data-en="Tenders">İhaleler</span><span data-tr="Şehirler" data-en="Cities">Şehirler</span><span data-tr="Ligler" data-en="Leagues">Ligler</span></div>
-      <div class="ap">
-        <a class="b1" href="https://apps.apple.com/app/id6837179395" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
-        <a class="b1" href="https://play.google.com/store/apps/details?id=com.izeagames.santiyeholding" target="_blank" rel="noopener" data-tr="Google Play'den indir" data-en="Get it on Google Play">Google Play'den indir</a>
-        <button class="b2 play" data-video="santiye-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
-        <a class="b3" href="/gizlilik/" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a>
-      </div>
-    </div>
-    <div class="num">02</div>
-  </div>
-
-  <div class="pane shade" id="yetkili" role="tabpanel" style="background-image:url(yetkiliservis/kapak.jpg);background-position:center">
-    <div class="in px">
-      <div class="kick" data-tr="Simülasyon · Tamir" data-en="Simulation · Car repair">Simülasyon · Tamir</div>
-      <h3 class="big">Yetkili<br>Servis<span class="pill" data-tr="YAKINDA" data-en="COMING SOON">YAKINDA</span></h3>
-      <p data-tr="Müşterilerin getirdiği arabaları kendi elinle onar: motoru sök, kaportayı düzelt, boya ve teslim et. Usta tut, şube aç, İstanbul'un 39 ilçesine yayıl." data-en="Repair the cars your customers bring in with your own hands: strip the engine, fix the body, paint and deliver. Hire mechanics, open branches and spread across Istanbul's 39 districts.">Müşterilerin getirdiği arabaları kendi elinle onar: motoru sök, kaportayı düzelt, boya ve teslim et. Usta tut, şube aç, İstanbul'un 39 ilçesine yayıl.</p>
-      <div class="facts"><span data-tr="Motor" data-en="Engine">Motor</span><span data-tr="Kaporta ve boya" data-en="Body and paint">Kaporta ve boya</span><span data-tr="Elektrik" data-en="Electrics">Elektrik</span><span data-tr="Şubeler" data-en="Branches">Şubeler</span></div>
-      <div class="ap">
-        <a class="b1" href="https://apps.apple.com/app/id6846486047" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
-        <a class="b1" href="https://play.google.com/store/apps/details?id=com.izeagames.hurdausta" target="_blank" rel="noopener" data-tr="Google Play'den indir" data-en="Get it on Google Play">Google Play'den indir</a>
-        <a class="b3" href="yetkiliservis/privacy.html" target="_blank" rel="noopener" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a>
-      </div>
-    </div>
-    <div class="num">09</div>
-  </div>
-
-  <div class="pane shade" id="popit" role="tabpanel" style="background-image:url(popit-poster.jpg)">
-    <div class="in px">
-      <div class="kick" data-tr="Casual · Refleks" data-en="Casual · Reflex">Casual · Refleks</div>
-      <h3 class="big"><span lang="en">Pop It!</span><span class="pill" data-tr="YAYINDA" data-en="LIVE">YAYINDA</span></h3>
-      <p data-tr="Mısırları patlat, kombo yap, rekorunu kır! Kısa molalar için birebir, rahatlatıcı bir refleks oyunu." data-en="Pop the corn, chain combos, beat your record! A relaxing reflex game perfect for short breaks.">Mısırları patlat, kombo yap, rekorunu kır! Kısa molalar için birebir, rahatlatıcı bir refleks oyunu.</p>
-      <div class="facts"><span data-tr="Kısa oyunlar" data-en="Quick rounds">Kısa oyunlar</span><span data-tr="Kombolar" data-en="Combos">Kombolar</span><span data-tr="Rekor avı" data-en="High scores">Rekor avı</span></div>
-      <div class="ap">
-        <a class="b1" href="https://apps.apple.com/app/id6837253142" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
-        <a class="b1" href="https://play.google.com/store/apps/details?id=com.izeagames.popit" target="_blank" rel="noopener" data-tr="Google Play'den indir" data-en="Get it on Google Play">Google Play'den indir</a>
-        <button class="b2 play" data-video="popit-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
-        <a class="b3" href="https://claude.ai/artifact/5NsQ3sZs3U3DsndPcQ22NC" target="_blank" rel="noopener" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a>
-      </div>
-    </div>
-    <div class="num">03</div>
-  </div>
-
-  <div class="pane shade" id="tasty" role="tabpanel" style="background-image:url(https://play-lh.googleusercontent.com/bOi770mzgO0APj3FiQOVRakYenGDPUpAvzW1ttHkXVKg8_1jbGp8cMP94_78_VfMP_10MPuekPEb_7U10UcDQn4=w1920)">
-    <div class="in px">
-      <div class="kick" data-tr="Simülasyon · Idle tycoon" data-en="Simulation · Idle tycoon">Simülasyon · Idle tycoon</div>
-      <h3 class="big"><span lang="en">Tasty Tycoon</span><span class="pill" data-tr="YAYINDA" data-en="LIVE">YAYINDA</span></h3>
-      <p data-tr="Küçük bir çay simit dükkânından restoran zincirine! Şehir şehir lezzet turuna çık, mutfağını geliştir, ekibini büyüt; sen yokken de dükkân kazanmaya devam etsin." data-en="From a tiny tea and simit shop to a restaurant chain! Take a food tour city by city, upgrade your kitchen, grow your team, and keep earning while you are away.">Küçük bir çay simit dükkânından restoran zincirine! Şehir şehir lezzet turuna çık, mutfağını geliştir, ekibini büyüt; sen yokken de dükkân kazanmaya devam etsin.</p>
-      <div class="facts"><span data-tr="Restoran" data-en="Restaurant">Restoran</span><span data-tr="Lezzet turu" data-en="Food tour">Lezzet turu</span><span data-tr="Klanlar" data-en="Clans">Klanlar</span><span data-tr="Evcil hayvanlar" data-en="Pets">Evcil hayvanlar</span></div>
-      <div class="ap">
-        <a class="b1" href="https://play.google.com/store/apps/details?id=com.izeagames.tastytycoon" target="_blank" rel="noopener" data-tr="Google Play'den indir" data-en="Get it on Google Play">Google Play'den indir</a>
-        <a class="b3" href="https://claude.ai/artifact/Fhg56tbjAwzE3gjVswHZjt" target="_blank" rel="noopener" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a>
-      </div>
-    </div>
-    <div class="num">04</div>
-  </div>
-
-  <div class="pane shade on" id="cihan" role="tabpanel" style="background-image:url(cihan-poster.jpg);background-position:center 40%">
-    <div class="in px">
-      <div class="kick" data-tr="Strateji · Ülke yönetimi" data-en="Strategy · Nation management">Strateji · Ülke yönetimi</div>
-      <h3 class="big"><span>Cihan Devleti</span><span class="pill" data-tr="YAYINDA" data-en="LIVE">YAYINDA</span></h3>
-      <p data-tr="Stüdyomuzun bugüne kadarki en büyük projesi! Partini kur, seçimi kazan, Türkiye'yi yönet ve tüm dünyaya açıl. Diplomasi, ittifaklar, ordu, ekonomi ve afetler; her kararın ülkenin kaderini belirler." data-en="Our studio's biggest project yet! Found your party, win the election, govern Türkiye and expand across the world. Diplomacy, alliances, army, economy and disasters — every decision shapes your nation's fate.">Stüdyomuzun bugüne kadarki en büyük projesi! Partini kur, seçimi kazan, Türkiye'yi yönet ve tüm dünyaya açıl. Diplomasi, ittifaklar, ordu, ekonomi ve afetler; her kararın ülkenin kaderini belirler.</p>
-      <div class="facts"><span data-tr="Diplomasi" data-en="Diplomacy">Diplomasi</span><span data-tr="Ekonomi" data-en="Economy">Ekonomi</span><span data-tr="Ordu" data-en="Army">Ordu</span><span data-tr="Seçimler" data-en="Elections">Seçimler</span></div>
-      <div class="ap">
-        <a class="b1" href="https://apps.apple.com/app/id6840445434" target="_blank" rel="noopener" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</a>
-        <button class="b2 play" data-video="cihan-fragman.mp4" data-tr="Fragmanı izle" data-en="Watch trailer">Fragmanı izle</button>
-        <a class="b3" href="cihan/privacy.html" target="_blank" rel="noopener" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a></div>
-    </div>
-    <div class="num">05</div>
-  </div>
-
-  <div class="pane shade" id="hakem" role="tabpanel" style="background-image:url(hakem-poster.jpg);background-position:center 30%">
-    <div class="in px">
-      <div class="kick" data-tr="Simülasyon · Karar verme" data-en="Simulation · Decision making">Simülasyon · Karar verme</div>
-      <h3 class="big"><span>Hakem Heyeti</span><span class="pill" data-tr="YAYINDA" data-en="LIVE">YAYINDA</span></h3>
-      <p data-tr="Tüketici hakem heyetinin başkanı sensin! Gramajı eksik dönerden yeşile dönen saça yüzlerce dosya masanda. Delilleri incele, belgelerdeki tarihleri eşleştir, kurula danış ve mührü bas. Doğru kararlarla mahalle heyetinden Cihan Hakem Heyeti'ne yüksel." data-en="You chair the consumer arbitration committee! Hundreds of cases land on your desk, from short-weighted kebabs to hair dyed green. Examine evidence, match the dates across documents, consult the committee and bring down the stamp. Make fair calls and rise from a neighbourhood committee to the top.">Tüketici hakem heyetinin başkanı sensin! Gramajı eksik dönerden yeşile dönen saça yüzlerce dosya masanda. Delilleri incele, belgelerdeki tarihleri eşleştir, kurula danış ve mührü bas. Doğru kararlarla mahalle heyetinden Cihan Hakem Heyeti'ne yüksel.</p>
-      <div class="facts"><span data-tr="Dava dosyaları" data-en="Case files">Dava dosyaları</span><span data-tr="Tarih eşleştirme" data-en="Date matching">Tarih eşleştirme</span><span data-tr="Kurul istişaresi" data-en="Committee votes">Kurul istişaresi</span><span data-tr="Mühür" data-en="The stamp">Mühür</span></div>
-      <div class="ap">
-        <a class="b2" href="https://drive.google.com/file/d/1Sa7CZ_YHRq_AGuhB_mSuZAmlJlMBGomu/view" target="_blank" rel="noopener" data-tr="Oynanış videosu" data-en="Gameplay video">Oynanış videosu</a>
-        <a class="b3" href="hakem/privacy.html" target="_blank" rel="noopener" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a></div>
-    </div>
-    <div class="num">06</div>
-  </div>
-
-  <div class="pane cihan toplu" id="toplu" role="tabpanel">
-    <div class="globe">🚐</div>
-    <div class="in px">
-      <span class="pill y" data-tr="YAKINDA" data-en="COMING SOON">YAKINDA</span>
-      <h3 class="big" data-tr="Toplu<br>Taşıma" data-en="Toplu<br>Taşıma">Toplu<br>Taşıma</h3>
-      <p data-tr="Borç harç bir dolmuş hattı aldın, şimdi direksiyon sende! İstanbul'un ilçelerine hat aç, şoför tut, araçlarını yenile, çevirmelere ve trafiğe karşı işini büyüt; sonunda ofisinden koca bir taşımacılık imparatorluğu yönet." data-en="You scraped together the money for a minibus line, now the wheel is yours! Open lines across Istanbul, hire drivers, upgrade your vehicles, survive police checks and traffic, then run a whole transit empire from your office.">Borç harç bir dolmuş hattı aldın, şimdi direksiyon sende! İstanbul'un ilçelerine hat aç, şoför tut, araçlarını yenile, çevirmelere ve trafiğe karşı işini büyüt; sonunda ofisinden koca bir taşımacılık imparatorluğu yönet.</p>
-      <div class="facts"><span data-tr="Simülasyon" data-en="Simulation">Simülasyon</span><span data-tr="Dolmuş hatları" data-en="Minibus lines">Dolmuş hatları</span><span data-tr="Filo yönetimi" data-en="Fleet management">Filo yönetimi</span><span data-tr="İstanbul" data-en="Istanbul">İstanbul</span></div>
-    </div>
-    <div class="num">07</div>
-  </div>
-  <div class="pane cihan mavi" id="maviavci" role="tabpanel">
-    <div class="globe">🎣</div>
-    <div class="in px">
-      <span class="pill y" data-tr="ÇOK YAKINDA" data-en="COMING VERY SOON">ÇOK YAKINDA</span>
-      <h3 class="big">Mavi<br>Avcı</h3>
-      <p data-tr="Bir olta, bir kova ve büyük hayaller! Balık tut, sat, kazandığınla oltanı ve tekneni büyüt; kendi tezgâhından dükkâna ve balık restoranlarına uzanan işini kur." data-en="One rod, one bucket and big dreams! Catch fish, sell them, upgrade your rod and boat, and grow from your own stall to shops and fish restaurants.">Bir olta, bir kova ve büyük hayaller! Balık tut, sat, kazandığınla oltanı ve tekneni büyüt; kendi tezgâhından dükkâna ve balık restoranlarına uzanan işini kur.</p>
-      <div class="facts"><span data-tr="Balık tutma" data-en="Fishing">Balık tutma</span><span data-tr="Tekneler" data-en="Boats">Tekneler</span><span data-tr="Dükkân" data-en="Shop">Dükkân</span><span data-tr="Tycoon" data-en="Tycoon">Tycoon</span></div>
-    </div>
-    <div class="num">08</div>
-  </div>
+<div class="tr" id="fragmanlar"><h2 data-en="Trailers">Fragmanlar</h2><div id="tr"></div></div>
 </section>
 
-<!-- TRAILERS -->
-<section id="fragmanlar">
-  <div class="sh px"><div><div class="kick" data-tr="İzle" data-en="Watch">İzle</div><h2 class="big" data-tr="Fragmanlar" data-en="Trailers">Fragmanlar</h2></div></div>
-  <div class="strip">
-    <button data-video="survivor-fragman.mp4" style="background-image:url(survivor-poster.jpg);background-position:center 30%"><i>▶</i><span lang="en">Survivor IDLE</span></button>
-    <button data-video="santiye-fragman.mp4" style="background-image:url(santiye-poster.jpg)"><i>▶</i><span>Şantiye Holding</span></button>
-    <button data-video="popit-fragman.mp4" style="background-image:url(popit-poster.jpg)"><i>▶</i><span lang="en">Pop It!</span></button>
-    <button data-video="cihan-fragman.mp4" style="background-image:url(cihan-poster.jpg)"><i>▶</i><span>Cihan Devleti</span></button>
-  </div>
-</section>
+<section class="more"><div class="w"><h2 data-en="A closer look">Biraz daha yakından</h2>
+<div class="g">
+<button class="d" data-g="servis" style="grid-column:1/8"><img src="site/servis_f.webp" alt="" loading="lazy">Yetkili Servis</button>
+<button class="d" data-g="hakem" style="grid-column:8/13"><img src="site/i_hakem.webp" alt="" loading="lazy" style="object-position:center 20%">Hakem Heyeti</button>
+<button class="d s" data-g="mavi" style="grid-column:1/6"><img src="site/mavi.svg" alt="" loading="lazy" style="object-position:center 55%"><span data-en="Mavi Avcı, very soon">Mavi Avcı, çok yakında</span></button>
+<button class="d s" data-g="toplu" style="grid-column:6/13"><img src="site/toplu.svg" alt="" loading="lazy" style="object-position:center 78%"><span data-en="Toplu Taşıma, coming soon">Toplu Taşıma, yakında</span></button>
+</div></div></section>
+</main>
 
-<div class="vals">
-  <div><b data-tr="⚡ Hızlı başla" data-en="⚡ Jump right in">⚡ Hızlı başla</b><span data-tr="Uzun eğitimler yok, açar açmaz oynarsın." data-en="No long tutorials — open and play.">Uzun eğitimler yok, açar açmaz oynarsın.</span></div>
-  <div><b data-tr="🔒 Gizliliğe saygı" data-en="🔒 Privacy first">🔒 Gizliliğe saygı</b><span data-tr="Hesap zorunlu değil, verin sende kalır." data-en="No account required, your data stays yours.">Hesap zorunlu değil, verin sende kalır.</span></div>
-  <div><b data-tr="🇹🇷 Türkiye'den" data-en="🇹🇷 Made in Türkiye">🇹🇷 Türkiye'den</b><span data-tr="Türkçe ve İngilizce, yerel tatlarla." data-en="Turkish & English, with a local flavor.">Türkçe ve İngilizce, yerel tatlarla.</span></div>
-</div>
+<section class="end" id="iletisim"><div class="w"><h2 data-en="Write to us, we’ll reply">Mesaj at, cevaplayalım</h2>
+<p data-en="For support, feedback or partnerships, write and we’ll get back to you as soon as we can.">Destek, öneri veya iş birliği için yaz, en kısa sürede dönelim.</p>
+<a class="mail d" href="mailto:destek@izeagames.com">destek@izeagames.com</a>
+<footer><div>© 2026 IZEA Games, Türkiye</div><span><a href="/gizlilik/" data-en="Privacy Policy">Gizlilik Politikası</a><a href="/destek/" data-en="Support">Destek</a></span></footer></div></section>
 
-<section class="contact" id="iletisim">
-  <div class="kick" data-tr="İletişim" data-en="Contact">İletişim</div>
-  <h2 class="big" data-tr="Bize ulaş" data-en="Get in touch">Bize ulaş</h2>
-  <p data-tr="Destek, öneri veya iş birliği için yaz, en kısa sürede dönelim." data-en="Write to us for support, feedback or partnerships.">Destek, öneri veya iş birliği için yaz, en kısa sürede dönelim.</p>
-  <a class="b1" href="mailto:destek@izeagames.com">destek@izeagames.com</a>
-</section>
-
-<footer>
-  <span>© 2026 IZEA Games · Türkiye</span>
-  <span><a href="/gizlilik/" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a> · <a href="/destek/" data-tr="Destek" data-en="Support">Destek</a></span>
-</footer>
-
-<div class="modal" id="modal"><button class="x" aria-label="Kapat">×</button><video id="mv" controls playsinline></video></div>
+<dialog id="dlg" aria-label="Fragman"><button id="x" data-en="Close">Kapat</button><video id="mv" controls playsinline></video></dialog>
 
 <script>
 (function(){
-  // language
-  var l=(navigator.language||'tr').slice(0,2)==='tr'?'tr':'en';
-  try{var s=localStorage.getItem('lang');if(s)l=s;}catch(e){}
-  var b=document.getElementById('lang');
-  function set(x){l=x;document.documentElement.lang=x;
-    document.querySelectorAll('[data-'+x+']').forEach(function(e){e.innerHTML=e.getAttribute('data-'+x);});
-    b.textContent=x==='tr'?'EN':'TR';try{localStorage.setItem('lang',x);}catch(e){}}
-  b.onclick=function(){set(l==='tr'?'en':'tr');};
-  set(l);
-
-  // nav background on scroll
-  var nav=document.getElementById('nav');
-  function ns(){nav.classList.toggle('solid',window.scrollY>40);}
-  window.addEventListener('scroll',ns,{passive:true});ns();
-
-  // tabs
-  var tabs=[].slice.call(document.querySelectorAll('.tab'));
-  function show(id,scroll){
-    if(!document.getElementById(id))return;
-    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===id?'true':'false');});
-    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id===id);});
-    var act=document.querySelector('.tab[data-t="'+id+'"]');if(act&&act.scrollIntoView&&window.innerWidth<800)act.scrollIntoView({block:'nearest',inline:'center'});
-    if(scroll)document.getElementById('oyunlar').scrollIntoView();
-  }
-  tabs.forEach(function(t){t.onclick=function(){show(t.dataset.t);try{history.replaceState(null,'','#'+t.dataset.t);}catch(e){}};});
-  var h=location.hash.slice(1);if(['survivor','santiye','popit','tasty','cihan','hakem','toplu','maviavci'].indexOf(h)>-1)show(h,true);
-
-  var m=document.getElementById('modal');
-  // hero slideshow
-  (function(){
-    var hero=document.getElementById('hero'),sl=[].slice.call(hero.querySelectorAll('.slide')),dw=document.getElementById('dots'),i=0,t=null,ds=[];
-    var names=['Cihan Devleti','Şantiye Holding','Hakem Heyeti','Survivor IDLE','Pop It!'],langs=['tr','tr','tr','en','en'];
-    sl.forEach(function(s,k){var d=document.createElement('button');d.type='button';d.setAttribute('aria-label',names[k]||('0'+(k+1)));
-      d.innerHTML='<span lang="'+(langs[k]||'en')+'">'+('0'+(k+1))+' · '+(names[k]||'')+'</span><i></i>';d.onclick=function(){go(k,true);};dw.appendChild(d);ds.push(d);});
-    function vid(s,play){var v=s.querySelector('video');if(!v)return;
-      if(play){if(!v.getAttribute('src')&&v.dataset.src)v.src=v.dataset.src;try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
-      else v.pause();}
-    function go(k){i=(k+sl.length)%sl.length;
-      sl.forEach(function(s,n){s.classList.toggle('on',n===i);vid(s,n===i);});
-      ds.forEach(function(d,n){d.classList.remove('on');void d.offsetWidth;if(n===i)d.classList.add('on');});
-      var dur=+sl[i].dataset.dur||9000;dw.style.setProperty('--dur',dur+'ms');
-      clearTimeout(t);t=setTimeout(next,dur);}
-    function next(){if(document.hidden||m.classList.contains('on')){t=setTimeout(next,1500);return;}go(i+1);}
-    // swipe on phones
-    var x0=null;hero.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
-    hero.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)go(i+(dx<0?1:-1));},{passive:true});
-    go(0);
-  })();
-
-  // trailer modal
-  var mv=document.getElementById('mv');
-  document.querySelectorAll('[data-video]').forEach(function(el){el.addEventListener('click',function(){mv.src=el.dataset.video;m.classList.add('on');mv.play().catch(function(){});});});
-  function close(){mv.pause();mv.removeAttribute('src');mv.load();m.classList.remove('on');}
-  m.querySelector('.x').onclick=close;m.onclick=function(e){if(e.target===m)close();};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
-})();
-</script>
-<script>
+var AS='https://apps.apple.com/app/id',GP='https://play.google.com/store/apps/details?id=com.izeagames.',LH='https://play-lh.googleusercontent.com/';
+var G=[
+{id:'cihan',n:'Cihan Devleti',i:'site/i_cihan.webp',a:'site/cihan_map.webp',p:'52% center',bg:'#B5121B',c:'#fff',s:1,ap:'6840445434',v:'cihan-fragman.mp4',pv:'cihan/privacy.html',tr:'Partini kur, seçimi kazan, Türkiye’yi yönet ve tüm dünyaya açıl. Her kararın ülkenin kaderini belirler.',en:'Found your party, win the election, govern Türkiye and expand across the world. Every decision shapes your nation’s fate.'},
+{id:'santiye',n:'Şantiye Holding',i:'site/i_santiye.webp',a:'site/santiye_f.webp',p:'center',bg:'#F7931E',c:'#1C1206',s:1,ap:'6837179395',gp:'santiyeholding',v:'santiye-fragman.mp4',pv:'/gizlilik/',tr:'Küçük bir müteahhitten dev bir holdinge. Arsa al, bina dik, ihaleleri kazan, arkadaşlarınla ligde yarış.',en:'From a small contractor to a giant holding. Buy land, build, win tenders and compete with friends in leagues.'},
+{id:'servis',n:'Yetkili Servis',i:'site/i_servis.webp',a:'site/servis_f.webp',p:'52% center',bg:'#0C4A57',c:'#fff',s:1,ap:'6846486047',gp:'hurdausta',pv:'yetkiliservis/privacy.html',tr:'Motoru sök, kaportayı düzelt, boya ve teslim et. Usta tut, şube aç, İstanbul’un 39 ilçesine yayıl.',en:'Strip the engine, fix the body, paint and deliver. Hire mechanics, open branches and spread across Istanbul’s 39 districts.'},
+{id:'survivor',n:'Survivor IDLE',i:'site/i_survivor.webp',a:'site/survivor_f.webp',p:'center 24%',bg:'#6A1FB5',c:'#fff',s:1,ap:'6840057828',v:'survivor-fragman.mp4',pv:'survivor/privacy.html',tr:'Tek parmakla hareket et, saldırılar otomatik. Canavar dalgalarına dayan, dev bosslarla savaş.',en:'Move with one finger, attacks are automatic. Survive monster waves and fight giant bosses.'},
+{id:'popit',n:'Pop It!',i:'site/i_popit.webp',a:'site/popit_f.webp',p:'center',bg:'#FFC928',c:'#2A1400',s:1,ap:'6837253142',gp:'popit',v:'popit-fragman.mp4',pv:'https://claude.ai/artifact/5NsQ3sZs3U3DsndPcQ22NC',tr:'Mısırları patlat, kombo yap, rekorunu kır. Kısa molalar için birebir bir refleks oyunu.',en:'Pop the corn, chain combos, beat your record. A relaxing reflex game perfect for short breaks.'},
+{id:'hakem',n:'Hakem Heyeti',i:'site/i_hakem.webp',a:'site/i_hakem.webp',p:'center 20%',bg:'#232B52',c:'#fff',s:1,o:'https://drive.google.com/file/d/1Sa7CZ_YHRq_AGuhB_mSuZAmlJlMBGomu/view',pv:'hakem/privacy.html',tr:'Heyetin başkanı sensin. Delilleri incele, tarihleri eşleştir, kurula danış ve mührü bas.',en:'You chair the consumer arbitration committee. Examine evidence, match the dates, consult the committee and bring down the stamp.'},
+{id:'tasty',n:'Tasty Tycoon',i:LH+'m2zJ3Jjk9tBSCpqGKQzOmI1HIxXXHgd1YJjhm8SAtvrLC1ixi86HGuH_7hZ4p4f-JqWGrIFsuElGmZ49qo_-=w240-h240',a:LH+'bOi770mzgO0APj3FiQOVRakYenGDPUpAvzW1ttHkXVKg8_1jbGp8cMP94_78_VfMP_10MPuekPEb_7U10UcDQn4=w1280',p:'center',bg:'#FF7A5C',c:'#2B0A03',s:1,gp:'tastytycoon',pv:'https://claude.ai/artifact/Fhg56tbjAwzE3gjVswHZjt',tr:'Küçük bir çay simit dükkânından restoran zincirine. Şehir şehir lezzet turuna çık, mutfağını geliştir.',en:'From a tiny tea and simit shop to a restaurant chain. Take a food tour city by city and upgrade your kitchen.'},
+{id:'toplu',n:'Toplu Taşıma',i:'site/toplu.svg',a:'site/toplu.svg',p:'center 75%',bg:'#1F9FB0',c:'#04252A',s:2,tr:'Borç harç bir dolmuş hattı aldın, şimdi direksiyon sende. Şoför tut, araçlarını yenile, filonu büyüt.',en:'You scraped together the money for a minibus line, now the wheel is yours. Hire drivers, upgrade your vehicles, grow your fleet.'},
+{id:'mavi',n:'Mavi Avcı',i:'site/mavi.svg',a:'site/mavi.svg',p:'center 55%',bg:'#0B6FB0',c:'#fff',s:3,tr:'Bir olta, bir kova ve büyük hayaller. Balık tut, sat, tekneni büyüt; tezgâhtan balık restoranına uzan.',en:'One rod, one bucket and big dreams. Catch fish, sell them, upgrade your boat and grow from a stall to fish restaurants.'}
+];
+var T={tr:{s:['','Yayında, ücretsiz','Yakında','Çok yakında'],as:'App Store',gp:'Google Play',v:'Fragmanı izle',o:'Oynanış videosu',pv:'Gizlilik',b:'Ana ekrana dön',p:' oyuncu'},
+en:{s:['','Out now, free','Coming soon','Coming very soon'],as:'App Store',gp:'Google Play',v:'Watch trailer',o:'Gameplay video',pv:'Privacy',b:'Back to home screen',p:' players'}};
+var $=function(i){return document.getElementById(i)},L='tr',open=null,last=null,players='';
+var home=$('home'),game=$('game'),apps=$('apps'),dlg=$('dlg'),mv=$('mv');
+function el(t,o,k){var e=document.createElement(t);for(var x in o)e[x]=o[x];(k||[]).forEach(function(c){c&&e.appendChild(c)});return e}
+function pic(g,k){var m=el('img',{alt:'',src:g[k]});if(g.id==='tasty')m.onerror=function(){m.onerror=null;m.src='site/tasty.svg'};m.style.objectPosition=k==='a'?g.p:'';return m}
+G.forEach(function(g){var b=el('button',{type:'button'},[pic(g,'i'),el('span',{textContent:g.n})]);b.onclick=function(){last=b;show(g)};apps.appendChild(b);
+ if(g.v){var th=el('span',{className:'th'},[pic(g,'a')]);th.insertAdjacentHTML('beforeend','<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#fff"/><path d="M13 9.5l12 7.5-12 7.5z" fill="#3A0F2E"/></svg>');
+  var t=el('button',{type:'button'},[th,el('span',{textContent:g.n})]);t.onclick=function(){play(g.v)};$('tr').appendChild(t)}});
+function link(u,t){var a=el('a',{href:u,textContent:t});if(/^http/.test(u)){a.target='_blank';a.rel='noopener'}return a}
+function draw(){var g=open,t=T[L];if(!g)return;game.textContent='';game.style.background=g.bg;game.style.color=g.c;
+ var bt=el('div',{className:'bt'});if(g.ap)bt.appendChild(link(AS+g.ap,t.as));if(g.gp)bt.appendChild(link(GP+g.gp,t.gp));if(g.o)bt.appendChild(link(g.o,t.o));
+ if(g.v)bt.appendChild(el('button',{type:'button',textContent:t.v,onclick:function(){play(g.v)}}));
+ var pv=g.pv&&link(g.pv,t.pv);if(pv)pv.className='pv';
+ game.appendChild(pic(g,'a'));game.appendChild(el('div',{className:'in'},[el('h2',{textContent:g.n}),el('div',{className:'st',textContent:t.s[g.s]+(g.id==='santiye'&&players?', '+players+t.p:'')}),el('p',{textContent:g[L]}),bt.childNodes.length?bt:null,pv,el('button',{type:'button',className:'back',textContent:t.b,onclick:close})]))}
+function show(g){open=g;home.hidden=true;game.hidden=false;draw();game.scrollTop=0;game.querySelector('.back').focus({preventScroll:true})}
+function close(){open=null;game.hidden=true;home.hidden=false;if(last)last.focus({preventScroll:true})}
+document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){last=null;show(G.filter(function(g){return g.id===b.dataset.g})[0]);$('oyunlar').scrollIntoView({block:'center'})}});
+function play(v){mv.src=v;dlg.showModal();var p=mv.play();if(p)p.catch(function(){})}
+dlg.addEventListener('close',function(){mv.pause();mv.removeAttribute('src');mv.load()});
+$('x').onclick=function(){dlg.close()};dlg.onclick=function(e){if(e.target===dlg)dlg.close()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open&&!dlg.open)close()});
+function lang(x,save){L=x;document.documentElement.lang=x;document.querySelectorAll('[data-en]').forEach(function(e){if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=e.dataset[x]});
+ $('lang').textContent=x==='tr'?'EN':'TR';$('lang').setAttribute('aria-label',x==='tr'?'Switch to English':'Türkçeye geç');document.title=x==='tr'?'IZEA Games — Mobil Oyunlar':'IZEA Games — Mobile Games';draw();if(save)try{localStorage.setItem('lang',x)}catch(e){}}
+$('lang').onclick=function(){lang(L==='tr'?'en':'tr',1)};
+var s=(navigator.language||'tr').slice(0,2)==='tr'?'tr':'en';try{s=localStorage.getItem('lang')||s}catch(e){}lang(s==='en'?'en':'tr');
 /* Şantiye Holding oyuncu sayısı: panelden girilir (config/live.siteOyuncu) */
-(function(){
-  fetch('https://firestore.googleapis.com/v1/projects/santiye-holding/databases/(default)/documents/config/live?key=AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4&mask.fieldPaths=siteOyuncu')
-  .then(function(r){return r.json();}).then(function(j){
-    var v=j&&j.fields&&j.fields.siteOyuncu&&j.fields.siteOyuncu.stringValue; if(!v) return;
-    v=String(v).replace(/[<>&"]/g,'');
-    document.querySelectorAll('.plc').forEach(function(e){
-      var tr='<i></i>'+v+' oyuncu', en='<i></i>'+v+' players';
-      e.setAttribute('data-tr',tr); e.setAttribute('data-en',en);
-      e.innerHTML=document.documentElement.lang==='en'?en:tr; e.hidden=false;
-    });
-  }).catch(function(){});
+fetch('https://firestore.googleapis.com/v1/projects/santiye-holding/databases/(default)/documents/config/live?key=AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4&mask.fieldPaths=siteOyuncu').then(function(r){return r.json()}).then(function(j){players=(j&&j.fields&&j.fields.siteOyuncu&&j.fields.siteOyuncu.stringValue)||'';draw()}).catch(function(){});
 })();
 </script>
 </body>
