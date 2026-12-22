@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Görüşünü Yaz, Madalyayı Kap</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1422;color:#e9eff8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(120% 90% at 20% 0,#1b3157 0,#0b1422 60%)}
+.w{min-height:100%;max-width:900px;margin:0 auto;display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:20px;align-content:center;align-items:start;padding:14px max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+h1{margin:0 0 8px;font-size:23px;line-height:1.15;color:#f6d77a}
+p{margin:0 0 10px;font-size:14px;line-height:1.45;color:#c3cfdf}
+.md{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#12203a;border:1px solid #e9b94955;font-size:13.5px;line-height:1.35}.md b{color:#f6d77a}.md i{font-style:normal;font-size:26px}
+textarea{display:block;width:100%;height:112px;resize:none;padding:11px 12px;border-radius:12px;border:1px solid #ffffff2e;background:#081321;color:#fff;font-family:inherit;font-size:16px;line-height:1.4;outline:0}
+textarea:focus{border-color:#f3cf6a}textarea::placeholder{color:#8496ae}
+.r{display:flex;justify-content:space-between;gap:12px;margin:5px 2px 9px;font-size:12.5px;color:#a9b7ca;min-height:17px}.r .er{color:#ff9d94}
+.k{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+.k button{min-height:36px;padding:0 13px;border-radius:18px;border:1px solid #ffffff2e;background:#12203a;color:#dbe4f0;font-family:inherit;font-weight:600;font-size:13.5px}
+.k button[aria-pressed=true]{background:#f3cf6a;border-color:#f3cf6a;color:#2a1a00}
+.b{display:flex;gap:10px}.b button{min-height:46px;border:0;border-radius:12px;font-family:inherit;font-weight:800;font-size:16px}
+#go{flex:1;background:linear-gradient(180deg,#f3cf6a,#c98f1d);color:#2a1a00}#go:disabled{filter:grayscale(.7);opacity:.55}
+.cl{padding:0 20px;background:#22324f;color:#e9eff8}
+.ok{grid-column:1/-1;text-align:center;max-width:460px;margin:auto}.ok .e{font-size:58px;line-height:1.1}.ok .cl{min-height:46px;border:0;border-radius:12px;font-family:inherit;font-weight:800;font-size:16px;margin-top:6px}
+[hidden]{display:none!important}
+@media (max-width:520px){.w{grid-template-columns:1fr;gap:12px}}
+@media (max-width:720px) and (min-width:521px){.w{grid-template-columns:200px minmax(0,1fr);gap:16px}.k button{padding:0 11px;font-size:13px}}
+@media (max-height:430px){h1{font-size:20px}p{font-size:13px}textarea{height:92px}}
+</style></head><body>
+<div class="w" id="F">
+ <div><h1>Görüşünü yaz, madalyayı kap</h1><p>Beğendiğini de beğenmediğini de yaz. Hepsini okuyoruz, ödül görüşün olumlu ya da olumsuz olmasına bağlı değil.</p>
+  <div class="md"><i>🎖️</i><span><b id="A">Madalya hemen senin</b><br>Gönderince en geç 1,5 dakika içinde hesabına gelir. Her oyuncu bir kez alır.</span></div></div>
+ <form id="form"><textarea id="T" maxlength="600" aria-label="Görüşün" placeholder="Neyi beğendin? Neyi düzeltelim?"></textarea>
+  <div class="r"><span id="M" role="status">En az 20 harf</span><span id="N">0/600</span></div>
+  <div class="k" id="K" role="group" aria-label="Konu"></div>
+  <div class="b"><button type="button" class="cl" id="X">Kapat</button><button id="go" disabled>Gönder</button></div></form>
+</div>
+<div class="w" id="S" hidden><div class="ok"><div class="e" id="SE">🎖️</div><h1 id="SH"></h1><p id="SP"></p><button type="button" class="cl" id="Y">Oyuna dön</button></div></div>
+<script>
+(() => {
+'use strict';
+// Oyun içi görüş etkinliği. Görüş ile madalya hediyesi TEK işlemde yazılır; sunucu kuralı (cgorus/gifts) hesap başına
+// bir kez izin verir, oyun da aynı hediye numarasını ikinci kez almaz (G.giftGot). Oyuna "katıldı" denmez, yoksa bitişte ikinci ödül çıkar.
+const KEY = 'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', PRJ = 'santiye-holding', NOT = 'Görüşün için teşekkürler!';
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), TEST = Q.get('deneme') === '1', IN = window.parent !== window;
+const LS = { g: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, s: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+let st = null, konu = '', busy = false, rid = 0; const wait = {};
+try { st = JSON.parse(decodeURIComponent((location.hash.match(/ev=([^&]*)/) || [])[1] || 'null')); } catch (e) { }
+addEventListener('message', ev => { if (ev.source !== window.parent) return; const m = ev.data; if (!m || m.evapi !== 1) return; if (m.state) { st = m.state; } if (m.rid && wait[m.rid]) { wait[m.rid](m); delete wait[m.rid]; } });
+const send = m => window.parent.postMessage(Object.assign({ evapi: 1 }, m), '*');
+const call = (fn, ...args) => new Promise((ok, no) => { const r = ++rid; wait[r] = m => m.ok ? ok(m.res) : no(new Error(m.err || 'oyun')); send({ fn, args, rid: r }); setTimeout(() => { if (wait[r]) { delete wait[r]; no(new Error('zaman')); } }, 9000); });
+if (IN) send({ hello: 1 });
+let C = null; const DONE = () => 'gorus_ok_' + C.id;
+['Savaş', 'Ekonomi', 'Zaman hızı', 'Etkinlikler', 'Hata bildirimi', 'Diğer'].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { konu = konu === n ? '' : n; [...$('K').children].forEach(x => x.setAttribute('aria-pressed', String(x.textContent === konu))); }; $('K').append(b); });
+const txt = () => $('T').value.replace(/\s+/g, ' ').trim();
+function sorun() { const t = txt(), h = (t.match(/\p{L}/gu) || []), w = new Set(t.toLocaleLowerCase('tr').split(' ').filter(x => /\p{L}{2,}/u.test(x)));
+  if (h.length < 20) return 'En az 20 harf yaz (' + h.length + '/20)'; if (w.size < 3 || new Set(h.map(x => x.toLocaleLowerCase('tr'))).size < 7) return 'Birkaç kelimeyle anlatır mısın?'; return ''; }
+function draw() { const s = sorun(); $('N').textContent = $('T').value.length + '/600'; $('M').className = ''; $('M').textContent = s || 'Hazır, gönderebilirsin'; $('go').disabled = !!s || busy || !C; }
+$('T').oninput = draw; draw();
+const kapat = () => { try { document.activeElement.blur(); } catch (e) { } if (IN) send({ fn: 'close', args: [] }); else history.back(); };
+$('X').onclick = $('Y').onclick = kapat;
+function son(e, h, p) { $('SE').textContent = e; $('SH').textContent = h; $('SP').textContent = p; $('F').hidden = true; $('S').hidden = false; }
+const J = async (u, b) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { const r = await fetch(u, { method: 'POST', headers: b.h, body: b.d, signal: c.signal }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || r.status); return j; } finally { clearTimeout(t); } };
+async function oturum() {
+  const rt = LS.g('gorus_rt'); if (rt) { try { const j = await J('https://securetoken.googleapis.com/v1/token?key=' + KEY, { h: { 'Content-Type': 'application/x-www-form-urlencoded' }, d: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt) }); return { t: j.id_token, u: j.user_id }; } catch (e) { } }
+  const j = await J('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + KEY, { h: { 'Content-Type': 'application/json' }, d: '{"returnSecureToken":true}' }); LS.s('gorus_rt', j.refreshToken); return { t: j.idToken, u: j.localId };
+}
+const DOCS = `projects/${PRJ}/databases/(default)/documents`, API = 'https://firestore.googleapis.com/v1/' + DOCS;
+async function ayar() { // panel: mgmin/gorusodul = { id, n, st, en }
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { const r = await fetch(API + '/mgmin/gorusodul?key=' + KEY, { signal: c.signal, cache: 'no-store' }); if (r.status === 404) return { id: '', n: 0, st: 0, en: 0 }; if (!r.ok) throw new Error(r.status);
+    const f = (await r.json()).fields || {}, n = k => f[k] ? +(f[k].integerValue ?? f[k].doubleValue ?? 0) : 0; return { id: (f.id && f.id.stringValue) || '', n: n('n'), st: n('st'), en: n('en') }; } finally { clearTimeout(t); }
+}
+async function yaz(o) {
+  const a = await oturum(), f = {}; o.by = a.u; for (const k in o) f[k] = { stringValue: String(o[k]) };
+  await J(API + ':commit', { h: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.t }, d: JSON.stringify({ writes: [
+    { update: { name: `${DOCS}/cgorus/${C.id}_${o.g}`, fields: f }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] },
+    { update: { name: `${DOCS}/gifts/${o.g}`, fields: { cm: { mapValue: { fields: { [C.id]: { mapValue: { fields: { n: { integerValue: String(C.n) }, m: { stringValue: NOT }, at: { integerValue: String(Date.now()) } } } } } } } } }, updateMask: { fieldPaths: ['cm.' + C.id] } } ] }) });
+}
+$('form').onsubmit = async e => {
+  e.preventDefault(); if (busy || sorun()) return draw(); busy = true; $('go').disabled = true; $('go').textContent = 'Gönderiliyor…'; try { $('T').blur(); } catch (x) { }
+  const i = (st && st.info) || {};
+  try {
+    if (!TEST) {
+      const b = await call('board', 0), g = String((b && b.me) || ''); if (!g) throw new Error('kimlik');
+      await yaz({ m: txt().slice(0, 600), k: konu, n: String(i.leader || '').slice(0, 28), p: String(i.party || '').slice(0, 30), g, v: (Q.get('v') || '').slice(0, 6), o: /android/i.test(navigator.userAgent) ? 'android' : 'ios' });
+      LS.s(DONE(), '1');
+    }
+    son('🎖️', 'Görüşün bize ulaştı', 'Teşekkürler! ' + C.n + ' madalyan yolda, en geç 1,5 dakika içinde hesabında.');
+  } catch (x) { busy = false; $('go').textContent = 'Gönder'; draw(); $('M').className = 'er'; $('M').textContent = /permission|insufficient/i.test(x && x.message) ? 'Kabul edilmedi. Bu hesaptan daha önce yazmış olabilirsin.' : 'Gönderilemedi. İnternetini kontrol edip tekrar dene.'; console.log('gorus', x && x.message); }
+};
+if (!IN && !TEST) son('🎮', 'Bu etkinlik oyunun içinde', 'Cihan Devleti → Etkinlik sekmesinden katılabilirsin.');
+else (TEST ? Promise.resolve({ id: 'deneme', n: 3, st: 0, en: 9e15 }) : ayar()).then(c => { C = c; const n = Date.now(); draw();
+  if (!c.id || !(c.n > 0) || n < c.st || n >= c.en) return son('⏳', 'Etkinlik şu an kapalı', 'Açılınca oyunun Etkinlik sekmesinde görürsün.');
+  $('A').textContent = c.n + ' madalya hemen senin'; if (!TEST && LS.g(DONE())) son('✅', 'Görüşünü zaten aldık', 'Teşekkürler! Bu etkinlikte her oyuncu bir kez yazabilir.'); })
+  .catch(() => son('📡', 'Bağlantı kurulamadı', 'İnternetini kontrol edip etkinliği yeniden aç.'));
+})();
+</script></body></html>
