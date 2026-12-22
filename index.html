@@ -8,110 +8,48 @@
 <meta property="og:title" content="IZEA Games">
 <meta property="og:description" content="Bağımsız mobil oyun stüdyosu · Independent mobile game studio">
 <meta property="og:image" content="https://izeagames.com/cihan-poster.jpg">
-<meta name="theme-color" content="#FF5A3C">
+<meta name="theme-color" content="#4A2C18">
 <link rel="icon" href="survivor.png">
 <style>
-@font-face{font-family:Gabarito;font-weight:400;font-display:swap;src:url(site/gabarito-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
-@font-face{font-family:Gabarito;font-weight:400;font-display:swap;src:url(site/gabarito-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
-@font-face{font-family:Gabarito;font-weight:700;font-display:swap;src:url(site/gabarito-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
-@font-face{font-family:Gabarito;font-weight:700;font-display:swap;src:url(site/gabarito-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
-@font-face{font-family:Gabarito;font-weight:900;font-display:swap;src:url(site/gabarito-latin-900-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
-@font-face{font-family:Gabarito;font-weight:900;font-display:swap;src:url(site/gabarito-latin-ext-900-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
-:root{--or:#FF5A3C;--ink:#3A0F2E;--cr:#FFE9B0}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--or);color:var(--ink);font:19px/1.5 Gabarito,system-ui,sans-serif}
-a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}img{display:block;object-fit:cover}
-a:focus-visible,button:focus-visible{outline:4px solid currentColor;outline-offset:3px}
-h1,h2,.d{font-weight:900;letter-spacing:-.02em;margin:0}
-.w{max-width:1440px;margin:0 auto;padding-left:64px;padding-right:64px}
-header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:26px;padding-bottom:26px}
-header a{text-decoration:none}.logo{font-size:26px;line-height:1}
-nav{display:flex;align-items:center;gap:30px;font-weight:700}
-#lang{background:none;border:2px solid;border-radius:22px;min-width:56px;height:44px}
-.hero{display:flex;align-items:center;gap:56px;padding-top:20px;padding-bottom:84px}
-.lead{flex:1 1 0;min-width:0}.lead h1{font-size:clamp(46px,7.4vw,108px);line-height:.92;letter-spacing:-.04em}
-.lead p{margin:26px 0 0;max-width:440px;font-size:22px;line-height:1.4}
-.phone{flex:none;width:372px;max-width:100%;height:772px;padding:13px;border-radius:58px;background:var(--ink);scroll-margin-top:16px}
-.scr{position:relative;height:100%;border-radius:46px;overflow:hidden;background:var(--cr)}
-.home{height:100%;padding:62px 22px 22px;display:flex;flex-direction:column;justify-content:space-between}
-.home .d{font-size:30px;line-height:1.05}
-.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;align-items:start}
-.apps button{border:0;background:none;padding:0;font-size:14px;font-weight:700;line-height:1.15}
-.apps img{width:84px;max-width:100%;aspect-ratio:1;margin:0 auto 7px;border-radius:21px;transition:transform .15s}.apps button:hover img{transform:scale(1.06)}
-.tip{background:#fff;border-radius:26px;padding:14px 18px;font-size:15px;line-height:1.35}
-.game{height:100%;display:flex;flex-direction:column;overflow-y:auto;animation:op .22s ease-out}
-@keyframes op{from{transform:scale(.86);border-radius:46px}}
-.game>img{width:100%;height:320px;flex:none}
-.in{flex:1 0 auto;padding:20px 22px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.in h2{font-size:34px;line-height:1}.in p{margin:0;font-size:16px;line-height:1.4}
-.st{font-size:15px;font-weight:700;line-height:1.3}
-.bt{display:flex;flex-wrap:wrap;gap:8px}
-.bt a,.bt button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
-.in .pv{font-size:14px}
-.back{margin-top:auto;width:100%;min-height:46px;border:2px solid;border-radius:23px;background:none;font-size:15px;font-weight:700}
-.tr{flex:.62 1 0;min-width:0}.tr h2{font-size:28px;margin-bottom:14px}
-.tr button{display:flex;align-items:center;gap:14px;width:100%;padding:0;margin-bottom:12px;border:0;background:none;text-align:left;font-weight:700;font-size:20px;line-height:1.2}
-.th{position:relative;flex:none}.th img{width:112px;height:72px;border-radius:16px}
-.th svg{position:absolute;inset:0;margin:auto;width:34px;height:34px}
-.more{background:var(--cr)}.more .w{padding-top:84px;padding-bottom:96px}
-.more h2{font-size:clamp(36px,4.6vw,66px);line-height:1;margin-bottom:30px}
-.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:34px 22px}
-.g button{border:0;background:none;padding:0;text-align:left;font-size:26px;line-height:1.25}
-.g img{width:100%;height:440px;border-radius:34px;margin-bottom:12px}.g .s img{height:380px}
-.end{background:var(--ink);color:var(--cr)}.end .w{padding-top:80px;padding-bottom:28px}
-.end h2{font-size:clamp(30px,3.6vw,50px);line-height:1.08}.end p{margin:10px 0 18px}
-.mail{font-size:clamp(26px,4.4vw,62px);line-height:1.15}
-footer{margin-top:72px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px}footer span{display:flex;gap:26px}
-dialog{border:0;padding:0;background:none;max-width:100vw;max-height:100vh}dialog::backdrop{background:rgba(30,6,24,.9)}
-dialog video{display:block;max-width:min(1100px,94vw);max-height:80vh;border-radius:18px;background:#000}
-dialog button{display:block;margin:0 0 10px auto;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#fff;color:var(--ink);font-weight:700}
-@media(max-width:1100px){.hero{gap:32px}.w{padding-left:32px;padding-right:32px}}
-@media(max-width:900px){
-.w{padding-left:18px;padding-right:18px}nav a{display:none}
-.hero{flex-direction:column;align-items:stretch;gap:36px;padding-bottom:64px}.lead,.tr{flex:none}.phone{margin:0 auto}
-.lead p{margin-top:16px;font-size:20px}
-.g{grid-template-columns:1fr}.g button{grid-column:auto!important}.g img,.g .s img{height:260px;border-radius:26px}.more .w{padding-top:60px;padding-bottom:64px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.game{animation:none}.apps img{transition:none}}
+@font-face{font-family:"Special Elite";font-weight:400;font-display:swap;src:url(site/special-elite-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
+@font-face{font-family:"Special Elite";font-weight:400;font-display:swap;src:url(site/special-elite-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
+@font-face{font-family:"Kalam";font-weight:700;font-display:swap;src:url(site/kalam-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
+@font-face{font-family:"Kalam";font-weight:700;font-display:swap;src:url(site/kalam-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
+@font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url(site/figtree-latin-500-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
+@font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url(site/figtree-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
+@font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(site/figtree-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
+@font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(site/figtree-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;overflow:hidden;background:#4A2C18;color:#1d140c;font:500 18px/1.45 Figtree,system-ui,sans-serif}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}img{display:block;object-fit:cover}h1,h2,p{margin:0}
+a:focus-visible,button:focus-visible{outline:4px solid #000;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+header{position:fixed;inset:0 0 auto;height:64px;display:flex;align-items:center;gap:26px;padding:0 24px;color:#FCE9C8;font-weight:700}
+header .lg{font:400 27px/1 "Special Elite",monospace;text-decoration:none;margin-right:auto;padding-top:5px}
+header nav{display:flex;gap:24px}header nav a{text-decoration:none;padding:12px 0}header nav a:hover{text-decoration:underline}
+#lang{background:#FCE9C8;color:#2b180b;border:0;min-width:54px;height:44px;font-weight:700}
+#bd{position:fixed;inset:64px 18px 18px;background:#C99A63;background-image:radial-gradient(#b98750 1.6px,#0000 2px),radial-gradient(#d9ad78 1.4px,#0000 2px);background-size:17px 19px,23px 21px;background-position:0 0,9px 7px;box-shadow:inset 0 0 0 5px #2f1b0e,inset 0 9px 0 5px #0002;overflow:hidden}
+#st{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.ph{position:absolute;padding:10px 10px 11px;background:#fff;border:0;width:var(--w);transform:translate(-50%,-50%) rotate(var(--r));cursor:grab;touch-action:none;text-align:center;z-index:2;line-height:1.1;box-shadow:0 5px 0 #0003;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ph:active{cursor:grabbing}.ph img{width:100%;aspect-ratio:var(--a,1.2);margin-bottom:8px;pointer-events:none}.ph b{font:700 20px/1.1 Kalam,cursive}.ph.on{outline:6px solid #D3212C}
+.nt{position:absolute;transform:translate(-50%,-50%) rotate(-3deg);background:#FFE66B;padding:16px 16px 12px;font:700 20px/1.2 Kalam,cursive;width:var(--w);z-index:5;box-shadow:0 5px 0 #0002}.nt h1{font:700 27px/1.05 Kalam,cursive;margin-bottom:5px}
+.tg{position:absolute;z-index:4;background:#fff;font:700 15px/1.4 Kalam,cursive;padding:1px 8px;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+.fl{position:fixed;right:42px;top:calc(50% + 23px);transform:translateY(-50%);width:400px;background:#E9D3A1;padding:20px 24px 22px;z-index:6;border-top:26px solid #D4B576;box-shadow:0 8px 0 #0004}
+.fl .sp{position:absolute;top:-21px;left:20px;font:400 16px/1.2 "Special Elite",monospace}.fl .s{float:right;margin:2px -6px 8px 12px;border:4px solid #B5212A;color:#B5212A;font:400 18px/1.2 "Special Elite",monospace;padding:4px 9px 1px;transform:rotate(6deg)}
+.fl h2{font:400 33px/1.08 "Special Elite",monospace}.fl p{margin-top:6px;clear:none}.fl .pc{font-weight:700}
+.ln{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;clear:both}.ln a,.ln button{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:0;background:#1d140c;color:#fff;font-weight:700;text-decoration:none}.ln .pv{background:none;color:#1d140c;padding:0 4px;text-decoration:underline;font-size:16px}
+dialog{border:0;padding:0;background:none;max-width:100vw;max-height:100vh}dialog::backdrop{background:#1a0e06ee}dialog video{display:block;max-width:min(1100px,94vw);max-height:80vh;background:#000;border:10px solid #fff}dialog button{display:block;margin:0 0 10px auto;min-height:44px;padding:0 20px;border:0;background:#FFE66B;color:#1d140c;font-weight:700}
+@media(max-width:1180px) and (min-width:801px){.fl{width:340px;right:34px}.fl h2{font-size:28px}.ph b{font-size:16px}.nt{font-size:16px;padding:12px}.nt h1{font-size:21px}.tg{font-size:13px}}
+@media(max-width:800px){header{height:52px;padding:0 10px 0 12px;gap:12px;font-size:14px}header .lg{font-size:18px}header nav{gap:12px}#lang{min-width:42px;height:36px}
+#bd{inset:52px 6px 228px}.ph{padding:5px 5px 6px;touch-action:manipulation}.ph img{margin-bottom:4px}.ph b{font-size:13px}.ph.on{outline-width:4px}.nt{font-size:13px;padding:8px 8px 6px}.nt h1{font-size:16px}
+.fl{right:6px;left:6px;width:auto;top:auto;transform:none;bottom:6px;height:216px;overflow:auto;padding:12px 14px;border-top-width:22px;box-shadow:none}.fl .sp{display:none}.fl h2{font-size:25px}.fl p{font-size:16px;line-height:1.35;margin-top:4px}.fl .s{font-size:14px;border-width:3px;margin:0 0 4px 8px}.ln{gap:6px;margin-top:10px}.ln a,.ln button{padding:0 11px;font-size:15px;min-height:44px}}@media(max-width:380px){header nav{gap:9px;font-size:13px}.ph b{font-size:11px}.fl p{font-size:15px}.ln a,.ln button{padding:0 8px;font-size:14px}}
 </style>
 </head>
 <body>
-<header class="w">
-<a class="logo d" href="/">IZEA Games</a>
-<nav aria-label="Menü"><a href="#oyunlar" data-en="Games">Oyunlar</a><a href="#fragmanlar" data-en="Trailers">Fragmanlar</a><a href="#iletisim" data-en="Contact">İletişim</a><button id="lang" aria-label="Switch to English">EN</button></nav>
-</header>
-
-<main>
-<section class="w hero">
-<div class="lead"><h1 data-en="Every game is on this phone">Bütün oyunlar bu telefonda</h1>
-<p data-en="IZEA Games is an independent mobile game studio from Türkiye. The games are free and you don’t need an account.">IZEA Games, Türkiye’den bağımsız bir mobil oyun stüdyosu. Oyunlar ücretsiz, hesap açman gerekmez.</p></div>
-
-<div class="phone" id="oyunlar"><div class="scr" aria-live="polite">
-<div class="home" id="home"><div class="d" data-en="What shall we play today?">Bugün ne oynuyoruz?</div><div class="apps" id="apps"></div><div class="tip" data-en="Tap an icon to open the game on the phone.">Bir simgeye dokun, oyun telefonda açılsın.</div></div>
-<div class="game" id="game" hidden></div>
-</div></div>
-
-<div class="tr" id="fragmanlar"><h2 data-en="Trailers">Fragmanlar</h2><div id="tr"></div></div>
-</section>
-
-<section class="more"><div class="w"><h2 data-en="A closer look">Biraz daha yakından</h2>
-<div class="g">
-<button class="d" data-g="servis" style="grid-column:1/8"><img src="site/servis_f.webp" alt="" loading="lazy">Yetkili Servis</button>
-<button class="d" data-g="hakem" style="grid-column:8/13"><img src="site/i_hakem.webp" alt="" loading="lazy" style="object-position:center 20%">Hakem Heyeti</button>
-<button class="d s" data-g="mavi" style="grid-column:1/6"><img src="site/mavi.svg" alt="" loading="lazy" style="object-position:center 55%"><span data-en="Mavi Avcı, very soon">Mavi Avcı, çok yakında</span></button>
-<button class="d s" data-g="toplu" style="grid-column:6/13"><img src="site/toplu.svg" alt="" loading="lazy" style="object-position:center 78%"><span data-en="Toplu Taşıma, coming soon">Toplu Taşıma, yakında</span></button>
-</div></div></section>
-</main>
-
-<section class="end" id="iletisim"><div class="w"><h2 data-en="Write to us, we’ll reply">Mesaj at, cevaplayalım</h2>
-<p data-en="For support, feedback or partnerships, write and we’ll get back to you as soon as we can.">Destek, öneri veya iş birliği için yaz, en kısa sürede dönelim.</p>
-<a class="mail d" href="mailto:destek@izeagames.com">destek@izeagames.com</a>
-<footer><div>© 2026 IZEA Games, Türkiye</div><span><a href="/gizlilik/" data-en="Privacy Policy">Gizlilik Politikası</a><a href="/destek/" data-en="Support">Destek</a></span></footer></div></section>
-
+<header><a class="lg" href="/">IZEA Games</a><nav aria-label="Menü"><a href="mailto:destek@izeagames.com" data-en="Contact">İletişim</a><a href="/destek/" data-en="Support">Destek</a><a href="/gizlilik/" data-en="Privacy">Gizlilik</a></nav><button id="lang" aria-label="Switch to English">EN</button></header>
+<main id="bd"><svg id="st" aria-hidden="true"></svg><div class="nt" id="nt"><h1 data-en="Who is IZEA Games?">Kim bu IZEA Games?</h1><span data-en="Nine games from Türkiye. They’re all connected!">Türkiye’den dokuz oyun. Hepsi birbirine bağlı!</span></div></main>
+<section class="fl" aria-live="polite"></section>
+<noscript><style>.fl{display:none}</style><p style="position:fixed;bottom:20px;left:30px;z-index:9;background:#fff;padding:16px"><a href="https://apps.apple.com/app/id6840445434">Cihan Devleti</a>, <a href="https://apps.apple.com/app/id6837179395">Şantiye Holding</a>, <a href="https://apps.apple.com/app/id6846486047">Yetkili Servis</a>, <a href="https://apps.apple.com/app/id6840057828">Survivor IDLE</a>, <a href="https://apps.apple.com/app/id6837253142">Pop It!</a></p></noscript>
 <dialog id="dlg" aria-label="Fragman"><button id="x" data-en="Close">Kapat</button><video id="mv" controls playsinline></video></dialog>
-
 <script>
 (function(){
 var AS='https://apps.apple.com/app/id',GP='https://play.google.com/store/apps/details?id=com.izeagames.',LH='https://play-lh.googleusercontent.com/';
@@ -126,34 +64,30 @@ var G=[
 {id:'toplu',n:'Toplu Taşıma',i:'site/toplu.svg',a:'site/toplu.svg',p:'center 75%',bg:'#1F9FB0',c:'#04252A',s:2,tr:'Borç harç bir dolmuş hattı aldın, şimdi direksiyon sende. Şoför tut, araçlarını yenile, filonu büyüt.',en:'You scraped together the money for a minibus line, now the wheel is yours. Hire drivers, upgrade your vehicles, grow your fleet.'},
 {id:'mavi',n:'Mavi Avcı',i:'site/mavi.svg',a:'site/mavi.svg',p:'center 55%',bg:'#0B6FB0',c:'#fff',s:3,tr:'Bir olta, bir kova ve büyük hayaller. Balık tut, sat, tekneni büyüt; tezgâhtan balık restoranına uzan.',en:'One rod, one bucket and big dreams. Catch fish, sell them, upgrade your boat and grow from a stall to fish restaurants.'}
 ];
-var T={tr:{s:['','Yayında, ücretsiz','Yakında','Çok yakında'],as:'App Store',gp:'Google Play',v:'Fragmanı izle',o:'Oynanış videosu',pv:'Gizlilik',b:'Ana ekrana dön',p:' oyuncu'},
-en:{s:['','Out now, free','Coming soon','Coming very soon'],as:'App Store',gp:'Google Play',v:'Watch trailer',o:'Gameplay video',pv:'Privacy',b:'Back to home screen',p:' players'}};
-var $=function(i){return document.getElementById(i)},L='tr',open=null,last=null,players='';
-var home=$('home'),game=$('game'),apps=$('apps'),dlg=$('dlg'),mv=$('mv');
-function el(t,o,k){var e=document.createElement(t);for(var x in o)e[x]=o[x];(k||[]).forEach(function(c){c&&e.appendChild(c)});return e}
-function pic(g,k){var m=el('img',{alt:'',src:g[k]});if(g.id==='tasty')m.onerror=function(){m.onerror=null;m.src='site/tasty.svg'};m.style.objectPosition=k==='a'?g.p:'';return m}
-G.forEach(function(g){var b=el('button',{type:'button'},[pic(g,'i'),el('span',{textContent:g.n})]);b.onclick=function(){last=b;show(g)};apps.appendChild(b);
- if(g.v){var th=el('span',{className:'th'},[pic(g,'a')]);th.insertAdjacentHTML('beforeend','<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#fff"/><path d="M13 9.5l12 7.5-12 7.5z" fill="#3A0F2E"/></svg>');
-  var t=el('button',{type:'button'},[th,el('span',{textContent:g.n})]);t.onclick=function(){play(g.v)};$('tr').appendChild(t)}});
-function link(u,t){var a=el('a',{href:u,textContent:t});if(/^http/.test(u)){a.target='_blank';a.rel='noopener'}return a}
-function draw(){var g=open,t=T[L];if(!g)return;game.textContent='';game.style.background=g.bg;game.style.color=g.c;
- var bt=el('div',{className:'bt'});if(g.ap)bt.appendChild(link(AS+g.ap,t.as));if(g.gp)bt.appendChild(link(GP+g.gp,t.gp));if(g.o)bt.appendChild(link(g.o,t.o));
- if(g.v)bt.appendChild(el('button',{type:'button',textContent:t.v,onclick:function(){play(g.v)}}));
- var pv=g.pv&&link(g.pv,t.pv);if(pv)pv.className='pv';
- game.appendChild(pic(g,'a'));game.appendChild(el('div',{className:'in'},[el('h2',{textContent:g.n}),el('div',{className:'st',textContent:t.s[g.s]+(g.id==='santiye'&&players?', '+players+t.p:'')}),el('p',{textContent:g[L]}),bt.childNodes.length?bt:null,pv,el('button',{type:'button',className:'back',textContent:t.b,onclick:close})]))}
-function show(g){open=g;home.hidden=true;game.hidden=false;draw();game.scrollTop=0;game.querySelector('.back').focus({preventScroll:true})}
-function close(){open=null;game.hidden=true;home.hidden=false;if(last)last.focus({preventScroll:true})}
-document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){last=null;show(G.filter(function(g){return g.id===b.dataset.g})[0]);$('oyunlar').scrollIntoView({block:'center'})}});
-function play(v){mv.src=v;dlg.showModal();var p=mv.play();if(p)p.catch(function(){})}
-dlg.addEventListener('close',function(){mv.pause();mv.removeAttribute('src');mv.load()});
-$('x').onclick=function(){dlg.close()};dlg.onclick=function(e){if(e.target===dlg)dlg.close()};
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open&&!dlg.open)close()});
-function lang(x,save){L=x;document.documentElement.lang=x;document.querySelectorAll('[data-en]').forEach(function(e){if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=e.dataset[x]});
- $('lang').textContent=x==='tr'?'EN':'TR';$('lang').setAttribute('aria-label',x==='tr'?'Switch to English':'Türkçeye geç');document.title=x==='tr'?'IZEA Games — Mobil Oyunlar':'IZEA Games — Mobile Games';draw();if(save)try{localStorage.setItem('lang',x)}catch(e){}}
-$('lang').onclick=function(){lang(L==='tr'?'en':'tr',1)};
-var s=(navigator.language||'tr').slice(0,2)==='tr'?'tr':'en';try{s=localStorage.getItem('lang')||s}catch(e){}lang(s==='en'?'en':'tr');
+
+var T={tr:{s:['','Yayında','Yakında','Çok yakında'],v:'Fragmanı izle',o:'Oynanış videosu',pv:'Gizlilik',d:'Dosya ',b:'Bağlantılı: ',p:' oyuncu',f:'Ücretsiz'},en:{s:['','Out now','Coming soon','Very soon'],v:'Watch trailer',o:'Gameplay video',pv:'Privacy',d:'File ',b:'Linked to: ',p:' players',f:'Free'}};
+/* sıra: cihan santiye servis survivor popit hakem tasty toplu mavi. [x%, y%, genişlik%, açı] */
+var Q=[[22,12,38,-3],[74,12,39,3],[21,39,37,3],[80,38,30,3],[24,65,36,-3],[79,64,29,-3],[17,88,27,-3],[49,87,29,3],[81,89,29,-2]];
+var P=[[17,18,27,-4],[50,17,28,3],[17,51,26,3],[84,19,21,4],[83,51,25,-3],[13,83,18,-3],[62,83,20,3],[37,84,19,-3],[87,84,19,4]];
+var K=[[0,5,'devlet işi','state affairs'],[1,2,'usta eli','skilled hands'],[2,7,'İstanbul','Istanbul'],[4,3,'refleks','reflexes'],[1,6,'patronluk','being the boss'],[6,8,'balık lokantası?','fish restaurant?'],[0,1,'büyüme hırsı','big ambitions']];
+var $=function(q){return document.querySelector(q)},bd=$('#bd'),sv=$('#st'),fl=$('.fl'),dlg=$('#dlg'),mv=$('#mv'),L='tr',c=1,players='',W,H,mob,pos=[],moved=[];
+function el(t,o,k){var e=document.createElement(t);for(var x in o)e[x]=o[x];(k||[]).forEach(function(n){n&&e.appendChild(n)});return e}
+var E=G.map(function(g,i){var m=el('img',{alt:'',src:g.a,draggable:false});if(g.id==='tasty')m.onerror=function(){m.onerror=null;m.src='site/tasty.svg'};m.style.objectPosition=g.p;var b=el('button',{type:'button',className:'ph'},[m,el('b',{textContent:g.n})]);bd.appendChild(b);return b}),TG=K.map(function(){return bd.appendChild(el('span',{className:'tg'}))});
+function lay(){var w=bd.clientWidth,h=bd.clientHeight,m=innerWidth<=800,keep=m===mob&&W;pos=(m?Q:P).map(function(p,i){var wd=/map|santiye|popit|servis|play-lh/.test(G[i].a),a=wd?1.65:1.12,rw=m?w:w-(innerWidth<=1180?378:446),x=rw*p[2]/100;if(m){a=h<440?(wd?1.95:1.6):(wd?1.6:1.2);x=Math.min(x,(h*(i<2?.24:.215)-32)*a+10)}else x=Math.min(x,(h*.295-54)*a+20);E[i].style.setProperty('--w',x+'px');E[i].style.setProperty('--r',p[3]+'deg');E[i].style.setProperty('--a',a);return keep&&moved[i]?[pos[i][0]*w/W,pos[i][1]*h/H]:[rw*p[0]/100,h*p[1]/100]});if(!keep)moved=[];W=w;H=h;mob=m;var n=$('#nt');n.style.setProperty('--w',m?'104px':(w<1100?170:h<640?200:225)+'px');n.style.left=m?'52%':(w-(innerWidth<=1180?378:446))*.5+'px';n.style.top=m?'40%':'50%';dr()}
+function dr(){sv.setAttribute('viewBox','0 0 '+W+' '+H);var an=function(i){return[pos[i][0],pos[i][1]-E[i].offsetHeight/2+(mob?6:11)]},o='';E.forEach(function(e,i){e.style.left=pos[i][0]+'px';e.style.top=pos[i][1]+'px';e.classList.toggle('on',i===c);e.setAttribute('aria-pressed',i===c)});
+K.forEach(function(k,n){var p=an(k[0]),q=an(k[1]),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2+Math.hypot(p[0]-q[0],p[1]-q[1])*.07,s=k[0]===c||k[1]===c;TG[n].style.left=mx+'px';TG[n].style.top=(p[1]+q[1]+2*my)/4+'px';TG[n].hidden=mob;TG[n].textContent=k[L==='tr'?2:3];o+='<path d="M'+p+'Q'+mx+' '+my+' '+q+'" fill="none" stroke="#D3212C" stroke-width="'+(s?(mob?4:6):(mob?2:3))+'" opacity="'+(s?1:.72)+'"/>'});
+E.forEach(function(e,i){var p=an(i),r=mob?6:8;o+='<circle cx="'+(p[0]+2)+'" cy="'+(p[1]+4)+'" r="'+r+'" fill="#0004"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+(i===c?'#FFD93B':'#D3212C')+'"/><circle cx="'+(p[0]-2)+'" cy="'+(p[1]-3)+'" r="2.4" fill="#fff"/>'});sv.innerHTML=o}
+function link(u,t,k){var a=el('a',{href:u,textContent:t,className:k||''});if(/^http/.test(u)){a.target='_blank';a.rel='noopener'}return a}
+function file(){var g=G[c],t=T[L],ln=el('div',{className:'ln'}),co=K.filter(function(k){return k[0]===c||k[1]===c}).map(function(k){return G[k[0]===c?k[1]:k[0]].n});if(g.ap)ln.appendChild(link(AS+g.ap,'App Store'));if(g.gp)ln.appendChild(link(GP+g.gp,'Google Play'));if(g.o)ln.appendChild(link(g.o,t.o));if(g.v)ln.appendChild(el('button',{type:'button',textContent:t.v,onclick:function(){play(g.v)}}));var ds=el('p',{textContent:g[L]+' '});if(g.pv)(mob?ds:ln).appendChild(link(g.pv,t.pv,'pv'));fl.textContent='';fl.scrollTop=0;
+[el('span',{className:'sp',textContent:t.d+(c+1)}),el('span',{className:'s',textContent:t.s[g.s]}),el('h2',{textContent:g.n}),g.id==='santiye'&&players?el('p',{className:'pc',textContent:players+t.p}):null,ds,mob?null:el('p',{textContent:t.b+co.join(', ')}),ln.childNodes.length?ln:null].forEach(function(e){e&&fl.appendChild(e)})}
+function sh(i){c=i;file();dr()}
+E.forEach(function(e,i){var d=null,sk=0;e.onpointerdown=function(v){if(v.pointerType==='touch'&&mob)return;d={x:v.clientX,y:v.clientY,p:pos[i].slice()};sk=0;e.setPointerCapture(v.pointerId)};e.onpointermove=function(v){if(!d)return;var a=v.clientX-d.x,b=v.clientY-d.y;if(Math.hypot(a,b)>6)sk=1;if(sk){moved[i]=1;pos[i]=[Math.max(40,Math.min(W-40,d.p[0]+a)),Math.max(50,Math.min(H-50,d.p[1]+b))];dr()}};e.onpointerup=e.onpointercancel=function(){d=null};e.onclick=function(){sh(i)}});
+function play(v){mv.src=v;dlg.showModal();var p=mv.play();if(p)p.catch(function(){})}dlg.addEventListener('close',function(){mv.pause();mv.removeAttribute('src');mv.load()});$('#x').onclick=function(){dlg.close()};dlg.onclick=function(e){if(e.target===dlg)dlg.close()};
+function lang(x,save){L=x;document.documentElement.lang=x;document.querySelectorAll('[data-en]').forEach(function(e){if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=e.dataset[x]});var b=$('#lang');b.textContent=x==='tr'?'EN':'TR';b.setAttribute('aria-label',x==='tr'?'Switch to English':'Türkçeye geç');document.title=x==='tr'?'IZEA Games — Mobil Oyunlar':'IZEA Games — Mobile Games';file();dr();if(save)try{localStorage.setItem('lang',x)}catch(e){}}
+$('#lang').onclick=function(){lang(L==='tr'?'en':'tr',1)};
+lay();var s=(navigator.language||'tr').slice(0,2)==='tr'?'tr':'en';try{s=localStorage.getItem('lang')||s}catch(e){}lang(s==='en'?'en':'tr');addEventListener('resize',function(){lay();file()});addEventListener('load',dr);if(document.fonts)document.fonts.ready.then(dr);
 /* Şantiye Holding oyuncu sayısı: panelden girilir (config/live.siteOyuncu) */
-fetch('https://firestore.googleapis.com/v1/projects/santiye-holding/databases/(default)/documents/config/live?key=AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4&mask.fieldPaths=siteOyuncu').then(function(r){return r.json()}).then(function(j){players=(j&&j.fields&&j.fields.siteOyuncu&&j.fields.siteOyuncu.stringValue)||'';draw()}).catch(function(){});
+fetch('https://firestore.googleapis.com/v1/projects/santiye-holding/databases/(default)/documents/config/live?key=AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4&mask.fieldPaths=siteOyuncu').then(function(r){return r.json()}).then(function(j){players=(j&&j.fields&&j.fields.siteOyuncu&&j.fields.siteOyuncu.stringValue)||'';file()}).catch(function(){});
 })();
 </script>
 </body>
