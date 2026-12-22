@@ -43,7 +43,7 @@ let st = null, konu = '', busy = false, rid = 0; const wait = {};
 try { st = JSON.parse(decodeURIComponent((location.hash.match(/ev=([^&]*)/) || [])[1] || 'null')); } catch (e) { }
 addEventListener('message', ev => { if (ev.source !== window.parent) return; const m = ev.data; if (!m || m.evapi !== 1) return; if (m.state) { st = m.state; } if (m.rid && wait[m.rid]) { wait[m.rid](m); delete wait[m.rid]; } });
 const send = m => window.parent.postMessage(Object.assign({ evapi: 1 }, m), '*');
-const call = (fn, ...args) => new Promise((ok, no) => { const r = ++rid; wait[r] = m => m.ok ? ok(m.res) : no(new Error(m.err || 'oyun')); send({ fn, args, rid: r }); setTimeout(() => { if (wait[r]) { delete wait[r]; no(new Error('zaman')); } }, 9000); });
+const call = (fn, ...args) => new Promise((ok, no) => { const r = ++rid; wait[r] = m => m.ok ? ok(m.res) : no(new Error(m.err || 'oyun')); send({ fn, args, rid: r }); setTimeout(() => { if (wait[r]) { delete wait[r]; no(new Error('zaman')); } }, 25000); });
 if (IN) send({ hello: 1 });
 let C = null; const DONE = () => 'gorus_ok_' + C.id;
 ['Savaş', 'Ekonomi', 'Zaman hızı', 'Etkinlikler', 'Hata bildirimi', 'Diğer'].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { konu = konu === n ? '' : n; [...$('K').children].forEach(x => x.setAttribute('aria-pressed', String(x.textContent === konu))); }; $('K').append(b); });
@@ -51,11 +51,11 @@ const txt = () => $('T').value.replace(/\s+/g, ' ').trim();
 function sorun() { const t = txt(), h = (t.match(/\p{L}/gu) || []), w = new Set(t.toLocaleLowerCase('tr').split(' ').filter(x => /\p{L}{2,}/u.test(x)));
   if (h.length < 20) return 'En az 20 harf yaz (' + h.length + '/20)'; if (w.size < 3 || new Set(h.map(x => x.toLocaleLowerCase('tr'))).size < 7) return 'Birkaç kelimeyle anlatır mısın?'; return ''; }
 function draw() { const s = sorun(); $('N').textContent = $('T').value.length + '/600'; $('M').className = ''; $('M').textContent = s || 'Hazır, gönderebilirsin'; $('go').disabled = !!s || busy || !C; }
-$('T').oninput = draw; draw();
+$('T').value = (LS.g('gorus_taslak') || '').slice(0, 600); $('T').oninput = () => { LS.s('gorus_taslak', $('T').value); draw(); }; draw();
 const kapat = () => { try { document.activeElement.blur(); } catch (e) { } if (IN) send({ fn: 'close', args: [] }); else history.back(); };
 $('X').onclick = $('Y').onclick = kapat;
 function son(e, h, p) { $('SE').textContent = e; $('SH').textContent = h; $('SP').textContent = p; $('F').hidden = true; $('S').hidden = false; }
-const J = async (u, b) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { const r = await fetch(u, { method: 'POST', headers: b.h, body: b.d, signal: c.signal }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || r.status); return j; } finally { clearTimeout(t); } };
+const J = async (u, b) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000); try { const r = await fetch(u, { method: 'POST', headers: b.h, body: b.d, signal: c.signal }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error((j.error && j.error.message) || r.status); e.st = r.status; throw e; } return j; } finally { clearTimeout(t); } };
 async function oturum() {
   const rt = LS.g('gorus_rt'); if (rt) { try { const j = await J('https://securetoken.googleapis.com/v1/token?key=' + KEY, { h: { 'Content-Type': 'application/x-www-form-urlencoded' }, d: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt) }); return { t: j.id_token, u: j.user_id }; } catch (e) { } }
   const j = await J('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + KEY, { h: { 'Content-Type': 'application/json' }, d: '{"returnSecureToken":true}' }); LS.s('gorus_rt', j.refreshToken); return { t: j.idToken, u: j.localId };
@@ -65,28 +65,44 @@ async function ayar() { // panel: mgmin/gorusodul = { id, n, st, en }
   const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { const r = await fetch(API + '/mgmin/gorusodul?key=' + KEY, { signal: c.signal, cache: 'no-store' }); if (r.status === 404) return { id: '', n: 0, st: 0, en: 0 }; if (!r.ok) throw new Error(r.status);
     const f = (await r.json()).fields || {}, n = k => f[k] ? +(f[k].integerValue ?? f[k].doubleValue ?? 0) : 0; return { id: (f.id && f.id.stringValue) || '', n: n('n'), st: n('st'), en: n('en') }; } finally { clearTimeout(t); }
 }
+// Sayfa açılınca oyuncu kimliği ve oturum arka planda hazırlanır; Gönder'e basınca hazır olur. Başarısız olan bir sonraki denemede baştan istenir.
+const once = f => { let p = null, at = 0; const g = () => { if (p && Date.now() - at < 40 * 6e4) return p; at = Date.now(); const q = p = f(); q.catch(() => { if (p === q) p = null; }); return q; }; g.sil = () => { p = null; }; return g; };
+const kimlik = once(async () => { const b = await call('board', 0), g = String((b && b.me) || ''); if (!g) throw new Error('bos'); return g; }), giris = once(oturum);
+const bekle = ms => new Promise(r => setTimeout(r, ms)), adim = async (k, p) => { try { return await p; } catch (e) { e.adim = k; throw e; } };
+const neden = x => x.st ? String(x.st) : x.name === 'AbortError' || x.message === 'zaman' ? 'sure' : x.message === 'bos' ? 'bos' : x instanceof TypeError ? 'ag' : 'oyun';
+const red = x => x.adim === 3 && (x.st === 403 || /permission|insufficient/i.test(x.message));
+let belirsiz = false;
+async function gonder(o, bilgi) { // 4 deneme. Cevabı kaybolan kayıt sunucuda yazılmış olabilir: sonraki denemedeki "izin yok" o zaman başarıdır (hesap başına tek kayıt).
+  let son;
+  for (let i = 1; i <= 4; i++) {
+    if (i > 1) { bilgi(i); await bekle([0, 0, 1500, 3000, 5000][i]); }
+    try { const g = await adim(1, kimlik()); await adim(2, giris()); await adim(3, yaz(Object.assign({}, o, { g }))); return; }
+    catch (x) { son = x; if (red(x)) { if (belirsiz) return; throw x; } if (x.adim === 3) { if (!x.st || x.st >= 500) belirsiz = true; if (x.st === 401) { giris.sil(); LS.s('gorus_rt', ''); } else if (x.st === 400) throw x; } }
+  }
+  throw son;
+}
 async function yaz(o) {
-  const a = await oturum(), f = {}; o.by = a.u; for (const k in o) f[k] = { stringValue: String(o[k]) };
+  const a = await giris(), f = {}; o.by = a.u; for (const k in o) f[k] = { stringValue: String(o[k]) };
   await J(API + ':commit', { h: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.t }, d: JSON.stringify({ writes: [
     { update: { name: `${DOCS}/cgorus/${C.id}_${o.g}`, fields: f }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] },
     { update: { name: `${DOCS}/gifts/${o.g}`, fields: { cm: { mapValue: { fields: { [C.id]: { mapValue: { fields: { n: { integerValue: String(C.n) }, m: { stringValue: NOT }, at: { integerValue: String(Date.now()) } } } } } } } } }, updateMask: { fieldPaths: ['cm.' + C.id] } } ] }) });
 }
 $('form').onsubmit = async e => {
-  e.preventDefault(); if (busy || sorun()) return draw(); busy = true; $('go').disabled = true; $('go').textContent = 'Gönderiliyor…'; try { $('T').blur(); } catch (x) { }
+  e.preventDefault(); if (busy || sorun()) return draw(); busy = true; $('go').disabled = true; $('go').textContent = 'Gönderiliyor…'; $('M').className = ''; $('M').textContent = ''; try { $('T').blur(); } catch (x) { }
   const i = (st && st.info) || {};
   try {
     if (!TEST) {
-      const b = await call('board', 0), g = String((b && b.me) || ''); if (!g) throw new Error('kimlik');
-      await yaz({ m: txt().slice(0, 600), k: konu, n: String(i.leader || '').slice(0, 28), p: String(i.party || '').slice(0, 30), g, v: (Q.get('v') || '').slice(0, 6), o: /android/i.test(navigator.userAgent) ? 'android' : 'ios' });
-      LS.s(DONE(), '1');
+      await gonder({ m: txt().slice(0, 600), k: konu, n: String(i.leader || '').slice(0, 28), p: String(i.party || '').slice(0, 30), v: (Q.get('v') || '').slice(0, 6), o: /android/i.test(navigator.userAgent) ? 'android' : 'ios' },
+        n => { $('M').className = ''; $('M').textContent = 'Bağlantı yavaş, yeniden deniyorum (' + n + '/4)'; });
+      LS.s(DONE(), '1'); LS.s('gorus_taslak', '');
     }
     son('🎖️', 'Görüşün bize ulaştı', 'Teşekkürler! ' + C.n + ' madalyan yolda, en geç 1,5 dakika içinde hesabında.');
-  } catch (x) { busy = false; $('go').textContent = 'Gönder'; draw(); $('M').className = 'er'; $('M').textContent = /permission|insufficient/i.test(x && x.message) ? 'Kabul edilmedi. Bu hesaptan daha önce yazmış olabilirsin.' : 'Gönderilemedi. İnternetini kontrol edip tekrar dene.'; console.log('gorus', x && x.message); }
+  } catch (x) { busy = false; $('go').textContent = 'Gönder'; draw(); $('M').className = 'er'; $('M').textContent = red(x) ? 'Kabul edilmedi. Bu hesaptan daha önce yazmış olabilirsin.' : 'Gönderilemedi, yazın duruyor. Birazdan tekrar dene. (Kod: K' + (x.adim || 0) + '-' + neden(x) + ')'; console.log('gorus', x && x.message); }
 };
 if (!IN && !TEST) son('🎮', 'Bu etkinlik oyunun içinde', 'Cihan Devleti → Etkinlik sekmesinden katılabilirsin.');
-else (TEST ? Promise.resolve({ id: 'deneme', n: 3, st: 0, en: 9e15 }) : ayar()).then(c => { C = c; const n = Date.now(); draw();
+else (TEST ? Promise.resolve({ id: 'deneme', n: 3, st: 0, en: 9e15 }) : ayar().catch(() => bekle(1500).then(ayar)).catch(() => bekle(3000).then(ayar))).then(c => { C = c; const n = Date.now(); draw();
   if (!c.id || !(c.n > 0) || n < c.st || n >= c.en) return son('⏳', 'Etkinlik şu an kapalı', 'Açılınca oyunun Etkinlik sekmesinde görürsün.');
-  $('A').textContent = c.n + ' madalya hemen senin'; if (!TEST && LS.g(DONE())) son('✅', 'Görüşünü zaten aldık', 'Teşekkürler! Bu etkinlikte her oyuncu bir kez yazabilir.'); })
+  $('A').textContent = c.n + ' madalya hemen senin'; if (!TEST && LS.g(DONE())) son('✅', 'Görüşünü zaten aldık', 'Teşekkürler! Bu etkinlikte her oyuncu bir kez yazabilir.'); else if (!TEST) { kimlik().catch(() => { }); giris().catch(() => { }); } })
   .catch(() => son('📡', 'Bağlantı kurulamadı', 'İnternetini kontrol edip etkinliği yeniden aç.'));
 })();
 </script></body></html>
