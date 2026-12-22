@@ -31,6 +31,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 <div class="card"><h2>Kafeterya</h2><p>Müşteriler kafeteryada çay içer; 2. seviyede çırak işe başlar, çayını içen müşteriye tost götürür. Fiyatlar her satışta kasaya girer.</p><div id="kaf"></div></div>
 <div class="card"><h2>Duyuru ekranı</h2><p>Açıksa oyuncu oyunu açınca, ekranda başka pencere yokken çıkar (iPhone ve Android). Başlığı, yazıyı ya da görseli değiştirirsen yeni duyuru sayılır, herkese yeniden gösterilir.</p>
   <div class="it"><div><b>Duyuru açık</b><small>Kapatınca hiç kimseye çıkmaz.</small></div><label class="sw"><input type="checkbox" id="dyAcik" aria-label="Duyuru açık"><i></i></label></div>
+  <div class="it"><div><b>"Güncellemeyi kontrol et" düğmesi</b><small>Oyuncuyu mağazadaki oyun sayfamıza götürür (iPhone App Store, Android Google Play). 1.0.6 ve sonrasında görünür, eski sürümlerde çıkmaz.</small></div><label class="sw"><input type="checkbox" id="dyMag" aria-label="Güncellemeyi kontrol et düğmesi"><i></i></label></div>
   <div style="padding-top:13px"><b>Görsel</b><small style="display:block">Görselleri Claude hazırlayıp izeagames.com'a koyar, buradan seçersin.</small><select id="dyGorsel" style="margin-top:8px;width:100%"></select><div style="margin-top:10px"><label class="gold" style="display:inline-block;font-weight:700;border-radius:10px;padding:11px 16px;background:#ffc933;color:#14202a;cursor:pointer">Telefondan / bilgisayardan görsel yükle<input type="file" id="dyYukle" accept="image/*" style="display:none"></label><small id="dyYMsg" style="display:block;margin-top:6px">Yatay (16:9) görsel en iyisi. Yüklediğin görsel hemen seçilir; Kaydet deyince oyunculara gider.</small></div></div>
   <div style="padding-top:13px"><b>Başlık</b><small style="display:block">Boş bırakabilirsin (görselde yazı varsa). En çok 60 harf.</small><textarea id="dyBaslik" maxlength="60"></textarea></div>
   <div style="padding-top:13px"><b>Yazı</b><small style="display:block">En çok 400 harf. Boş bırakabilirsin.</small><textarea id="dyMetin" maxlength="400"></textarea></div>
@@ -118,7 +119,7 @@ function duyuruCiz() {
   if (gorseller === null) { gorseller = []; fetch(DUYURU_LISTE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(L => { gorseller = Array.isArray(L) ? L : []; duyuruCiz(); }); }
   const L = gorseller, liste = (sel, v, bos) => { sel.innerHTML = '<option value="">' + bos + '</option>' + L.map(g => `<option value="${DUYURU_YER + g.dosya}">${g.ad}</option>`).join('') + (v && !L.some(g => DUYURU_YER + g.dosya === v) ? `<option value="${v}">${v.startsWith('fs:') ? 'Yüklediğin görsel' : v.split('/').pop()}</option>` : ''); sel.value = v || ''; };
   liste($('#dyGorsel'), d.gorsel, 'Görselsiz'); liste($('#dyGorselEn'), d.gorselEn, 'Türkçe görseli kullan');
-  $('#dyBaslikEn').value = d.baslikEn; $('#dyMetinEn').value = d.metinEn; $('#dyDugmeEn').value = d.dugmeEn; $('#dyAcik').checked = !!d.acik; $('#dyBaslik').value = d.baslik; $('#dyMetin').value = d.metin; $('#dyDugme').value = d.dugme; $('#dyBas').value = yer(d.bas); $('#dyBit').value = yer(d.bit); $('#dyKez').value = d.kez;
+  $('#dyBaslikEn').value = d.baslikEn; $('#dyMetinEn').value = d.metinEn; $('#dyDugmeEn').value = d.dugmeEn; $('#dyAcik').checked = !!d.acik; $('#dyMag').checked = !!d.magaza; $('#dyBaslik').value = d.baslik; $('#dyMetin').value = d.metin; $('#dyDugme').value = d.dugme; $('#dyBas').value = yer(d.bas); $('#dyBit').value = yer(d.bit); $('#dyKez').value = d.kez;
   duyuruOn();
 }
 function duyuruOn() {
@@ -129,6 +130,7 @@ function duyuruOn() {
 function duyuruBagla() {
   const d = () => cfg.duyuru, ms = v => v ? new Date(v).getTime() || 0 : 0, de = () => { dirty(); duyuruOn(); };
   $('#dyAcik').onchange = e => { d().acik = e.target.checked ? 1 : 0; de(); };
+  $('#dyMag').onchange = e => { d().magaza = e.target.checked ? 1 : 0; de(); };
   $('#dyGorsel').onchange = e => { d().gorsel = e.target.value; de(); };
   $('#dyGorselEn').onchange = e => { d().gorselEn = e.target.value; de(); };
   $('#dyBaslikEn').oninput = e => { d().baslikEn = e.target.value.trim(); de(); };
