@@ -1,0 +1,156 @@
+[
+ {
+  "id": 100,
+  "ad": "Samyeli",
+  "yil": 2006,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 3,
+  "vip": 1,
+  "v": "b7961ef4",
+  "mb": 1.2
+ },
+ {
+  "id": 101,
+  "ad": "Lale",
+  "yil": 2023,
+  "tur": 2,
+  "bolge": 4,
+  "kademe": 3,
+  "vip": 0,
+  "v": "e55e549a",
+  "mb": 1.19
+ },
+ {
+  "id": 102,
+  "ad": "Karayel",
+  "yil": 1967,
+  "tur": 5,
+  "bolge": 5,
+  "kademe": 4,
+  "vip": 1,
+  "v": "1354d891",
+  "mb": 1.28
+ },
+ {
+  "id": 103,
+  "ad": "Kasırga",
+  "yil": 1999,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 4,
+  "vip": 1,
+  "v": "79711007",
+  "mb": 1.43
+ },
+ {
+  "id": 104,
+  "ad": "Bulut",
+  "yil": 2019,
+  "tur": 1,
+  "bolge": 3,
+  "kademe": 2,
+  "vip": 0,
+  "v": "5fb7492c",
+  "mb": 1.14
+ },
+ {
+  "id": 105,
+  "ad": "Gölge",
+  "yil": 2000,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 5,
+  "vip": 1,
+  "v": "e382e954",
+  "mb": 1.29
+ },
+ {
+  "id": 106,
+  "ad": "Kılıç",
+  "yil": 2023,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "v": "d0e6d6d7",
+  "mb": 1.2
+ },
+ {
+  "id": 107,
+  "ad": "Reis",
+  "yil": 1990,
+  "tur": 3,
+  "bolge": 5,
+  "kademe": 4,
+  "vip": 1,
+  "v": "f4d6089b",
+  "mb": 1.27
+ },
+ {
+  "id": 108,
+  "ad": "Bozdoğan",
+  "yil": 2021,
+  "tur": 2,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "v": "74f57be0",
+  "mb": 1.32
+ },
+ {
+  "id": 109,
+  "ad": "Şahmeran",
+  "yil": 2021,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "v": "34263fdb",
+  "mb": 1.14
+ },
+ {
+  "id": 110,
+  "ad": "Mehtap",
+  "yil": 2004,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 3,
+  "vip": 1,
+  "v": "d2f5c1c9",
+  "mb": 1.28
+ },
+ {
+  "id": 111,
+  "ad": "Anka",
+  "yil": 2022,
+  "tur": 3,
+  "bolge": 5,
+  "kademe": 5,
+  "vip": 1,
+  "v": "85a765c9",
+  "mb": 1.2
+ },
+ {
+  "id": 112,
+  "ad": "Buzul",
+  "yil": 2020,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 5,
+  "vip": 1,
+  "v": "0ad17db6",
+  "mb": 1.25
+ },
+ {
+  "id": 113,
+  "ad": "Çekirge",
+  "yil": 1997,
+  "tur": 1,
+  "bolge": 4,
+  "kademe": 3,
+  "vip": 0,
+  "v": "0d45f94e",
+  "mb": 1.22
+ }
+]

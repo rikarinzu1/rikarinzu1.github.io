@@ -24,9 +24,14 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 <div class="card" id="login"><h2>Yönetici girişi</h2><p>Yalnızca destek@izeagames.com hesabıyla girilir.</p><br><button class="gold" id="inBtn">Google ile giriş yap</button></div>
 <div id="app" class="hidden">
  <div class="card"><h2>Oyuncu sıralaması</h2><p>Oyundaki sıralamanın aynısı, ilk 200 oyuncu. Gizlediğin oyuncu herkesin listesinden hemen çıkar. Kendisi hiçbir uyarı görmez; 1.0.6'dan itibaren kendi ekranında kendini yerinde görmeye devam eder. Kaydet düğmesine basman gerekmez.</p>
+  <div id="srK" class="hidden" style="display:flex;gap:8px;margin:12px 0 0"><button data-sk="yeni">1.0.6 ve sonrası</button><button data-sk="eski">1.0.5 ve öncesi</button></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><button id="srYenile">Yenile</button><input id="srAra" placeholder="Oyuncu ya da ilçe ara" aria-label="Oyuncu ara" style="flex:1;min-width:180px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"></div>
   <p id="srMsg" class="not" role="status"></p><div id="srL" style="max-height:460px;overflow:auto"></div>
-  <div id="srG" class="hidden" style="border-top:1px solid #ffffff14;margin-top:14px;padding-top:12px"><b>Gizlenenler</b><p>Geri açılan oyuncu, oyunu bir sonraki açışında sıralamaya döner.</p><div id="srGL"></div></div></div>
+  <div id="srG" class="hidden" style="border-top:1px solid #ffffff14;margin-top:14px;padding-top:12px"><b>Gizlenenler</b><p>Geri açılan oyuncu, oyunu bir sonraki açışında sıralamaya döner.</p><div id="srGL"></div></div>
+  <details id="srP" style="border-top:1px solid #ffffff14;margin-top:14px;padding-top:12px"><summary style="cursor:pointer;font-weight:700">Kendi Firebase projesi <span id="srPD"></span></summary>
+   <p>Sıralama bu projede durur, kuralı başka oyunla karışmaz. Bilgiler Firebase'de Proje ayarları → Genel → Web uygulaması bölümünde yazar.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><input id="srPI" placeholder="projectId" aria-label="Proje kimliği" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"><input id="srPK" placeholder="apiKey" aria-label="Web API anahtarı" autocomplete="off" spellcheck="false" style="flex:2;min-width:240px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"><button id="srPB" class="gold">Bağla</button></div>
+   <p id="srPM" class="not" role="status"></p></details></div>
  <div class="card"><h2>Reklam ayarları</h2><p>Değişiklikler oyunun bir sonraki açılışında geçerli olur. Son kayıt: <b id="last">henüz yok, oyun varsayılanları kullanıyor</b></p><div id="rek"></div></div>
  <div class="card"><h2>Mağaza ayarları</h2><p>Kapattığın ürün mağazada görünmez. Daha önce satın alanın hakkı durur.</p>
   <table><thead><tr><th>Ürün</th><th>App Store fiyatı</th><th>Mağazada</th></tr></thead><tbody id="urun"></tbody></table>
@@ -106,25 +111,59 @@ const ARIZA = [['Motor', 'm', { 0: 'Tekleme', 1: 'Kapakta yağ kaçağı', 2: 'K
  ['İç mekân', 'k', ['Koltukta yırtık ve leke', 'Sarkmış tavan', 'Soyulmuş direksiyon', 'Çatlak torpido', 'Kırık konsol', 'Ölü gösterge paneli', 'Koltuk çökmüş (yalnız paket arabaları)']],
  ['Elektrik', 'e', ['Akü değişimi', 'Kutup oksidi', 'Paslı şase kablosu', 'Kaçak akım (alarm kablosu)', 'Cam kalkmıyor (yalnız paket arabaları)']],
  ['Lastik', 'l', { 1: 'Lastiğe çivi batmış (yalnız paket arabaları)' }]];
-const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '' });
+const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '', siraP: '', siraK: '' });
 let cfg = DEF(), db, user;
 // ---------- oyuncu sıralaması ve gizleme (Firestore REST; satırın ilk yazılma zamanı yalnız burada gelir) ----------
-const FSB = 'https://firestore.googleapis.com/v1/', FSD = 'projects/santiye-holding/databases/(default)/documents';
-let siraL = [], gizliL = [];
+// Sıralamanın iki yeri var: 1.0.6'dan itibaren oyunun kendi Firebase projesi (cfg.siraP/siraK), daha eski sürümlerde santiye-holding.
+const FSB = 'https://firestore.googleapis.com/v1/', ESKIP = 'santiye-holding', yeniVar = () => !!(cfg.siraP && cfg.siraK);
+let siraL = [], gizliL = [], kaynak = 'eski', auth2 = null, auth2P = '';
+const FSDy = () => 'projects/' + (kaynak === 'yeni' ? cfg.siraP : ESKIP) + '/databases/(default)/documents';
+// Kendi projesinin yönetici girişi ana panelden ayrıdır (proje başına bir kez Google ile girilir).
+function auth2Al(p, k) { if (auth2 && auth2P === p) return auth2; auth2P = p; auth2 = getAuth(initializeApp({ apiKey: k, authDomain: p + '.firebaseapp.com', projectId: p }, 'ys-' + p)); return auth2; }
+const auth2Hazir = a => new Promise(ok => { const c = onAuthStateChanged(a, u => { c(); ok(u); }); });
+async function anahtar() { if (kaynak === 'eski' || window.siraTest) return user.getIdToken(); const u = await auth2Hazir(auth2Al(cfg.siraP, cfg.siraK)); if (!u) { const e = new Error('giris'); e.status = 401; throw e; } return u.getIdToken(); }
 const kacis = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), sayiF = v => +(v?.integerValue ?? v?.doubleValue ?? 0) || 0;
 async function fs(yol, govde, yontem) {
-  const r = await fetch(FSB + FSD + yol, { method: yontem || (govde ? 'POST' : 'GET'), cache: 'no-store', headers: { Authorization: 'Bearer ' + await user.getIdToken(), 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined });
+  const r = await fetch(FSB + FSDy() + yol, { method: yontem || (govde ? 'POST' : 'GET'), cache: 'no-store', headers: { Authorization: 'Bearer ' + await anahtar(), 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined });
   if (!r.ok) { const e = new Error(r.status === 403 ? 'kural' : 'HTTP ' + r.status); e.status = r.status; throw e; } return r.json();
 }
 const siraOku = d => { const F = d.fields || {}; return { id: d.name.split('/').pop(), n: F.n?.stringValue || 'Yetkili Servis', d: F.d?.stringValue || '', i: sayiF(F.i), l: sayiF(F.l), p: F.p?.stringValue || '', ilk: d.createTime, son: F.t?.timestampValue || d.updateTime }; };
 const zamanY = x => x ? new Date(x).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-const KURALYOK = 'Gizleme kuralı Firebase\'e henüz yapıştırılmamış. Yapıştırıp yayınlayınca Gizle çalışır.';
+const KURALYOK = 'Kural bu projeye henüz yapıştırılmamış. Yapıştırıp yayınlayınca çalışır.', ESKINOT = 'Bu, 1.0.5 ve öncesinin listesi. Gizlediğin oyuncunun satırı silinir; eski sürümle yeniden oynarsa geri gelebilir.';
 async function siraYukle() {
-  const m = $('#srMsg'); m.textContent = 'Yükleniyor…';
-  try { siraL = (await fs(':runQuery', { structuredQuery: { from: [{ collectionId: 'ysSira' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit: 200 } })).filter(x => x.document).map(x => siraOku(x.document)); m.textContent = ''; }
-  catch (e) { m.textContent = 'Sıralama okunamadı: ' + e.message; }
-  try { gizliL = ((await fs('/ysGizli?pageSize=300')).documents || []).map(siraOku); } catch (e) { gizliL = []; if (e.status === 403) m.textContent = KURALYOK; }
+  const m = $('#srMsg'), y = yeniVar(); if (!y) kaynak = 'eski';
+  $('#srK').classList.toggle('hidden', !y); document.querySelectorAll('[data-sk]').forEach(e => e.classList.toggle('gold', e.dataset.sk === kaynak));
+  $('#srPD').textContent = y ? '• bağlı: ' + cfg.siraP : '• bağlı değil'; if (document.activeElement !== $('#srPI')) $('#srPI').value = cfg.siraP; if (document.activeElement !== $('#srPK')) $('#srPK').value = cfg.siraK;
+  m.textContent = 'Yükleniyor…'; siraL = []; gizliL = []; const k0 = kaynak;
+  try { const L = (await fs(':runQuery', { structuredQuery: { from: [{ collectionId: 'ysSira' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit: 200 } })).filter(x => x.document).map(x => siraOku(x.document)); if (k0 !== kaynak) return; siraL = L; m.textContent = kaynak === 'eski' ? ESKINOT : L.length ? '' : 'Henüz kimse yok. 1.0.6 yayına girip oyuncular güncelledikçe dolar.'; }
+  catch (e) {
+    if (e.status === 401) { m.innerHTML = 'Bu proje için bir kez Google ile girmen gerekiyor. <button id="srGir" class="gold">Giriş yap</button>'; $('#srGir').onclick = async () => { try { await signInWithPopup(auth2Al(cfg.siraP, cfg.siraK), new GoogleAuthProvider()); siraYukle(); } catch (h) { m.textContent = baglaHata(h); } }; }
+    else m.textContent = e.status === 403 ? KURALYOK : 'Sıralama okunamadı: ' + e.message;
+    siraCiz(); return;
+  }
+  try { gizliL = ((await fs('/ysGizli?pageSize=300')).documents || []).map(siraOku); } catch (e) { gizliL = []; if (e.status === 403 && kaynak === 'yeni') m.textContent = KURALYOK; }
   siraCiz();
+}
+// Bağlarken eksik kalan adım söylenir.
+function baglaHata(h) {
+  const c = h.code || h.message || '';
+  return /unauthorized-domain/.test(c) ? 'Authentication → Ayarlar → Yetkili alanlar listesine izeagames.com eklenmeli.' : /operation-not-allowed|configuration-not-found|CONFIGURATION_NOT_FOUND/.test(c) ? 'Authentication → Oturum açma yöntemi → Google açılmalı.' : /ANONIM/.test(c) ? 'Authentication → Oturum açma yöntemi → Anonim açılmalı.' : /api-key|API_KEY|invalid-api/i.test(c) ? 'apiKey yanlış. Firebase\'den yeniden kopyala.' : /popup/.test(c) ? 'Giriş penceresi kapandı. Yeniden Bağla\'ya bas.' : h.status === 403 ? KURALYOK : h.status === 404 ? 'Bu projede Firestore veritabanı henüz oluşturulmamış.' : 'Bağlanamadı: ' + c;
+}
+async function bagla() {
+  const p = $('#srPI').value.trim().replace(/^['"]|['",]+$/g, ''), k = $('#srPK').value.trim().replace(/^['"]|['",]+$/g, ''), m = $('#srPM'), e = { p: cfg.siraP, k: cfg.siraK };
+  if (!p && !k) { cfg.siraP = cfg.siraK = ''; m.textContent = 'Kaldırıldı. Yayınlamak için kaydet.'; dirty(); siraYukle(); return; }
+  if (!/^[a-z][a-z0-9-]{4,40}$/.test(p) || !/^[\w-]{20,60}$/.test(k) || p === ESKIP) { m.textContent = 'projectId ya da apiKey eksik. İkisini de Firebase\'deki gibi yapıştır.'; return; }
+  m.textContent = 'Deneniyor…'; $('#srPB').disabled = true;
+  try {
+    if (!window.siraTest) await signInWithPopup(auth2Al(p, k), new GoogleAuthProvider());
+    // Oyuncuların kullandığı anonim giriş açık mı: bir hesap açılıp hemen silinir.
+    const a = 'https://identitytoolkit.googleapis.com/v1/accounts:', r = await fetch(a + 'signUp?key=' + k, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(/API key/i.test(j.error?.message || '') ? 'API_KEY' : /ADMIN_ONLY|OPERATION_NOT_ALLOWED|CONFIGURATION/.test(j.error?.message || '') ? 'ANONIM' : j.error?.message || 'HTTP ' + r.status);
+    fetch(a + 'delete?key=' + k, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: j.idToken }) }).catch(() => {});
+    cfg.siraP = p; cfg.siraK = k; kaynak = 'yeni'; await fs('/ysGizli?pageSize=1');
+    m.textContent = 'Bağlandı. Oyuna gitmesi için aşağıdan Kaydet\'e bas.'; dirty(); siraYukle();
+  } catch (h) { cfg.siraP = e.p; cfg.siraK = e.k; if (!yeniVar()) kaynak = 'eski'; m.textContent = baglaHata(h); }
+  $('#srPB').disabled = false;
 }
 function siraCiz() {
   const q = $('#srAra').value.trim().toLocaleLowerCase('tr-TR'), alt = x => [x.d, 'Seviye ' + x.l, x.p === 'a' ? 'Android' : 'iPhone', x.ilk ? 'ilk kayıt ' + zamanY(x.ilk) : '', x.son ? 'son ' + zamanY(x.son) : ''].filter(Boolean).map(kacis).join(' • ');
@@ -135,8 +174,8 @@ function siraCiz() {
   document.querySelectorAll('[data-gz]').forEach(e => e.onclick = async () => {
     const x = siraL.find(q => q.id === e.dataset.gz); if (!x) return; e.disabled = true; e.textContent = 'Gizleniyor…';
     try {
-      await fs(':commit', { writes: [{ update: { name: FSD + '/ysGizli/' + x.id, fields: { n: { stringValue: x.n }, d: { stringValue: x.d }, p: { stringValue: x.p }, i: { integerValue: String(x.i) }, l: { integerValue: String(x.l) } } }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] }, { delete: FSD + '/ysSira/' + x.id }] });
-      siraL = siraL.filter(q => q !== x); gizliL.unshift({ ...x, son: new Date().toISOString() }); $('#srMsg').textContent = x.n + ' gizlendi.'; siraCiz();
+      await fs(':commit', { writes: [{ update: { name: FSDy() + '/ysGizli/' + x.id, fields: { n: { stringValue: x.n }, d: { stringValue: x.d }, p: { stringValue: x.p }, i: { integerValue: String(x.i) }, l: { integerValue: String(x.l) } } }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] }, { delete: FSDy() + '/ysSira/' + x.id }] }).catch(async h => { if (h.status !== 403 || kaynak !== 'eski') throw h; await fs('/ysSira/' + x.id, null, 'DELETE'); x.yalniz = 1; });
+      siraL = siraL.filter(q => q !== x); if (!x.yalniz) gizliL.unshift({ ...x, son: new Date().toISOString() }); $('#srMsg').textContent = x.n + (x.yalniz ? ' listeden silindi. Eski sürümle yeniden oynarsa geri gelebilir.' : ' gizlendi.'); siraCiz();
     } catch (h) { e.disabled = false; e.textContent = 'Gizle'; $('#srMsg').textContent = h.status === 403 ? KURALYOK : 'Gizlenemedi: ' + h.message; }
   });
   document.querySelectorAll('[data-ga]').forEach(e => e.onclick = async () => {
@@ -219,12 +258,13 @@ function render() {
   document.querySelectorAll('[data-a]').forEach(e => e.onchange = () => { const k = e.dataset.a, v = +e.value; cfg.arizaKapali = cfg.arizaKapali.filter(x => x !== k); delete cfg.arizaSik[k]; if (!v) cfg.arizaKapali.push(k); else if (v !== 1) cfg.arizaSik[k] = v; dirty(); });
   document.querySelectorAll('[data-u]').forEach(e => e.onchange = () => { cfg.gizli = cfg.gizli.filter(x => x !== e.dataset.u); if (!e.checked) cfg.gizli.push(e.dataset.u); dirty(); });
 }
-$('#srYenile').onclick = siraYukle; $('#srAra').oninput = siraCiz;
+$('#srYenile').onclick = siraYukle; $('#srAra').oninput = siraCiz; $('#srPB').onclick = bagla;
+document.querySelectorAll('[data-sk]').forEach(e => e.onclick = () => { kaynak = e.dataset.sk; siraYukle(); });
 $('#kamp').oninput = e => { cfg.kampanya = e.target.value.trim(); dirty(); };
 $('#gB').oninput = e => { cfg.gBaslik = e.target.value.trim(); dirty(); };
 $('#gM').oninput = e => { cfg.gMetin = e.target.value.trim(); dirty(); };
 $('#gL').oninput = e => { cfg.gLink = e.target.value.trim(); dirty(); };
-$('#defBtn').onclick = () => { cfg = DEF(); render(); msg('Varsayılanlar yüklendi. Yayınlamak için kaydet.'); };
+$('#defBtn').onclick = () => { cfg = { ...DEF(), siraP: cfg.siraP, siraK: cfg.siraK }; render(); msg('Varsayılanlar yüklendi. Yayınlamak için kaydet.'); };
 if (location.hash === '#onizleme' && location.hostname === 'localhost') { render(); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); window.cfgTest = () => cfg; user = { getIdToken: async () => 'deneme' }; siraYukle(); return; }
 // Firebase ayarı ana panel sayfasından okunur
 const t = await (await fetch('../index.html', { cache: 'no-store' })).text(), m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/), fb = {};
@@ -242,7 +282,7 @@ onAuthStateChanged(auth, async u => {
     const d = await getDoc(doc(db, ...DOC));
     if (d.exists()) { const x = d.data(), o = JSON.parse(x.json || '{}'); cfg = { ...DEF(), ...o }; if (!Array.isArray(cfg.gizli)) cfg.gizli = []; if (!Array.isArray(cfg.arizaKapali)) cfg.arizaKapali = []; if (!Array.isArray(cfg.arabaKapali)) cfg.arabaKapali = []; if (!cfg.arizaSik || typeof cfg.arizaSik !== 'object') cfg.arizaSik = {}; if (!Array.isArray(cfg.paket)) cfg.paket = []; cfg.duyuru = { ...DY0(), ...(cfg.duyuru && typeof cfg.duyuru === 'object' ? cfg.duyuru : {}) }; $('#last').textContent = new Date(x.updatedAt).toLocaleString('tr-TR'); }
   } catch (e) { $('#login').classList.remove('hidden'); $('#login p').textContent = 'Ayarlar okunamadı: ' + (e.code || e.message); return; }
-  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); siraYukle();
+  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); if (yeniVar()) kaynak = 'yeni'; siraYukle();
 });
 $('#saveBtn').onclick = async () => {
   try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); $('#last').textContent = new Date(now).toLocaleString('tr-TR'); msg('Kaydedildi ve yayınlandı'); }
