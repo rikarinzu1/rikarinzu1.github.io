@@ -117,19 +117,21 @@ let cfg = DEF(), db, user;
 // Sıralamanın iki yeri var: 1.0.6'dan itibaren oyunun kendi Firebase projesi (cfg.siraP/siraK), daha eski sürümlerde santiye-holding.
 const FSB = 'https://firestore.googleapis.com/v1/', ESKIP = 'santiye-holding', yeniVar = () => !!(cfg.siraP && cfg.siraK);
 let siraL = [], gizliL = [], kaynak = 'eski', auth2 = null, auth2P = '';
-const FSDy = () => 'projects/' + (kaynak === 'yeni' ? cfg.siraP : ESKIP) + '/databases/(default)/documents';
+const FSDy = (y = kaynak) => 'projects/' + (y === 'yeni' ? cfg.siraP : ESKIP) + '/databases/(default)/documents';
 // Kendi projesinin yönetici girişi ana panelden ayrıdır (proje başına bir kez Google ile girilir).
 function auth2Al(p, k) { if (auth2 && auth2P === p) return auth2; auth2P = p; auth2 = getAuth(initializeApp({ apiKey: k, authDomain: p + '.firebaseapp.com', projectId: p }, 'ys-' + p)); return auth2; }
 const auth2Hazir = a => new Promise(ok => { const c = onAuthStateChanged(a, u => { c(); ok(u); }); });
-async function anahtar() { if (kaynak === 'eski' || window.siraTest) return user.getIdToken(); const u = await auth2Hazir(auth2Al(cfg.siraP, cfg.siraK)); if (!u) { const e = new Error('giris'); e.status = 401; throw e; } return u.getIdToken(); }
+async function anahtar(y = kaynak) { if (y === 'eski' || window.siraTest) return user.getIdToken(); const u = await auth2Hazir(auth2Al(cfg.siraP, cfg.siraK)); if (!u) { const e = new Error('giris'); e.status = 401; throw e; } return u.getIdToken(); }
 const kacis = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), sayiF = v => +(v?.integerValue ?? v?.doubleValue ?? 0) || 0;
-async function fs(yol, govde, yontem) {
-  const r = await fetch(FSB + FSDy() + yol, { method: yontem || (govde ? 'POST' : 'GET'), cache: 'no-store', headers: { Authorization: 'Bearer ' + await anahtar(), 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined });
+async function fs(yol, govde, yontem, y = kaynak) {
+  const r = await fetch(FSB + FSDy(y) + yol, { method: yontem || (govde ? 'POST' : 'GET'), cache: 'no-store', headers: { Authorization: 'Bearer ' + await anahtar(y), 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined });
   if (!r.ok) { const e = new Error(r.status === 403 ? 'kural' : 'HTTP ' + r.status); e.status = r.status; throw e; } return r.json();
 }
 const siraOku = d => { const F = d.fields || {}; return { id: d.name.split('/').pop(), n: F.n?.stringValue || 'Yetkili Servis', d: F.d?.stringValue || '', i: sayiF(F.i), l: sayiF(F.l), p: F.p?.stringValue || '', ilk: d.createTime, son: F.t?.timestampValue || d.updateTime }; };
 const zamanY = x => x ? new Date(x).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-const KURALYOK = 'Kural bu projeye henüz yapıştırılmamış. Yapıştırıp yayınlayınca çalışır.', ESKINOT = 'Bu, 1.0.5 ve öncesinin listesi. Gizlediğin oyuncunun satırı silinir; eski sürümle yeniden oynarsa geri gelebilir.';
+const KURALYOK = 'Kural bu projeye henüz yapıştırılmamış. Yapıştırıp yayınlayınca çalışır.', ESKINOT = 'Bu, 1.0.5 ve öncesinin listesi. Gizlediğin oyuncu eski sürümle yeniden oynarsa listeye dönebilir; bu sayfayı her açtığında kendiliğinden yeniden silinir.';
+// Eski listeden gizlenenler de kendi projesindeki ysGizli içinde durur (numaranın başında eski_).
+const gizliKayit = (x, y, on = '') => ({ update: { name: FSDy(y) + '/ysGizli/' + on + x.id, fields: { n: { stringValue: x.n }, d: { stringValue: x.d }, p: { stringValue: x.p }, i: { integerValue: String(x.i) }, l: { integerValue: String(x.l) } } }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] });
 async function siraYukle() {
   const m = $('#srMsg'), y = yeniVar(); if (!y) kaynak = 'eski';
   $('#srK').classList.toggle('hidden', !y); document.querySelectorAll('[data-sk]').forEach(e => e.classList.toggle('gold', e.dataset.sk === kaynak));
@@ -141,7 +143,12 @@ async function siraYukle() {
     else m.textContent = e.status === 403 ? KURALYOK : 'Sıralama okunamadı: ' + e.message;
     siraCiz(); return;
   }
-  try { gizliL = ((await fs('/ysGizli?pageSize=300')).documents || []).map(siraOku); } catch (e) { gizliL = []; if (e.status === 403 && kaynak === 'yeni') m.textContent = KURALYOK; }
+  try {
+    const G = y ? ((await fs('/ysGizli?pageSize=300', null, 'GET', 'yeni')).documents || []).map(siraOku) : []; if (k0 !== kaynak) return;
+    gizliL = G.filter(x => x.id.startsWith('eski_') === (kaynak === 'eski')).map(x => ({ ...x, id: x.id.replace(/^eski_/, '') }));
+    // Eski listede gizlenip yeniden görünenler tekrar silinir
+    if (kaynak === 'eski') { const D = siraL.filter(x => gizliL.some(q => q.id === x.id)); for (const x of D) await fs('/ysSira/' + x.id, null, 'DELETE'); siraL = siraL.filter(x => !D.includes(x)); if (D.length) m.textContent = D.map(x => x.n).join(', ') + ' yeniden görünmüştü, tekrar gizlendi.'; }
+  } catch (e) { if (kaynak === 'yeni') m.textContent = e.status === 403 ? KURALYOK : 'Gizlenenler okunamadı: ' + e.message; else if (e.status === 401) m.textContent = 'Gizlenenleri görmek için önce "1.0.6 ve sonrası" sekmesinden Google ile gir.'; }
   siraCiz();
 }
 // Bağlarken eksik kalan adım söylenir.
@@ -174,13 +181,14 @@ function siraCiz() {
   document.querySelectorAll('[data-gz]').forEach(e => e.onclick = async () => {
     const x = siraL.find(q => q.id === e.dataset.gz); if (!x) return; e.disabled = true; e.textContent = 'Gizleniyor…';
     try {
-      await fs(':commit', { writes: [{ update: { name: FSDy() + '/ysGizli/' + x.id, fields: { n: { stringValue: x.n }, d: { stringValue: x.d }, p: { stringValue: x.p }, i: { integerValue: String(x.i) }, l: { integerValue: String(x.l) } } }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] }, { delete: FSDy() + '/ysSira/' + x.id }] }).catch(async h => { if (h.status !== 403 || kaynak !== 'eski') throw h; await fs('/ysSira/' + x.id, null, 'DELETE'); x.yalniz = 1; });
-      siraL = siraL.filter(q => q !== x); if (!x.yalniz) gizliL.unshift({ ...x, son: new Date().toISOString() }); $('#srMsg').textContent = x.n + (x.yalniz ? ' listeden silindi. Eski sürümle yeniden oynarsa geri gelebilir.' : ' gizlendi.'); siraCiz();
+      if (kaynak === 'yeni') await fs(':commit', { writes: [gizliKayit(x, 'yeni'), { delete: FSDy() + '/ysSira/' + x.id }] });
+      else { if (yeniVar()) await fs(':commit', { writes: [gizliKayit(x, 'yeni', 'eski_')] }, null, 'yeni'); await fs('/ysSira/' + x.id, null, 'DELETE'); }
+      siraL = siraL.filter(q => q !== x); if (yeniVar()) gizliL.unshift({ ...x, son: new Date().toISOString() }); $('#srMsg').textContent = x.n + ' gizlendi.'; siraCiz();
     } catch (h) { e.disabled = false; e.textContent = 'Gizle'; $('#srMsg').textContent = h.status === 403 ? KURALYOK : 'Gizlenemedi: ' + h.message; }
   });
   document.querySelectorAll('[data-ga]').forEach(e => e.onclick = async () => {
     const x = gizliL.find(q => q.id === e.dataset.ga); if (!x) return; e.disabled = true;
-    try { await fs('/ysGizli/' + x.id, null, 'DELETE'); gizliL = gizliL.filter(q => q !== x); $('#srMsg').textContent = x.n + ' geri açıldı. Oyunu açınca sıralamaya döner.'; siraCiz(); }
+    try { await fs('/ysGizli/' + (kaynak === 'eski' ? 'eski_' : '') + x.id, null, 'DELETE', 'yeni'); gizliL = gizliL.filter(q => q !== x); $('#srMsg').textContent = x.n + ' geri açıldı. Oyunu açınca sıralamaya döner.'; siraCiz(); }
     catch (h) { e.disabled = false; $('#srMsg').textContent = 'Geri açılamadı: ' + h.message; }
   });
 }
