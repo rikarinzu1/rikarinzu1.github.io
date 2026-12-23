@@ -23,6 +23,10 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 <main>
 <div class="card" id="login"><h2>Yönetici girişi</h2><p>Yalnızca destek@izeagames.com hesabıyla girilir.</p><br><button class="gold" id="inBtn">Google ile giriş yap</button></div>
 <div id="app" class="hidden">
+ <div class="card"><h2>Oyuncu sıralaması</h2><p>Oyundaki sıralamanın aynısı, ilk 200 oyuncu. Gizlediğin oyuncu herkesin listesinden hemen çıkar. Kendisi hiçbir uyarı görmez; 1.0.6'dan itibaren kendi ekranında kendini yerinde görmeye devam eder. Kaydet düğmesine basman gerekmez.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><button id="srYenile">Yenile</button><input id="srAra" placeholder="Oyuncu ya da ilçe ara" aria-label="Oyuncu ara" style="flex:1;min-width:180px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"></div>
+  <p id="srMsg" class="not" role="status"></p><div id="srL" style="max-height:460px;overflow:auto"></div>
+  <div id="srG" class="hidden" style="border-top:1px solid #ffffff14;margin-top:14px;padding-top:12px"><b>Gizlenenler</b><p>Geri açılan oyuncu, oyunu bir sonraki açışında sıralamaya döner.</p><div id="srGL"></div></div></div>
  <div class="card"><h2>Reklam ayarları</h2><p>Değişiklikler oyunun bir sonraki açılışında geçerli olur. Son kayıt: <b id="last">henüz yok, oyun varsayılanları kullanıyor</b></p><div id="rek"></div></div>
  <div class="card"><h2>Mağaza ayarları</h2><p>Kapattığın ürün mağazada görünmez. Daha önce satın alanın hakkı durur.</p>
   <table><thead><tr><th>Ürün</th><th>App Store fiyatı</th><th>Mağazada</th></tr></thead><tbody id="urun"></tbody></table>
@@ -52,7 +56,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 <div class="card"><h2>Bahşiş</h2><p>Bahşiş işin ücretine göre hesaplanır, aşağıdaki en az ve en çok sınırlarının arasında kalır.</p><div id="bah"></div></div>
 <div class="card"><h2>Tecrübe ve sen yokken</h2><p>Sen yokken kazanç yalnız müdürü olan dükkânlarda birikir. Oyuncu geri gelince para ve tecrübe birlikte yazılır.</p><div id="xp"></div></div>
 <div class="card"><h2>Özel atölye</h2><p>Oyuncunun hurdadan baştan yaptığı arabalar. Bitince üç alıcı teklif verir; teklifler arabanın piyasa değerinin yüzdesidir. Hepsi aynı olursa alıcılar arasında fark kalmaz.</p><div id="atl"></div></div>
-<div class="card"><h2>Kendi arabası ve yol testi</h2><p>Oyuncu ekibi dolunca kendine araba alır, dükkânın önünde o durur ve şehirde onunla gezer. <b>1.0.6 ve sonrasında vardır.</b></p><div id="oto"></div></div>
+<div class="card"><h2>Kendi arabası</h2><p>Oyuncu ekibi dolunca galeriden kendine araba alır, dükkânın önünde o durur; rengini, jantını, donanımını değiştirir. <b>1.0.6 ve sonrasında vardır.</b></p><div id="oto"></div></div>
 <div class="card"><h2>Araba paketleri</h2><p>Yeni arabalar oyuna güncelleme ve App Store incelemesi olmadan gelir. Paketler izeagames.com'da durur; açtığın paket oyuncunun telefonuna bir kez iner (yaklaşık 1 MB), sonra internetsiz de açılır. Kapatırsan yeni müşterilerde çıkmaz, oyuncunun elindeki araba bozulmaz.</p><div id="paket"><p class="not">Paketler yükleniyor…</p></div></div>
 <div class="card"><h2>Arabalar</h2><p>Kapattığın araba yeni gelen müşterilerde, hurdalıkta, özel atölyede ve VIP'lerde çıkmaz. Dükkânda o an duran ve yarım kalmış arabalar değişmez. Bir grupta hepsini kapatırsan o grupta hepsi açık sayılır (müşteri arabasız kalmasın diye).</p><div id="araba"></div></div>
 <div class="card"><h2>Arızalar</h2><p>Her arızanın ne sıklıkla çıkacağını seç. Kapalı arıza yeni gelen arabalarda çıkmaz; "Sık" seçtiğin arıza diğerlerinden daha çok çıkar. Yarım kalmış işler ve önceden gelmiş arabalar değişmez. Bir bölümde hepsini kapatırsan o bölümde hepsi açık sayılır (araba işsiz kalmasın diye). "Yalnız paket arabaları" yazan dört arıza oyunun 1.0.6 sürümüyle gelir.</p><div id="ariza"></div></div>
@@ -74,7 +78,7 @@ const MAG = [['dk1','Küçük kasa paketi','Kaç dakikalık kazanç verir.',15,5
 const KAF = [['cay','Çay fiyatı','Kafeteryada bir çayın fiyatı.',50,0,5000,'₺'],['tost','Tost fiyatı','Çırağın sattığı bir tostun fiyatı.',150,10,5000,'₺'],['kKafe','Kafeterya geliştirme fiyatı','Çay ocağı ve kafeterya seviyelerinin fiyatı.',100,10,1000,'%']];
 const GEL = [['kIs','İş ücreti','Müşterinin arabası için ödediği ücret. Sen yokken kazanç da buna göre değişir.',100,10,1000,'%'],['kVip','VIP iş ücreti','VIP müşterinin ödediği ücret.',100,10,1000,'%'],
  ['kPersonel','Personel fiyatları','Usta alma, usta kademesi, ek usta ve dükkân müdürü.',100,10,1000,'%'],['kGelistir','Dükkân geliştirme fiyatları','Araç yeri genişletme ve donanım (hava hattı, parça deposu, tabela, zemin).',100,10,1000,'%'],['kSube','Yeni şube fiyatı','Yeni semtte dükkân açmanın fiyatı.',100,10,1000,'%'],
- ['kHiz','Usta çalışma hızı','200 yazarsan ustalar işleri yarı sürede bitirir.',100,25,400,'%'],['kGelis','Müşteri geliş sıklığı','200 yazarsan müşteriler iki kat sık gelir.',100,25,400,'%'],['kVipSik','VIP müşteri sıklığı','200 yazarsan VIP müşteri iki kat sık gelir.',100,25,400,'%']];
+ ['kHiz','Usta çalışma hızı','200 yazarsan ustalar işleri yarı sürede bitirir.',100,25,400,'%'],['cizim','Çizim arabaların gelme oranı','Eski, çizim gibi duran 13 araba (Çınar 89, Taksi 34 gibi) yeni müşterilerin yüzde kaçında çıksın. 0 yazarsan hiç gelmez. 1.0.6 ve sonrası.',3,0,100,'%'],['kGelis','Müşteri geliş sıklığı','200 yazarsan müşteriler iki kat sık gelir.',100,25,400,'%'],['kVipSik','VIP müşteri sıklığı','200 yazarsan VIP müşteri iki kat sık gelir.',100,25,400,'%']];
 const BAH = [['bSans','Bahşiş bırakma ihtimali','Zamanında biten işte normal müşterinin bahşiş bırakma ihtimali. Parlak zemin her seviyede 13 puan ekler. 0 yazarsan normal müşteri hiç bahşiş bırakmaz. VIP zamanında biterse hep bahşiş bırakır.',35,0,100,'%'],
  ['bMin','Normal müşteri: en az','',50,0,100000,'₺'],['bMax','Normal müşteri: en çok','',500,0,200000,'₺'],['vbMin','VIP: en az','',500,0,500000,'₺'],['vbMax','VIP: en çok','',2500,0,1000000,'₺'],['bKutu','Bahşiş kutusu','Kutu dolunca gelen bahşiş doğrudan kasaya gider.',10000,1000,10000000,'₺']];
 const XP = [['kXp','Tecrübe (DP)','İşlerden, satışlardan ve ödüllerden gelen bütün tecrübe. 150 yazarsan oyuncu yüzde 50 daha çabuk seviye atlar.',100,10,1000,'%'],
@@ -83,7 +87,7 @@ const XP = [['kXp','Tecrübe (DP)','İşlerden, satışlardan ve ödüllerden ge
  ['yokSaatG','Gece vardiyası alanda: süre','Gece vardiyası satın alan oyuncu için. Mağazadaki açıklama bu sayılarla yazılır; satın alanlara verdiğin sözü küçültme.',8,1,48,'saat'],['yokOranG','Gece vardiyası alanda: kazanç','',100,0,300,'%']];
 const ATL = [['tGaleri','Galerici teklifi','Arabanın değerinin yüzdesi.',96,50,300,'%'],['tKoleksiyon','Koleksiyoncu teklifi','Arabanın değerinin yüzdesi.',104,50,300,'%'],['tMerakli','Meraklı teklifi','Arabanın değerinin yüzdesi.',99,50,300,'%'],
  ['tOzel','Özel sipariş primi','Arabayı sipariş eden müşterinin piyasanın üstüne verdiği prim. 200 yazarsan prim iki katı, 0 yazarsan prim yok.',100,0,300,'%'],['kMalzeme','Malzeme masrafı','Atölyedeki her adımın malzeme parası.',100,10,1000,'%'],['kHurda','Hurda araba fiyatı','Atölye için alınan hurdaların fiyatı.',100,10,1000,'%']];
-const OTO = [['testSor','Onarım bitince yol testi sorusu','Oyuncu arabanın son işini kendi bitirince "Detaylı yol testine çıkmak ister misin?" diye sorar. Kapatırsan araba doğrudan teslim edilir.',1],['otoEkip','Kaç ustada açılsın','Kendi arabasını alabilmesi için bir dükkândaki usta sayısı. 12 tam kadro demek.',12,1,12,'usta'],['kOto','Araba fiyatları','Galerideki arabaların, donanımın ve boyanın fiyatı. En ucuz araba 100 iken yaklaşık 1,9 milyon ₺, en pahalısı 44 milyon ₺.',100,10,1000,'%']];
+const OTO = [['otoEkip','Kaç ustada açılsın','Kendi arabasını alabilmesi için bir dükkândaki usta sayısı. 12 tam kadro demek.',12,1,12,'usta'],['kOto','Araba fiyatları','Galerideki arabaların, donanımın ve boyanın fiyatı. En ucuz araba 100 iken yaklaşık 1,9 milyon ₺, en pahalısı 44 milyon ₺.',100,10,1000,'%']];
 // Arıza sıklığı: Kapalı (arizaKapali) ya da çarpan (arizaSik, oyunda 0,1-4)
 const SIK = [[0,'Kapalı'],[0.4,'Az'],[1,'Normal'],[2,'Sık'],[3.5,'Çok sık']];
 const DUYURU_LISTE = '../../yetkiliservis/duyuru/liste.json', DUYURU_YER = 'https://izeagames.com/yetkiliservis/duyuru/'; let gorseller = null;
@@ -104,6 +108,44 @@ const ARIZA = [['Motor', 'm', { 0: 'Tekleme', 1: 'Kapakta yağ kaçağı', 2: 'K
  ['Lastik', 'l', { 1: 'Lastiğe çivi batmış (yalnız paket arabaları)' }]];
 const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '' });
 let cfg = DEF(), db, user;
+// ---------- oyuncu sıralaması ve gizleme (Firestore REST; satırın ilk yazılma zamanı yalnız burada gelir) ----------
+const FSB = 'https://firestore.googleapis.com/v1/', FSD = 'projects/santiye-holding/databases/(default)/documents';
+let siraL = [], gizliL = [];
+const kacis = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), sayiF = v => +(v?.integerValue ?? v?.doubleValue ?? 0) || 0;
+async function fs(yol, govde, yontem) {
+  const r = await fetch(FSB + FSD + yol, { method: yontem || (govde ? 'POST' : 'GET'), cache: 'no-store', headers: { Authorization: 'Bearer ' + await user.getIdToken(), 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined });
+  if (!r.ok) { const e = new Error(r.status === 403 ? 'kural' : 'HTTP ' + r.status); e.status = r.status; throw e; } return r.json();
+}
+const siraOku = d => { const F = d.fields || {}; return { id: d.name.split('/').pop(), n: F.n?.stringValue || 'Yetkili Servis', d: F.d?.stringValue || '', i: sayiF(F.i), l: sayiF(F.l), p: F.p?.stringValue || '', ilk: d.createTime, son: F.t?.timestampValue || d.updateTime }; };
+const zamanY = x => x ? new Date(x).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const KURALYOK = 'Gizleme kuralı Firebase\'e henüz yapıştırılmamış. Yapıştırıp yayınlayınca Gizle çalışır.';
+async function siraYukle() {
+  const m = $('#srMsg'); m.textContent = 'Yükleniyor…';
+  try { siraL = (await fs(':runQuery', { structuredQuery: { from: [{ collectionId: 'ysSira' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit: 200 } })).filter(x => x.document).map(x => siraOku(x.document)); m.textContent = ''; }
+  catch (e) { m.textContent = 'Sıralama okunamadı: ' + e.message; }
+  try { gizliL = ((await fs('/ysGizli?pageSize=300')).documents || []).map(siraOku); } catch (e) { gizliL = []; if (e.status === 403) m.textContent = KURALYOK; }
+  siraCiz();
+}
+function siraCiz() {
+  const q = $('#srAra').value.trim().toLocaleLowerCase('tr-TR'), alt = x => [x.d, 'Seviye ' + x.l, x.p === 'a' ? 'Android' : 'iPhone', x.ilk ? 'ilk kayıt ' + zamanY(x.ilk) : '', x.son ? 'son ' + zamanY(x.son) : ''].filter(Boolean).map(kacis).join(' • ');
+  const L = siraL.map((x, k) => [x, k + 1]).filter(([x]) => !q || (x.n + ' ' + x.d).toLocaleLowerCase('tr-TR').includes(q));
+  $('#srL').innerHTML = L.map(([x, k]) => `<div class="pk"><div><b>${k}. ${kacis(x.n)} • ${x.i} ilçe</b><small>${alt(x)}</small></div><button data-gz="${kacis(x.id)}">Gizle</button></div>`).join('') || (siraL.length ? '<p class="not">Aramana uyan oyuncu yok.</p>' : '');
+  $('#srG').classList.toggle('hidden', !gizliL.length);
+  $('#srGL').innerHTML = gizliL.map(x => `<div class="pk"><div><b>${kacis(x.n)} • ${x.i} ilçe</b><small>${[x.d, 'Seviye ' + x.l, x.p === 'a' ? 'Android' : 'iPhone', 'gizlendi ' + zamanY(x.son)].filter(Boolean).map(kacis).join(' • ')}</small></div><button data-ga="${kacis(x.id)}">Geri aç</button></div>`).join('');
+  document.querySelectorAll('[data-gz]').forEach(e => e.onclick = async () => {
+    const x = siraL.find(q => q.id === e.dataset.gz); if (!x) return; e.disabled = true; e.textContent = 'Gizleniyor…';
+    try {
+      await fs(':commit', { writes: [{ update: { name: FSD + '/ysGizli/' + x.id, fields: { n: { stringValue: x.n }, d: { stringValue: x.d }, p: { stringValue: x.p }, i: { integerValue: String(x.i) }, l: { integerValue: String(x.l) } } }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] }, { delete: FSD + '/ysSira/' + x.id }] });
+      siraL = siraL.filter(q => q !== x); gizliL.unshift({ ...x, son: new Date().toISOString() }); $('#srMsg').textContent = x.n + ' gizlendi.'; siraCiz();
+    } catch (h) { e.disabled = false; e.textContent = 'Gizle'; $('#srMsg').textContent = h.status === 403 ? KURALYOK : 'Gizlenemedi: ' + h.message; }
+  });
+  document.querySelectorAll('[data-ga]').forEach(e => e.onclick = async () => {
+    const x = gizliL.find(q => q.id === e.dataset.ga); if (!x) return; e.disabled = true;
+    try { await fs('/ysGizli/' + x.id, null, 'DELETE'); gizliL = gizliL.filter(q => q !== x); $('#srMsg').textContent = x.n + ' geri açıldı. Oyunu açınca sıralamaya döner.'; siraCiz(); }
+    catch (h) { e.disabled = false; $('#srMsg').textContent = 'Geri açılamadı: ' + h.message; }
+  });
+}
+
 const $ = s => document.querySelector(s), msg = t => { $('#msg').textContent = t; }, dirty = () => msg('Kaydedilmemiş değişiklik var');
 const sw = (id, on, label) => `<label class="sw"><input type="checkbox" data-${id} ${on ? 'checked' : ''} aria-label="${label}"><i></i></label>`;
 const item = q => `<div class="it"><div><b>${q[1]}</b><small>${q[2]}${q.length > 4 ? ' Varsayılan ' + String(q[3]).replace('.', ',') + '.' : ''}</small></div>${q.length > 4 ? `<label class="num"><input type="number" data-k="${q[0]}" min="${q[4]}" max="${q[5]}" step="${q[4] % 1 ? .5 : 1}" value="${cfg[q[0]]}" aria-label="${q[1]}">${q[6]}</label>` : sw(`s="${q[0]}"`, cfg[q[0]], q[1])}</div>`;
@@ -177,12 +219,13 @@ function render() {
   document.querySelectorAll('[data-a]').forEach(e => e.onchange = () => { const k = e.dataset.a, v = +e.value; cfg.arizaKapali = cfg.arizaKapali.filter(x => x !== k); delete cfg.arizaSik[k]; if (!v) cfg.arizaKapali.push(k); else if (v !== 1) cfg.arizaSik[k] = v; dirty(); });
   document.querySelectorAll('[data-u]').forEach(e => e.onchange = () => { cfg.gizli = cfg.gizli.filter(x => x !== e.dataset.u); if (!e.checked) cfg.gizli.push(e.dataset.u); dirty(); });
 }
+$('#srYenile').onclick = siraYukle; $('#srAra').oninput = siraCiz;
 $('#kamp').oninput = e => { cfg.kampanya = e.target.value.trim(); dirty(); };
 $('#gB').oninput = e => { cfg.gBaslik = e.target.value.trim(); dirty(); };
 $('#gM').oninput = e => { cfg.gMetin = e.target.value.trim(); dirty(); };
 $('#gL').oninput = e => { cfg.gLink = e.target.value.trim(); dirty(); };
 $('#defBtn').onclick = () => { cfg = DEF(); render(); msg('Varsayılanlar yüklendi. Yayınlamak için kaydet.'); };
-if (location.hash === '#onizleme' && location.hostname === 'localhost') { render(); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); window.cfgTest = () => cfg; return; }
+if (location.hash === '#onizleme' && location.hostname === 'localhost') { render(); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); window.cfgTest = () => cfg; user = { getIdToken: async () => 'deneme' }; siraYukle(); return; }
 // Firebase ayarı ana panel sayfasından okunur
 const t = await (await fetch('../index.html', { cache: 'no-store' })).text(), m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/), fb = {};
 if (m) for (const x of m[1].matchAll(/(\w+)\s*:\s*'([^']*)'/g)) fb[x[1]] = x[2];
@@ -199,7 +242,7 @@ onAuthStateChanged(auth, async u => {
     const d = await getDoc(doc(db, ...DOC));
     if (d.exists()) { const x = d.data(), o = JSON.parse(x.json || '{}'); cfg = { ...DEF(), ...o }; if (!Array.isArray(cfg.gizli)) cfg.gizli = []; if (!Array.isArray(cfg.arizaKapali)) cfg.arizaKapali = []; if (!Array.isArray(cfg.arabaKapali)) cfg.arabaKapali = []; if (!cfg.arizaSik || typeof cfg.arizaSik !== 'object') cfg.arizaSik = {}; if (!Array.isArray(cfg.paket)) cfg.paket = []; cfg.duyuru = { ...DY0(), ...(cfg.duyuru && typeof cfg.duyuru === 'object' ? cfg.duyuru : {}) }; $('#last').textContent = new Date(x.updatedAt).toLocaleString('tr-TR'); }
   } catch (e) { $('#login').classList.remove('hidden'); $('#login p').textContent = 'Ayarlar okunamadı: ' + (e.code || e.message); return; }
-  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden');
+  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); siraYukle();
 });
 $('#saveBtn').onclick = async () => {
   try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); $('#last').textContent = new Date(now).toLocaleString('tr-TR'); msg('Kaydedildi ve yayınlandı'); }
