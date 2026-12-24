@@ -207,9 +207,9 @@ function paketCiz() {
   const acik = id => cfg.paket.some(q => q.id === id);
   // Panelde açık olup listeden kalkan paket de görünür, kapatılabilsin
   const L = [...paketler, ...cfg.paket.filter(q => !paketler.some(p => p.id === q.id))];
-  e.innerHTML = L.length ? L.map(q => `<div class="pk"><div><b>${q.ad}</b><small>${q.yil} • ${TUR[q.tur] || ''} • ${SEMT[q.bolge] || ''} seviyesinden itibaren${q.vip ? ' • yalnız VIP getirir' : ''}${q.mb ? ' • ' + String(q.mb).replace('.', ',') + ' MB' : ''}</small></div>${sw(`p="${q.id}"`, acik(q.id), q.ad)}</div>`).join('')
+  e.innerHTML = L.length ? L.map(q => `<div class="pk"><div><b>${q.ad}</b><small>${q.yil} • ${TUR[q.tur] || ''} • ${SEMT[q.bolge] || ''} seviyesinden itibaren${q.vip ? ' • yalnız VIP getirir' : ''}${q.fiy ? ' • prestij: ' + q.sev + '. seviye, ' + (q.fiy >= 1000 ? String(q.fiy / 1000).replace('.', ',') + ' milyar ₺' : q.fiy + ' milyon ₺') + ' (1.0.7 yayına girince aç)' : ''}${q.mb ? ' • ' + String(q.mb).replace('.', ',') + ' MB' : ''}</small></div>${sw(`p="${q.id}"`, acik(q.id), q.ad)}</div>`).join('')
     : '<p class="not">Henüz paket yok. Yeni araba istediğinde Claude arabayı üretip buraya ekler; sen yalnızca açarsın.</p>';
-  e.querySelectorAll('[data-p]').forEach(x => x.onchange = () => { const id = +x.dataset.p, q = L.find(p => p.id === id); cfg.paket = cfg.paket.filter(p => p.id !== id); if (x.checked && q) cfg.paket.push({ id: q.id, ad: q.ad, yil: q.yil, tur: q.tur, bolge: q.bolge, kademe: q.kademe, vip: q.vip ? 1 : 0, v: q.v }); dirty(); });
+  e.querySelectorAll('[data-p]').forEach(x => x.onchange = () => { const id = +x.dataset.p, q = L.find(p => p.id === id); cfg.paket = cfg.paket.filter(p => p.id !== id); if (x.checked && q) cfg.paket.push({ id: q.id, ad: q.ad, yil: q.yil, tur: q.tur, bolge: q.bolge, kademe: q.kademe, vip: q.vip ? 1 : 0, ...(q.sev ? { sev: q.sev } : {}), ...(q.fiy ? { fiy: q.fiy } : {}), v: q.v }); dirty(); });
   // Liste güncellendiyse (yeni sürüm) açık paketin sürümünü tazele
   let deg = false; cfg.paket = cfg.paket.map(q => { const p = paketler.find(x => x.id === q.id); if (p && p.v !== q.v) { deg = true; return { ...q, ...p, mb: undefined }; } return q; }); if (deg) msg('Açık paketlerden biri güncellenmiş. Kaydedince oyunculara yeni hâli iner.');
 }

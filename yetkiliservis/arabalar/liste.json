@@ -152,5 +152,70 @@
   "vip": 0,
   "v": "0d45f94e",
   "mb": 1.22
+ },
+ {
+  "id": 114,
+  "ad": "Pars",
+  "yil": 2026,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "sev": 45,
+  "fiy": 800,
+  "v": "b52d1cc5",
+  "mb": 1.26
+ },
+ {
+  "id": 115,
+  "ad": "Samanyolu",
+  "yil": 2026,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "sev": 75,
+  "fiy": 4000,
+  "v": "acfbd0a9",
+  "mb": 1.25
+ },
+ {
+  "id": 116,
+  "ad": "Panter",
+  "yil": 2025,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "sev": 55,
+  "fiy": 1500,
+  "v": "285b4294",
+  "mb": 1.38
+ },
+ {
+  "id": 117,
+  "ad": "Alevkanat",
+  "yil": 2025,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "sev": 65,
+  "fiy": 2500,
+  "v": "913eeb9a",
+  "mb": 1.46
+ },
+ {
+  "id": 118,
+  "ad": "Padişah",
+  "yil": 1950,
+  "tur": 5,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "sev": 90,
+  "fiy": 12000,
+  "v": "b7cdd5ac",
+  "mb": 1.7
  }
 ]
