@@ -205,11 +205,20 @@ function andInit(){
   appA = FB.initializeApp(CFG_A, 'and'); FB.initializeAppCheck(appA, { provider: new FB.CustomProvider({ getToken: () => Promise.reject(new Error('debug')) }), isTokenAutoRefreshEnabled: true });
   authA = FB.getAuth(appA); dbA = FB.getFirestore(appA); return true;
 }
+let andOk = false;
+const andReady = () => Promise.race([authA.authStateReady().then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 12000))]).then(ok => { if (ok) andOk = true; return ok; });
+setTimeout(() => { try { if (localStorage.getItem('acDbgA') && andInit()) andReady(); } catch(e){} }, 0);   // jeton kayıtlıysa sayfa açılırken hazırla
 const wdb = () => WORLD === 'and' ? dbA : db;
 async function setWorld(w){
   if (w === 'and'){
+    const fresh = !andOk;
     if (!andInit()) return;
-    if (!authA.currentUser || authA.currentUser.email !== ADMIN){ try { await FB.signInWithPopup(authA, new FB.GoogleAuthProvider()); } catch(e){ toast('Android dünyasına giriş yapılamadı: ' + (e.code || e.message)); return; } }
+    // Safari: Google penceresi yalnız doğrudan dokunuşla ve giriş altyapısı hazırken açılır; ilk kurulumda önce hazırlanır, ikinci dokunuşta girilir
+    if (fresh){
+      toast('Hazırlanıyor…'); if (!await andReady()) return toast('Android dünyasına bağlanılamadı; internetini kontrol edip tekrar bas.');
+      if (!authA.currentUser || authA.currentUser.email !== ADMIN) return toast('Jeton tamam. Google ile giriş için "Android dünyası"na bir kez daha bas.');
+    }
+    if (!authA.currentUser || authA.currentUser.email !== ADMIN){ try { await FB.signInWithPopup(authA, new FB.GoogleAuthProvider()); } catch(e){ toast(e.code === 'auth/popup-blocked' ? 'Safari giriş penceresini engelledi. "Android dünyası"na bir kez daha bas.' : 'Android dünyasına giriş yapılamadı: ' + (e.code || e.message)); return; } }
   }
   WORLD = w; document.querySelectorAll('.wbtn').forEach(b => b.classList.toggle('on', b.dataset.w === w));
   const on = document.querySelector('.tabs button.on'); if (on) on.click();
