@@ -566,50 +566,51 @@ async function saveSiteN(){
   const v = $('siteN').value.trim().slice(0, 20), o = Object.assign({}, cur, {siteOyuncu:v, updated:Date.now()});
   try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; showSiteN(); toast(v ? '✅ Sitede "' + v + ' oyuncu" görünecek' : '✅ Sitedeki sayı kaldırıldı'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
 }
-/* Panelde gizle: yalnız bu listeyi etkiler (config/live.pnHide = {uid:{n,w}}). Oyun bu alanı okumaz; oyundaki sıralamadan gizleme ayrı: lbHide. */
+/* Gizle: config/live.lbHide'a yazar; oyuncu hem oyundaki sıralama, lig ve Bitirme listelerinden hem de bu listeden kalkar. */
 let PL = [], plW = '', plOpen = false;
-const pnHidden = () => (cur && cur.pnHide) || {};
 async function loadPlayers(){
   $('plList').textContent = 'Yükleniyor…'; const w = WORLD;
   try {
-    const n = Object.values(pnHidden()).filter(x => x.w === w).length;
+    if (cur && cur.pnHide) await pnMigrate();
+    const n = hideList().length;
     const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'players'), FB.orderBy('nw','desc'), FB.limit(50 + n)));
     if (w !== WORLD) return;
     PL = s.docs.map(d => Object.assign({}, d.data(), {_id:d.id})); plW = w; plPaint();
   } catch(e){ $('plList').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
 function plPaint(){
-  const h = pnHidden(), hid = Object.keys(h).filter(u => h[u].w === plW);
-  $('plList').innerHTML = '<table><tr><th>#</th><th>Firma</th><th>Kod</th><th>Net değer</th><th>Son görülme</th><th></th></tr>' + PL.filter(p => !h[p._id]).slice(0, 50).map((p,i) => '<tr><td>' + (i+1) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.code) + '</td><td>' + fmt(Math.round(p.nw||0)) + '</td><td>' + (p.updated ? new Date(p.updated).toLocaleString('tr-TR') : '-') + '</td><td style="white-space:nowrap"><button class="btn gh sm" onclick="mGo(\'' + esc(p.code) + '\')">Müdahale</button> <button class="btn gh sm" onclick="dmOpen(\'' + p._id + '\',\'' + esc(String(p.name||'Firma').replace(/[\'\\]/g,'')) + '\')">✉️</button> <button class="btn gh sm" title="Yalnız bu listeden gizler, oyunda görünmeye devam eder" onclick="pnHideSet(\'' + p._id + '\', true)">🙈 Gizle</button></td></tr>').join('') + '</table>'
-    + (hid.length ? '<details style="margin-top:12px"' + (plOpen ? ' open' : '') + ' ontoggle="plOpen=this.open"><summary style="cursor:pointer;font-weight:700">🙈 Panelde gizlenenler (' + hid.length + ')</summary>' + hid.map(u => '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2a2622"><span>' + esc(h[u].n) + '</span><button class="btn gh sm" onclick="pnHideSet(\'' + u + '\', false)">Geri göster</button></div>').join('') + '</details>' : '');
+  const hid = hideList(), nm = (cur && cur.lbHideN) || {};
+  $('plList').innerHTML = '<table><tr><th>#</th><th>Firma</th><th>Kod</th><th>Net değer</th><th>Son görülme</th><th></th></tr>' + PL.filter(p => !hid.includes(p._id)).slice(0, 50).map((p,i) => '<tr><td>' + (i+1) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.code) + '</td><td>' + fmt(Math.round(p.nw||0)) + '</td><td>' + (p.updated ? new Date(p.updated).toLocaleString('tr-TR') : '-') + '</td><td style="white-space:nowrap"><button class="btn gh sm" onclick="mGo(\'' + esc(p.code) + '\')">Müdahale</button> <button class="btn gh sm" onclick="dmOpen(\'' + p._id + '\',\'' + esc(String(p.name||'Firma').replace(/[\'\\]/g,'')) + '\')">✉️</button> <button class="btn gh sm" title="Oyundaki sıralamadan ve bu listeden gizler" onclick="plHide(\'' + p._id + '\', true)">🙈 Gizle</button></td></tr>').join('') + '</table>'
+    + (hid.length ? '<details style="margin-top:12px"' + (plOpen ? ' open' : '') + ' ontoggle="plOpen=this.open"><summary style="cursor:pointer;font-weight:700">🙈 Gizlenenler (' + hid.length + ')</summary>' + hid.map(u => '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2a2622"><span>' + esc(nm[u] || u) + '</span><button class="btn gh sm" onclick="hideSet(\'' + u + '\', false)">Geri göster</button></div>').join('') + '</details>' : '');
 }
-let pnBusy = false;
-async function pnHideSet(uid, v){
-  if (pnBusy) return; pnBusy = true;
-  try {
-    const r = FB.doc(db, 'config', 'live'), s = await FB.getDoc(r); if (!s.exists()) throw new Error('ayar belgesi yok');
-    const o = s.data(), m = Object.assign({}, o.pnHide || {}), p = PL.find(x => x._id === uid);
-    if (v) m[uid] = {n:String((p && p.name) || 'Firma') + (p && p.code ? ' (' + p.code + ')' : ''), w:plW}; else delete m[uid];
-    o.pnHide = m; await FB.setDoc(r, o); cur = o;
-    toast(v ? '🙈 Panelde gizlendi' : '👁 Listede tekrar görünür');
-    if (v) plPaint(); else await loadPlayers();
-  } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
-  pnBusy = false;
+function plHide(uid){ const p = PL.find(x => x._id === uid); return hideSet(uid, true, p ? String(p.name || 'Firma') + (p.code ? ' (' + p.code + ')' : '') : ''); }
+/* Kısa süre yayında kalan "yalnız panelde gizle" kayıtlarını (pnHide) tam gizlemeye taşır */
+async function pnMigrate(){
+  const r = FB.doc(db, 'config', 'live'), s = await FB.getDoc(r); if (!s.exists()) return;
+  const o = s.data(), m = o.pnHide || {}, l = hideList(o), nm = Object.assign({}, o.lbHideN || {});
+  for (const u in m){ if (!l.includes(u)) l.push(u); nm[u] = nm[u] || m[u].n; }
+  delete o.pnHide; o.lbHide = l.join(','); o.lbHideN = nm; o.updated = Date.now();
+  await FB.setDoc(r, o); cur = o;
 }
 
 let mUid = null, mName = '';
-function hideList(){ const l = cur && cur.lbHide; return Array.isArray(l) ? l.slice() : (l ? String(l).split(',').filter(Boolean) : []); }
+function hideList(c = cur){ const l = c && c.lbHide; return Array.isArray(l) ? l.slice() : (l ? String(l).split(',').filter(Boolean) : []); }
 function hidePaint(){
   const l = hideList(), n = (cur && cur.lbHideN) || {};
   if ($('hideList')) $('hideList').innerHTML = l.length ? l.map(u => '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2a2622"><span>' + esc(n[u] || u) + '</span><button class="btn gh" onclick="hideSet(\'' + u + '\', false)">Sıralamada göster</button></div>').join('') : '<span class="mut">Gizlenen oyuncu yok.</span>';
   if (mUid && $('mHide')){ const on = l.includes(mUid); $('mHide').classList.remove('hidden'); $('mHide').innerHTML = '<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="hideSet(mUid, this.checked, mName)" style="width:auto"> 🙈 Sıralamada gösterme</label><div class="mut">' + (on ? 'Bu oyuncu şu an sıralamalarda gizli.' : 'İşaretlersen dünya sıralaması, lig ve Bitirme listelerinden hemen kalkar. Oyuncu kendini görmeye devam eder.') + '</div>'; }
 }
+let hideBusy = false;
 async function hideSet(uid, v, name){
-  const l = hideList().filter(x => x !== uid); if (v) l.push(uid);
-  const nm = Object.assign({}, (cur && cur.lbHideN) || {}); if (v) nm[uid] = name || nm[uid] || uid; else delete nm[uid];
-  const o = Object.assign({}, cur, {lbHide:l.join(','), lbHideN:nm, updated:Date.now()});
-  try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; toast(v ? '🙈 Sıralamada gizlendi' : '👁 Sıralamada tekrar görünür'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
-  hidePaint();
+  if (hideBusy) return hidePaint(); hideBusy = true;
+  try {
+    const r = FB.doc(db, 'config', 'live'), s = await FB.getDoc(r); if (!s.exists()) throw new Error('ayar belgesi yok');
+    const c = s.data(), l = hideList(c).filter(x => x !== uid); if (v) l.push(uid);
+    const nm = Object.assign({}, c.lbHideN || {}); if (v) nm[uid] = name || nm[uid] || uid; else delete nm[uid];
+    const o = Object.assign({}, c, {lbHide:l.join(','), lbHideN:nm, updated:Date.now()});
+    await FB.setDoc(r, o); cur = o; toast(v ? '🙈 Sıralamada gizlendi' : '👁 Sıralamada tekrar görünür');
+  } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
+  hideBusy = false; hidePaint(); if (plW === WORLD) plPaint();
 }
 async function mFind(){
   const code = $('mCode').value.trim().toUpperCase(); $('mForm').classList.add('hidden'); mUid = null;
