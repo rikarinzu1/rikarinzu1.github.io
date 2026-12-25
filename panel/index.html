@@ -53,6 +53,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="ayar" class="on">⚙️ Oyun ayarları</button>
       <button data-t="duyuru">📢 Duyuru</button>
       <button data-t="hediye">🎁 Hediye gönder</button>
+      <button data-t="kulce">🪙 Külçe</button>
       <button data-t="sikayet">⚠️ Şikayetler</button>
       <button data-t="sohbet">💬 Canlı sohbet</button>
       <button data-t="dm">✉️ Özel mesaj <i id="dmBadge" style="font-style:normal"></i></button>
@@ -103,6 +104,26 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
         <input id="gMsg" style="margin-top:8px" placeholder="Mesaj (ör. Hata bildirdiğin için teşekkürler!)">
         <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="sendGift()">🎁 Gönder</button></div>
       </div>
+    </section>
+
+    <section id="t-kulce" class="hidden">
+      <div class="card"><h2>🪙 Oyuncunun külçesi</h2><div class="mut">6 haneli oyuncu kodunu yaz: külçe bakiyesini, mağazadan satın almalarını ve aynı firma adını taşıyan başka hesapları gösterir.</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="kCode" maxlength="6" placeholder="Oyuncu kodu (ör. AB3K9P)" style="text-transform:uppercase;max-width:260px" onkeydown="if(event.key==='Enter')kuFind()"><button class="btn" onclick="kuFind()">Bul</button></div>
+        <div id="kInfo" style="margin-top:12px"></div>
+        <div id="kForms" class="grid hidden" style="margin-top:12px">
+          <div class="f"><label>➕ Külçe ver / geri al</label><div class="mut">Eksi sayı yazarsan geri alır. Bakiye 0'ın altına inmez.</div>
+            <input id="kAmt" type="number" step="1" style="margin-top:8px" placeholder="Külçe (ör. 100 ya da -100)" oninput="kuReset()">
+            <input id="kWhy" maxlength="120" style="margin-top:8px" placeholder="Neden (yalnız sen görürsün)" oninput="kuReset()">
+            <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="kBtnG" onclick="kuGive()">🪙 Uygula</button></div></div>
+          <div class="f"><label>🔁 Başka hesaba taşı</label><div class="mut">Yukarıdaki hesaptan düşer, yazdığın hesaba ekler. İkisi tek işlemde olur, külçe iki kez verilmez.</div>
+            <input id="kTo" maxlength="6" style="margin-top:8px;text-transform:uppercase" placeholder="Alacak oyuncunun kodu" oninput="kuReset()">
+            <input id="kMv" type="number" min="1" step="1" style="margin-top:8px" placeholder="Taşınacak külçe" oninput="kuReset()">
+            <input id="kMvWhy" maxlength="120" style="margin-top:8px" placeholder="Neden (yalnız sen görürsün)" oninput="kuReset()">
+            <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="kBtnM" onclick="kuMove()">🔁 Taşı</button></div></div>
+        </div>
+        <div id="kSure" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--or);border-radius:10px"></div>
+      </div>
+      <div class="card"><h2>📜 Külçe işlemleri</h2><div class="mut">Bu bölümden yapılan işlemler. Oyuncular göremez.</div><div id="kLog" style="margin-top:10px">Yükleniyor…</div></div>
     </section>
 
     <section id="t-sikayet" class="hidden">
@@ -189,7 +210,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
     </section>
   </div>
 </main>
-<script src="fb.js"></script>
+<script src="fb-santiye.js"></script>
 <script>
 const CFG = {apiKey:'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain:'santiye-holding.firebaseapp.com', projectId:'santiye-holding', storageBucket:'santiye-holding.firebasestorage.app', messagingSenderId:'1046631651073', appId:'1:1046631651073:web:73b0913ae7ad054a69ed00'};
 const ADMIN = 'destek@izeagames.com';
@@ -369,7 +390,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
   chStop(); dmStop(); if (b.dataset.t==='sohbet') chStart(); if (b.dataset.t==='dm') dmStart();
-  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad();
+  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen();
 });
 async function loadCfg(){
   try { const s = await FB.getDoc(FB.doc(db, 'config', 'live')); cur = s.exists() ? s.data() : {}; } catch(e){ cur = {}; toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
@@ -419,6 +440,82 @@ async function sendAnn(){
   try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; $('annText').value = ''; showAnn(); toast('📢 Duyuru yayınlandı'); } catch(e){ toast('Yayınlanamadı: ' + (e.code||e.message)); }
 }
 async function clearAnn(){ const o = Object.assign({}, cur, {ann:'', annId:'', updated:Date.now()}); try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; showAnn(); toast('Duyuru kaldırıldı'); } catch(e){ toast('Hata: ' + (e.code||e.message)); } }
+/* ---------- 🪙 Külçe: bak, ver, taşı ----------
+   Bakiye kulce/{uid}.b; satın almalar kulceTx (yalnız kulceVerify yazar). Kayıtlar kulce/_log_... belgelerinde: kurallar
+   bu koleksiyonu yalnız sahibine ve yöneticiye açtığı için oyuncu göremez. kulce'yi topluca okuyan kod log:true olanı atlamalı. */
+let KU = null, kuDo = null, kuBusy = false;
+const kuN = n => (+n||0).toLocaleString('tr-TR'), kuT = t => t ? new Date(t.toMillis ? t.toMillis() : +t).toLocaleString('tr-TR', {timeZone:'Europe/Istanbul', dateStyle:'short', timeStyle:'short'}) : '-';
+const kuErr = e => e.ku || (/permission/i.test(e.code||'') ? 'Yetki yok. Panelden çıkıp yeniden gir.' : (e.code||e.message));
+function kuReset(){ kuDo = null; $('kSure').classList.add('hidden'); }
+function kuOpen(){ if (KU && KU.w !== WORLD){ KU = null; $('kInfo').innerHTML = ''; $('kForms').classList.add('hidden'); } kuReset(); kuLog(); }
+async function kuGet(code, w){
+  code = String(code||'').trim().toUpperCase(); if (code.length !== 6) throw {ku:'Kod 6 karakter olmalı.'};
+  const c = await FB.getDoc(FB.doc(w, 'codes', code)); if (!c.exists()) throw {ku:code + ' koduyla oyuncu bulunamadı.'};
+  const uid = c.data().uid; if (/^bot_/.test(uid)) throw {ku:'Bu bir sohbet botu.'};
+  const [p, k] = await Promise.all([FB.getDoc(FB.doc(w, 'players', uid)), FB.getDoc(FB.doc(w, 'kulce', uid))]);
+  return {uid, code, p:p.exists() ? p.data() : {}, k:k.exists() ? k.data() : null};
+}
+async function kuFind(code){
+  if (kuBusy) return; kuReset(); if (code) $('kCode').value = code;
+  const w = wdb(), W = WORLD; KU = null; $('kForms').classList.add('hidden'); $('kInfo').textContent = 'Aranıyor…';
+  try {
+    const o = await kuGet($('kCode').value, w), nm = o.p.name || o.code;
+    const [tx, same] = await Promise.all([FB.getDocs(FB.query(FB.collection(w, 'kulceTx'), FB.where('uid', '==', o.uid))),
+      o.p.name ? FB.getDocs(FB.query(FB.collection(w, 'players'), FB.where('name', '==', o.p.name), FB.limit(10))) : null]);
+    const T = []; tx.forEach(d => T.push(d.data())); T.sort((a, b) => (+b.pAt||0) - (+a.pAt||0));
+    const D = []; if (same) same.forEach(d => { if (d.id !== o.uid && !/^bot_/.test(d.id)) D.push([d.id, d.data()]); });
+    const B = await Promise.all(D.map(([u]) => FB.getDoc(FB.doc(w, 'kulce', u))));
+    if (W !== WORLD) return;
+    KU = {w:W, uid:o.uid, code:o.code, name:nm};
+    $('kInfo').innerHTML = '<div style="font-size:17px"><b>' + esc(nm) + '</b> · ' + esc(o.code) + '</div><div style="font-size:24px;font-weight:800;color:#f7c948">🪙 ' + (o.k ? kuN(o.k.b) : '-') + ' külçe</div>'
+      + '<div class="mut">Seviye ' + (o.p.lvl|0) + ' · Son görülme: ' + kuT(o.p.updated) + (o.k ? ' · Son külçe hareketi: ' + kuT(o.k.t) : ' · Külçe cüzdanı henüz açılmamış') + '</div>'
+      + '<div style="margin-top:10px"><b>Satın almalar</b></div>' + (T.length ? T.map(x => '<div>' + kuT(x.pAt) + ' · <b>' + kuN(x.g) + '</b> külçe' + (x.env === 'Production' ? '' : ' <span class="mut">(deneme, ödeme yok)</span>') + '</div>').join('') : '<div class="mut">Bu hesapta satın alma yok.</div>')
+      + (D.length ? '<div style="margin-top:10px"><b>⚠️ Aynı adlı başka hesaplar</b><div class="mut">Aynı kişi olmayabilir, taşımadan önce makbuzla doğrula.</div></div>' + D.map(([u, d], i) => '<div style="margin-top:4px">' + esc(d.code) + ' · 🪙 ' + (B[i].exists() ? kuN(B[i].data().b) : '-') + ' · son görülme ' + kuT(d.updated) + ' <button class="btn gh sm" data-kc="' + esc(d.code) + '" onclick="kuFind(this.dataset.kc)">Bak</button></div>').join('') : '');
+    $('kForms').classList.toggle('hidden', !o.k);
+  } catch(e){ $('kInfo').textContent = 'Bulunamadı: ' + kuErr(e); }
+}
+function kuAsk(html, fn){ kuDo = fn; $('kSure').innerHTML = html + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn gh" onclick="kuReset()">Vazgeç</button><button class="btn" id="kYes" onclick="kuRun()">Evet, onayla</button></div>'; $('kSure').classList.remove('hidden'); }
+async function kuRun(){
+  const f = kuDo; if (!f || kuBusy) return; kuDo = null; kuBusy = true; $('kYes').disabled = true; let ok = false;
+  try { await f(); ok = true; toast('✅ Külçe işlemi yapıldı'); } catch(e){ toast('Yapılamadı: ' + kuErr(e)); }
+  kuBusy = false; kuReset(); if (ok) ['kAmt', 'kWhy', 'kTo', 'kMv', 'kMvWhy'].forEach(i => $(i).value = ''); if (KU && KU.w === WORLD) kuFind(KU.code); kuLog();
+}
+/* Bakiye değişikliği ve kaydı tek işlemde; bakiye işlem anında yeniden okunur (oyuncu o sırada harcamış olabilir) */
+function kuTx(w, ch, log){
+  const lr = FB.doc(w, 'kulce', '_log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+  return FB.runTransaction(w, async T => {
+    const S = []; for (const c of ch) S.push(await T.get(FB.doc(w, 'kulce', c.uid)));
+    const nb = S.map((s, i) => { if (!s.exists()) throw {ku:ch[i].name + ' oyuncusunun külçe cüzdanı yok, oyuna bir kez girmesi gerek.'};
+      const b = (s.data().b|0) + ch[i].n; if (b < 0) throw {ku:ch[i].name + ' hesabında yalnız ' + kuN(s.data().b) + ' külçe var.'}; if (b > 1000000) throw {ku:'Bakiye 1.000.000 külçeyi geçemez.'}; return b; });
+    ch.forEach((c, i) => T.update(FB.doc(w, 'kulce', c.uid), {b:nb[i]}));
+    T.set(lr, Object.assign({log:true, at:Date.now(), c:ch.map((c, i) => ({uid:c.uid, code:c.code, name:c.name, n:c.n, b:nb[i]}))}, log));
+  });
+}
+function kuGive(){
+  if (!KU || KU.w !== WORLD) return toast('Önce oyuncuyu bul.');
+  const n = +$('kAmt').value, why = $('kWhy').value.trim(), k = KU, w = wdb();
+  if (!Number.isInteger(n) || !n || Math.abs(n) > 20000) return toast('1 ile 20.000 arası tam sayı yaz.'); if (!why) return toast('Nedenini yaz.');
+  kuAsk('<b>' + esc(k.name) + ' (' + esc(k.code) + ')</b> hesabı' + (n > 0 ? 'na <b>' + kuN(n) + ' külçe eklenecek.' : 'ndan <b>' + kuN(-n) + ' külçe geri alınacak.') + '</b>', () => kuTx(w, [{uid:k.uid, code:k.code, name:k.name, n}], {k:'ver', why}));
+}
+async function kuMove(){
+  if (!KU || KU.w !== WORLD) return toast('Önce oyuncuyu bul.');
+  const n = +$('kMv').value, why = $('kMvWhy').value.trim(), to = $('kTo').value, k = KU, w = wdb(), W = WORLD;
+  if (!Number.isInteger(n) || n < 1) return toast('Taşınacak külçeyi tam sayı yaz.'); if (!why) return toast('Nedenini yaz.');
+  try {
+    const o = await kuGet(to, w); if (o.uid === k.uid) return toast('İki kod da aynı hesabın.'); if (!o.k) return toast('Alacak oyuncunun külçe cüzdanı yok, oyuna bir kez girmesi gerek.');
+    if (KU !== k || W !== WORLD || +$('kMv').value !== n || $('kTo').value !== to) return;
+    const nm = o.p.name || o.code;
+    kuAsk('<b>' + kuN(n) + ' külçe</b> taşınacak:<br><b>' + esc(k.name) + ' (' + esc(k.code) + ')</b> → <b>' + esc(nm) + ' (' + esc(o.code) + ')</b>', () => kuTx(w, [{uid:k.uid, code:k.code, name:k.name, n:-n}, {uid:o.uid, code:o.code, name:nm, n}], {k:'tasi', why}));
+  } catch(e){ toast(kuErr(e)); }
+}
+async function kuLog(){
+  const W = WORLD;
+  try {
+    const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'kulce'), FB.where('log', '==', true))), L = []; s.forEach(d => L.push(d.data())); if (W !== WORLD) return;
+    L.sort((a, b) => b.at - a.at);
+    $('kLog').innerHTML = L.slice(0, 100).map(x => '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="mut">' + kuT(x.at) + '</span> · ' + x.c.map(c => '<b>' + esc(c.name) + '</b> (' + esc(c.code) + ') ' + (c.n > 0 ? '+' : '') + kuN(c.n) + ' <span class="mut">→ bakiye ' + kuN(c.b) + '</span>').join(' · ') + '<div class="mut">' + esc(x.why) + '</div></div>').join('') || '<div class="mut">Henüz işlem yok.</div>';
+  } catch(e){ $('kLog').textContent = 'Okunamadı: ' + kuErr(e); }
+}
 async function sendGift(){
   const code = $('gCode').value.trim().toUpperCase(), amt = Math.max(0, +$('gAmt').value || 0), msg = $('gMsg').value.trim();
   if (code.length !== 6) return toast('Kod 6 karakter olmalı.');
