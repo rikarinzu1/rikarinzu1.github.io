@@ -566,12 +566,35 @@ async function saveSiteN(){
   const v = $('siteN').value.trim().slice(0, 20), o = Object.assign({}, cur, {siteOyuncu:v, updated:Date.now()});
   try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; showSiteN(); toast(v ? '✅ Sitede "' + v + ' oyuncu" görünecek' : '✅ Sitedeki sayı kaldırıldı'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
 }
+/* Panelde gizle: yalnız bu listeyi etkiler (config/live.pnHide = {uid:{n,w}}). Oyun bu alanı okumaz; oyundaki sıralamadan gizleme ayrı: lbHide. */
+let PL = [], plW = '', plOpen = false;
+const pnHidden = () => (cur && cur.pnHide) || {};
 async function loadPlayers(){
-  $('plList').textContent = 'Yükleniyor…';
+  $('plList').textContent = 'Yükleniyor…'; const w = WORLD;
   try {
-    const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'players'), FB.orderBy('nw','desc'), FB.limit(50)));
-    $('plList').innerHTML = '<table><tr><th>#</th><th>Firma</th><th>Kod</th><th>Net değer</th><th>Son görülme</th></tr>' + s.docs.map((d,i) => { const p = d.data(); return '<tr><td>' + (i+1) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.code) + '</td><td>' + fmt(Math.round(p.nw||0)) + '</td><td>' + (p.updated ? new Date(p.updated).toLocaleString('tr-TR') : '-') + '</td><td><button class="btn gh sm" onclick="mGo(\'' + esc(p.code) + '\')">Müdahale</button> <button class="btn gh sm" onclick="dmOpen(\'' + d.id + '\',\'' + esc(String(p.name||'Firma').replace(/[\'\\\\]/g,'')) + '\')">✉️</button></td></tr>'; }).join('') + '</table>';
+    const n = Object.values(pnHidden()).filter(x => x.w === w).length;
+    const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'players'), FB.orderBy('nw','desc'), FB.limit(50 + n)));
+    if (w !== WORLD) return;
+    PL = s.docs.map(d => Object.assign({}, d.data(), {_id:d.id})); plW = w; plPaint();
   } catch(e){ $('plList').textContent = 'Okunamadı: ' + (e.code||e.message); }
+}
+function plPaint(){
+  const h = pnHidden(), hid = Object.keys(h).filter(u => h[u].w === plW);
+  $('plList').innerHTML = '<table><tr><th>#</th><th>Firma</th><th>Kod</th><th>Net değer</th><th>Son görülme</th><th></th></tr>' + PL.filter(p => !h[p._id]).slice(0, 50).map((p,i) => '<tr><td>' + (i+1) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.code) + '</td><td>' + fmt(Math.round(p.nw||0)) + '</td><td>' + (p.updated ? new Date(p.updated).toLocaleString('tr-TR') : '-') + '</td><td style="white-space:nowrap"><button class="btn gh sm" onclick="mGo(\'' + esc(p.code) + '\')">Müdahale</button> <button class="btn gh sm" onclick="dmOpen(\'' + p._id + '\',\'' + esc(String(p.name||'Firma').replace(/[\'\\]/g,'')) + '\')">✉️</button> <button class="btn gh sm" title="Yalnız bu listeden gizler, oyunda görünmeye devam eder" onclick="pnHideSet(\'' + p._id + '\', true)">🙈 Gizle</button></td></tr>').join('') + '</table>'
+    + (hid.length ? '<details style="margin-top:12px"' + (plOpen ? ' open' : '') + ' ontoggle="plOpen=this.open"><summary style="cursor:pointer;font-weight:700">🙈 Panelde gizlenenler (' + hid.length + ')</summary>' + hid.map(u => '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2a2622"><span>' + esc(h[u].n) + '</span><button class="btn gh sm" onclick="pnHideSet(\'' + u + '\', false)">Geri göster</button></div>').join('') + '</details>' : '');
+}
+let pnBusy = false;
+async function pnHideSet(uid, v){
+  if (pnBusy) return; pnBusy = true;
+  try {
+    const r = FB.doc(db, 'config', 'live'), s = await FB.getDoc(r); if (!s.exists()) throw new Error('ayar belgesi yok');
+    const o = s.data(), m = Object.assign({}, o.pnHide || {}), p = PL.find(x => x._id === uid);
+    if (v) m[uid] = {n:String((p && p.name) || 'Firma') + (p && p.code ? ' (' + p.code + ')' : ''), w:plW}; else delete m[uid];
+    o.pnHide = m; await FB.setDoc(r, o); cur = o;
+    toast(v ? '🙈 Panelde gizlendi' : '👁 Listede tekrar görünür');
+    if (v) plPaint(); else await loadPlayers();
+  } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
+  pnBusy = false;
 }
 
 let mUid = null, mName = '';
