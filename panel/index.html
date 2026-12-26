@@ -108,7 +108,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
     </section>
 
     <section id="t-yaris" class="hidden">
-      <div class="card"><h2>🏁 Haftalık Yarış</h2><div class="mut">Pazartesi 12:00'de başlar, pazar 21:00'de biter. iPhone ve Android yarışları ayrıdır; üstteki düğmeyle dünya değiştir, ödülü iki dünyada ayrı dağıt.</div>
+      <div class="card"><h2>🏁 Haftalık Yarış</h2><div class="mut">Başlangıç ve bitiş zamanı yarış ayarlarında (varsayılan pazartesi 12:00 - pazar 21:00). iPhone ve Android yarışları ayrıdır; üstteki düğmeyle dünya değiştir, ödülü iki dünyada ayrı dağıt.</div>
         <div id="yDurum" style="margin-top:10px;font-size:16px"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="yAyar()">⚙️ Yarış ayarları ve ödüller</button><button class="btn gh" onclick="yGit(-1)">‹ Önceki hafta</button><button class="btn gh" id="yIleri" onclick="yGit(1)">Sonraki hafta ›</button><button class="btn gh" onclick="yYukle()">🔄 Yenile</button></div></div>
       <div class="card"><h2 id="yBas">Sıralama</h2><div class="mut">Şüpheli oyuncunun satırındaki "Çıkar" düğmesi onu sıralamadan ve ödülden çıkarır, geri alabilirsin. Yarış bitince külçe miktarlarını oyuncu oyuncu değiştirebilirsin.</div>
@@ -366,6 +366,11 @@ const FIELDS = [
   ['netReq','surum','📶 İnternetsiz oynanmasın','1 = internet zorunlu: bağlantı yoksa oyun açılmaz, oyun içinde kopunca durur. 0 = internetsiz de oynanır.',0,1,1,1,'Bağlantı gelince oyun kendiliğinden devam eder, ilerleme silinmez. Sunucuda sorun olursa geçici olarak 0 yap. iPhone ve Android için ortaktır, en geç 5 dakikada yansır. 0 iken de telefon saatiyle hile yapılamaz. Bu ayarı içeren 1.8.4 ve sonrasında çalışır.'],
   ['modBadge','mod','🛡️ Mod rozeti görünsün','1 = moderatörlerin isminin yanında herkes "🛡️ Mod" rozetini görür, 0 = rozet gizli.',0,1,1,1,'Rozet kapalıyken moderatörler yetkilerini kullanmaya devam eder (mesaj silme, susturma, yasak önerisi); sadece diğer oyuncular kimin moderatör olduğunu görmez. Gizli moderatörlük istiyorsan 0 yap. Oyuna en geç 5 dakikada yansır. Sürüm 1.6.7 ve sonrasında çalışır.'],
   ["yarOn","yar","🏁 Yarış açık","1 = oyunda yarış kartı görünür ve katılınır, 0 = gizli.",0,1,1,0,"Yeni sürüm iki mağazada yayına girip Firebase kuralları yapıştırılmadan 1 yapma. Yarış ortasında 0 yaparsan içeridekiler durur, kayıtları silinmez. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ['yarBasGun','yar','📅 Başlangıç günü','1 = Pazartesi, 2 = Salı ... 7 = Pazar.',1,7,1,1,'Bitiş, başlangıçtan sonra olmalı; değilse pazartesi 12:00 - pazar 21:00 uygulanır. Bir sonraki sürümde (1.8.7’nin yeni yapısı ve sonrası) çalışır.'],
+  ['yarBasSaat','yar','🕛 Başlangıç saati','Türkiye saati.',0,23,1,12,'Yarış sürerken değiştirme. Bir sonraki sürümde (1.8.7’nin yeni yapısı ve sonrası) çalışır.'],
+  ['yarBitGun','yar','🏁 Bitiş günü','1 = Pazartesi ... 7 = Pazar.',1,7,1,7,'Öne alırsan içerideki yarış o an kapanır. Bir sonraki sürümde (1.8.7’nin yeni yapısı ve sonrası) çalışır.'],
+  ['yarBitSaat','yar','🕘 Bitiş saati','Türkiye saati. 24 = gün sonu.',1,24,1,21,'Ödül dağıtma düğmesi bitişten 5 dakika sonra açılır. Bir sonraki sürümde (1.8.7’nin yeni yapısı ve sonrası) çalışır.'],
+  ['yarHiz','yar','⏩ Yarıştaki hızlı düğme','1x yanındaki düğme kaç kat hızlandırsın.',2,10,1,3,'Varsayılan 3x. Bir sonraki sürümde (1.8.7’nin yeni yapısı ve sonrası) çalışır.'],
   ["yarO1","yar","🥇 1. ödülü (külçe)","Birinciye verilecek külçe.",0,2000,5,150,"Oyundaki ödül tablosu da değişir. Yarış sürerken düşürme, oyuncular gördükleri ödülü bekler. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
   ["yarO2","yar","🥈 2. ödülü (külçe)","İkinciye verilecek külçe.",0,2000,5,100,"İlk üçe ayrıca özel avatar çerçevesi verilir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
   ["yarO3","yar","🥉 3. ödülü (külçe)","Üçüncüye verilecek külçe.",0,2000,5,75,"İlk üçe ayrıca özel avatar çerçevesi verilir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
@@ -380,6 +385,8 @@ const FIELDS = [
   ["yarFinGun","yar","⚡ 1 külçe kaç oyun günü atlatır","Hızlandırmanın fiyatı.",1,60,1,5,"Varsayılan 5: 25 gün 5 külçe. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
   ["yarFinMax","yar","⚡ Bir seferde en çok kaç gün","Uzun inşaat tek dokunuşla bitmesin.",1,100,1,25,"Varsayılan 25. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
   ["devirOn","dev","👑 Holding Devri açık","1 = oyuncu holdingini devredebilir, 0 = gizli.",0,1,1,1,"Kapatınca kazanılmış unvan ve bonus durur. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ['devirMerkez','dev','🏙️ Dünya Merkezi şartı','1 = devir için en büyük ofis gerekir, 0 = yalnız bina sayısı yeter.',0,1,1,1,'Denemek için geçici 0 yapabilirsin. Bir sonraki sürümde (1.8.7’nin yeni yapısı ve sonrası) çalışır.'],
+  ['devirMax','dev','🔢 En çok kaç devir','Bir oyuncu en fazla kaç kez devredebilsin.',1,10,1,10,'Düşürürsen kazanılmış devirler ve unvanlar kalır, yalnız yenisi yapılamaz. Bir sonraki sürümde (1.8.7’nin yeni yapısı ve sonrası) çalışır.'],
   ["devirBina","dev","🏗️ Gereken biten bina","Devir için en az kaç bina bitirilmeli.",10,2000,10,300,"Ayrıca Dünya Merkezi ofisi gerekir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
   ["devirGun","dev","📅 İki devir arası (gün)","Gerçek gün.",0,60,1,7,"0 = beklemeden yeniden devredebilir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
   ["devirHiz","dev","⚡ Devir başına inşaat hızı (%)","Her devirde eklenen kalıcı hız.",0,15,0.5,2,"Satın alınan %25 kalıcı hızla toplanır. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
@@ -479,7 +486,9 @@ async function clearAnn(){ const o = Object.assign({}, cur, {ann:'', annId:'', u
    Ödeme: önce plan yazılır (miktarlar donar), sonra her oyuncuya tek işlemde külçe + kulce/_log_yr{hafta}_{uid} kaydı. Kayıt varsa atlanır:
    yarıda kalırsa ya da iki kez basılırsa kimseye iki kez ödenmez. Hepsi bitince done:true olur, oyun sonucu o zaman gösterir. */
 let YA = null, yW = 0, yBusy = false;
-const YG = 864e5, YH = 36e5, yBu = () => Math.floor((Math.floor((Date.now() + 3*YH)/YG) + 3)/7), yPzt = w => (w*7 - 3)*YG - 3*YH, yBasT = w => yPzt(w) + 12*YH, ySonT = w => yPzt(w) + 6*YG + 21*YH;
+const YG = 864e5, YH = 36e5, yBu = () => Math.floor((Math.floor((Date.now() + 3*YH)/YG) + 3)/7), yPzt = w => (w*7 - 3)*YG - 3*YH, yBasT = w => yPzt(w) + yAralik()[0]*YH, ySonT = w => yPzt(w) + yAralik()[1]*YH;
+/* [başlangıç, bitiş] pazartesiden saat olarak; oyundaki yAralik50 ile aynı */
+function yAralik(){ const t = (k, a, b) => Math.max(a, Math.min(b, Math.round(yC(k)))), a = (t('yarBasGun',1,7)-1)*24 + t('yarBasSaat',0,23), b = (t('yarBitGun',1,7)-1)*24 + t('yarBitSaat',1,24); return b > a ? [a, b] : [12, 165]; }
 const yC = k => { const f = FIELDS.find(x => x[0] === k); return +(cur[k] != null ? cur[k] : f[7]); };
 const yPara = n => { const a = Math.abs(n), u = a >= 1e12 ? [1e12,' Tn'] : a >= 1e9 ? [1e9,' Mr'] : a >= 1e6 ? [1e6,' Mn'] : [1,'']; return (n/u[0]).toLocaleString('tr-TR', {maximumFractionDigits:2}) + u[1] + ' ₺'; };
 const yTar = t => new Date(t).toLocaleString('tr-TR', {timeZone:'Europe/Istanbul', day:'numeric', month:'long', weekday:'long', hour:'2-digit', minute:'2-digit'});
@@ -490,7 +499,7 @@ const ySirali = () => { const ex = (YA.d.ex || []), hid = Array.isArray(cur.lbHi
 const yMik = r => r === 1 ? yC('yarO1') : r === 2 ? yC('yarO2') : r === 3 ? yC('yarO3') : r <= 10 ? yC('yarO10') : r <= 50 ? yC('yarO50') : yC('yarOB');
 async function yYukle(){
   if (yBusy) return; const w = wdb(), W = WORLD, h = yW, now = Date.now(); $('yIleri').disabled = h >= yBu();
-  $('yBas').textContent = 'Sıralama · ' + new Date(yPzt(h) + 12*YH).toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'}) + ' haftası'; $('yListe').textContent = 'Yükleniyor…'; $('yOde').classList.add('hidden');
+  $('yBas').textContent = 'Sıralama · ' + new Date(yBasT(h)).toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'}) + ' haftası'; $('yListe').textContent = 'Yükleniyor…'; $('yOde').classList.add('hidden');
   $('yDurum').innerHTML = (yC('yarOn') > 0 ? '🟢 Yarış oyunda <b>açık</b>' : '⚪ Yarış oyunda <b>kapalı</b>') + ' · ' + (now < yBasT(h) ? 'Başlangıç: ' + yTar(yBasT(h)) : now < ySonT(h) ? 'Sürüyor, bitiş: ' + yTar(ySonT(h)) : 'Bitti: ' + yTar(ySonT(h)));
   try {
     const [q, d] = await Promise.all([FB.getDocs(FB.query(FB.collection(w, 'yr', String(h), 'u'), FB.orderBy('k', 'desc'), FB.limit(5000))), FB.getDoc(FB.doc(w, 'yr', String(h)))]);
@@ -504,13 +513,13 @@ function yCiz(){
   const P = new Map(yPlan().map(x => [x[0], x])), bit = Date.now() > ySonT(YA.h) + 3e5, donuk = !!YA.d.plan, L = ySirali();
   if (!L.length){ $('yListe').innerHTML = '<div class="mut">Bu hafta katılan yok.</div>'; return; }
   $('yListe').innerHTML = '<div class="mut" style="margin-bottom:6px">' + L.length + ' oyuncu katıldı' + (L.length > 200 ? ', ilk 200 gösteriliyor' : '') + '.</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left"><th>Sıra</th><th>Firma</th><th>Kâr</th><th>Gün</th><th>⚡</th><th>Külçe</th><th></th></tr>'
-    + L.slice(0, 200).map(x => { const p = P.get(x.uid); return '<tr style="border-top:1px solid var(--line)' + (p ? '' : ';opacity:.5') + '"><td style="padding:7px 4px">' + (p ? p[1] : '-') + '</td><td>' + esc(x.n || '') + ' <span class="mut">' + esc(x.code || '') + '</span></td><td>' + yPara(x.k) + '</td><td>' + (x.g|0) + '</td><td>' + (x.f|0) + '</td><td>' + (!p ? (x.gizli ? 'gizli' : 'çıkarıldı') : bit && !donuk ? '<input type="number" min="0" max="5000" step="1" value="' + p[2] + '" data-u="' + esc(x.uid) + '" onchange="yEl(this)" style="width:86px;padding:6px">' : p[2]) + '</td><td style="text-align:right">' + (donuk || x.gizli ? '' : '<button class="btn gh sm" data-u="' + esc(x.uid) + '" onclick="yEx(this.dataset.u)">' + (x.ex ? 'Geri al' : 'Çıkar') + '</button>') + '</td></tr>'; }).join('') + '</table></div>';
+    + L.slice(0, 200).map(x => { const p = P.get(x.uid); return '<tr style="border-top:1px solid var(--line)' + (p ? '' : ';opacity:.5') + '"><td style="padding:7px 4px">' + (p ? p[1] : '-') + '</td><td>' + esc(x.n || '') + ' <span class="mut">' + esc(x.code || '') + '</span>' + (x.t && x.t.toMillis && x.t.toMillis() > ySonT(YA.h) + 3e5 ? ' <span title="Bitişten sonra yazılmış">⚠️ geç</span>' : '') + '</td><td>' + yPara(x.k) + '</td><td>' + (x.g|0) + '</td><td>' + (x.f|0) + '</td><td>' + (!p ? (x.gizli ? 'gizli' : 'çıkarıldı') : bit && !donuk ? '<input type="number" min="0" max="5000" step="1" value="' + p[2] + '" data-u="' + esc(x.uid) + '" onchange="yEl(this)" style="width:86px;padding:6px">' : p[2]) + '</td><td style="text-align:right">' + (donuk || x.gizli ? '' : '<button class="btn gh sm" data-u="' + esc(x.uid) + '" onclick="yEx(this.dataset.u)">' + (x.ex ? 'Geri al' : 'Çıkar') + '</button>') + '</td></tr>'; }).join('') + '</table></div>';
   yOdeCiz(bit);
 }
 function yOdeCiz(bit){
   const O = yPlan().filter(x => x[2] > 0), T = O.reduce((a, x) => a + x[2], 0); $('yOde').classList.remove('hidden');
   $('yOde').innerHTML = YA.d.done ? '<b>✅ Ödüller dağıtıldı</b> <span class="mut">' + kuT(YA.d.at) + ' · ' + O.length + ' oyuncu · ' + kuN(T) + ' külçe' + (YA.d.yok ? ' · ' + YA.d.yok + ' oyuncunun cüzdanı yoktu' : '') + '</span>'
-    : !bit ? '<span class="mut">Bugün bitse: ' + O.length + ' oyuncuya toplam ' + kuN(T) + ' külçe. Dağıtım düğmesi pazar 21:05\'te açılır.</span>'
+    : !bit ? '<span class="mut">Bugün bitse: ' + O.length + ' oyuncuya toplam ' + kuN(T) + ' külçe. Dağıtım düğmesi ' + yTar(ySonT(YA.h) + 3e5) + ' sonrası açılır.</span>'
     : '<div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap"><span>' + O.length + ' oyuncu · toplam <b>' + kuN(T) + ' külçe</b></span><button class="btn" id="yDag" onclick="yDagit()">' + (YA.d.plan ? '▶️ Yarım kalan dağıtımı tamamla' : '🪙 Sonuçları onayla ve dağıt') + '</button></div><div id="ySur" class="mut" style="text-align:right;margin-top:6px"></div>';
 }
 function yEl(i){ const v = Math.max(0, Math.min(5000, Math.round(+i.value || 0))); i.value = v; YA.el[i.dataset.u] = v; yOdeCiz(true); }
