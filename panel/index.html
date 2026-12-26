@@ -53,6 +53,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="ayar" class="on">⚙️ Oyun ayarları</button>
       <button data-t="duyuru">📢 Duyuru</button>
       <button data-t="hediye">🎁 Hediye gönder</button>
+      <button data-t="yaris">🏁 Yarış</button>
       <button data-t="kulce">🪙 Külçe</button>
       <button data-t="sikayet">⚠️ Şikayetler</button>
       <button data-t="sohbet">💬 Canlı sohbet</button>
@@ -104,6 +105,15 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
         <input id="gMsg" style="margin-top:8px" placeholder="Mesaj (ör. Hata bildirdiğin için teşekkürler!)">
         <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="sendGift()">🎁 Gönder</button></div>
       </div>
+    </section>
+
+    <section id="t-yaris" class="hidden">
+      <div class="card"><h2>🏁 Haftalık Yarış</h2><div class="mut">Pazartesi 12:00'de başlar, pazar 21:00'de biter. iPhone ve Android yarışları ayrıdır; üstteki düğmeyle dünya değiştir, ödülü iki dünyada ayrı dağıt.</div>
+        <div id="yDurum" style="margin-top:10px;font-size:16px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="yAyar()">⚙️ Yarış ayarları ve ödüller</button><button class="btn gh" onclick="yGit(-1)">‹ Önceki hafta</button><button class="btn gh" id="yIleri" onclick="yGit(1)">Sonraki hafta ›</button><button class="btn gh" onclick="yYukle()">🔄 Yenile</button></div></div>
+      <div class="card"><h2 id="yBas">Sıralama</h2><div class="mut">Şüpheli oyuncunun satırındaki "Çıkar" düğmesi onu sıralamadan ve ödülden çıkarır, geri alabilirsin. Yarış bitince külçe miktarlarını oyuncu oyuncu değiştirebilirsin.</div>
+        <div id="yListe" style="margin-top:10px">Yükleniyor…</div>
+        <div id="yOde" class="hidden" style="margin-top:12px"></div></div>
     </section>
 
     <section id="t-kulce" class="hidden">
@@ -248,6 +258,7 @@ async function setWorld(w){
 function resetAndToken(){ try { localStorage.removeItem('acDbgA'); } catch(e){} toast('Android jetonu silindi; sayfayı yenileyip yeniden gir.'); }
 
 const GROUPS = {
+  yar:'🏁 Haftalık Yarış', dev:'👑 Holding Devri',
   kul:'🪙 Külçe harcama ve sezon', eko:'💰 Ekonomi ve kazanç', fab:'🏭 Fabrika ve hammadde', banka:'🏦 Banka, icra ve iflas', ipo:'🏢 Oyuncu borsası (halka arz)', mak:'🚜 İş makineleri', ihale:'🏛️ İhale, belediye ve rüşvet', kupon:'🎟️ Kupon arsa', olay:'⚡ Olaylar, sigorta ve görevler', rek:'📺 Reklam ve ödüller', pres:'🏅 Prestij ve reform', firsat:'🏷️ Fırsat ilanları ve sıralama', bildirim:'🔔 Bildirimler', vergi:'🏛️ Vergi, prestij binaları, holding binası', surum:'🚀 Zorunlu güncelleme ve bakım', mod:'🛡️ Moderatör', etk:'🚄 Mega etkinlik', bot:'🤖 Sohbet botları'
 };
 // [anahtar, grup, başlık, kısa açıklama, min, max, adım, varsayılan, ayrıntılı açıklama]
@@ -354,6 +365,29 @@ const FIELDS = [
   ['bakimIos','surum','🛠️ iOS bakım modu','1 = iPhone oyuncularına "Bakımdayız" ekranı çıkar, oyuna giremezler.',0,1,1,0,'0 = kapalı, 1 = bakımda. Kapatınca birkaç dakika içinde ekran kendiliğinden kalkar. Sürüm 1.6.5 ve sonrasında çalışır.'],
   ['netReq','surum','📶 İnternetsiz oynanmasın','1 = internet zorunlu: bağlantı yoksa oyun açılmaz, oyun içinde kopunca durur. 0 = internetsiz de oynanır.',0,1,1,1,'Bağlantı gelince oyun kendiliğinden devam eder, ilerleme silinmez. Sunucuda sorun olursa geçici olarak 0 yap. iPhone ve Android için ortaktır, en geç 5 dakikada yansır. 0 iken de telefon saatiyle hile yapılamaz. Bu ayarı içeren 1.8.4 ve sonrasında çalışır.'],
   ['modBadge','mod','🛡️ Mod rozeti görünsün','1 = moderatörlerin isminin yanında herkes "🛡️ Mod" rozetini görür, 0 = rozet gizli.',0,1,1,1,'Rozet kapalıyken moderatörler yetkilerini kullanmaya devam eder (mesaj silme, susturma, yasak önerisi); sadece diğer oyuncular kimin moderatör olduğunu görmez. Gizli moderatörlük istiyorsan 0 yap. Oyuna en geç 5 dakikada yansır. Sürüm 1.6.7 ve sonrasında çalışır.'],
+  ["yarOn","yar","🏁 Yarış açık","1 = oyunda yarış kartı görünür ve katılınır, 0 = gizli.",0,1,1,0,"Yeni sürüm iki mağazada yayına girip Firebase kuralları yapıştırılmadan 1 yapma. Yarış ortasında 0 yaparsan içeridekiler durur, kayıtları silinmez. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarO1","yar","🥇 1. ödülü (külçe)","Birinciye verilecek külçe.",0,2000,5,150,"Oyundaki ödül tablosu da değişir. Yarış sürerken düşürme, oyuncular gördükleri ödülü bekler. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarO2","yar","🥈 2. ödülü (külçe)","İkinciye verilecek külçe.",0,2000,5,100,"İlk üçe ayrıca özel avatar çerçevesi verilir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarO3","yar","🥉 3. ödülü (külçe)","Üçüncüye verilecek külçe.",0,2000,5,75,"İlk üçe ayrıca özel avatar çerçevesi verilir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarO10","yar","🏅 4-10. sıra ödülü (külçe)","Her birine verilecek külçe.",0,1000,1,30,"7 oyuncu alır: varsayılanla toplam 210 külçe. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarO50","yar","🏅 11-50. sıra ödülü (külçe)","Her birine verilecek külçe.",0,500,1,10,"40 oyuncu alır: varsayılanla toplam 400 külçe. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarOB","yar","🏁 Bitiren herkes (külçe)","50. sıranın altında kalıp yarışı bitirenlere.",0,100,1,3,"Katılan sayısıyla çarpılır: 1.000 kişide 3 külçe = 3.000 külçe. 0 = yalnız ilk 50 ödül alır. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarMin","yar","📅 Ödül için en az oyun günü","Bu kadar gün oynamayan ve kâr etmeyen ödül alamaz.",0,420,10,120,"Varsayılan 120 = iki günlük hak. İlk 50 için de geçerlidir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarPara","yar","💰 Başlangıç parası (₺)","Herkes bu parayla başlar.",10000000.0,1000000000.0,10000000.0,50000000.0,"Varsayılan 50 Mn. Yarış başlamadan değiştir; sürerken değişirse sonradan katılan farklı parayla başlar. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarGun","yar","⏳ Günde kaç oyun günü","Her gerçek günde verilen oyun günü.",10,120,5,60,"Varsayılan 60: bir oyuncu günde yaklaşık 20 dakika oynar. Yarış sürerken değiştirme. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarBirik","yar","📦 Kaç günlük hak birikir","Girmeyen oyuncunun hakkı en çok bu kadar gün birikir.",1,7,1,2,"2 = bir gün kaçıran kayıp yaşamaz. 7 = hepsi hafta sonuna bırakılabilir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarFin","yar","⚡ Külçeyle hızlandırma: günde kaç kez","Yarışta bir günde en çok bu kadar kullanılır.",0,10,1,3,"0 = yarışta külçe kullanılmaz. Artırdıkça külçesi olan öne geçer. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarFinGun","yar","⚡ 1 külçe kaç oyun günü atlatır","Hızlandırmanın fiyatı.",1,60,1,5,"Varsayılan 5: 25 gün 5 külçe. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["yarFinMax","yar","⚡ Bir seferde en çok kaç gün","Uzun inşaat tek dokunuşla bitmesin.",1,100,1,25,"Varsayılan 25. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["devirOn","dev","👑 Holding Devri açık","1 = oyuncu holdingini devredebilir, 0 = gizli.",0,1,1,1,"Kapatınca kazanılmış unvan ve bonus durur. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["devirBina","dev","🏗️ Gereken biten bina","Devir için en az kaç bina bitirilmeli.",10,2000,10,300,"Ayrıca Dünya Merkezi ofisi gerekir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["devirGun","dev","📅 İki devir arası (gün)","Gerçek gün.",0,60,1,7,"0 = beklemeden yeniden devredebilir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["devirHiz","dev","⚡ Devir başına inşaat hızı (%)","Her devirde eklenen kalıcı hız.",0,15,0.5,2,"Satın alınan %25 kalıcı hızla toplanır. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["devirKar","dev","💰 Devir başına inşaat kârı (%)","Her devirde eklenen kalıcı kâr.",0,15,0.5,2,"Satış fiyatından gelir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["devirTavan","dev","🔝 En yüksek devir bonusu (%)","Hız ve kâr ayrı ayrı bunu geçemez.",0,50,1,15,"Varsayılan 15: 8. devirde dolar. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["odulTav","eko","🎁 Ödül tavanı: servet (₺)","Reklam, görev, sandık ve birlik ödülleri bu servete kadar yüzdeyle büyür, sonrası yavaşlar.",1000000000000.0,1000000000000000.0,1000000000000.0,10000000000000.0,"Varsayılan 10 Tn. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
+  ["b9Dur","ipo","⛔ Oyuncu borsası kapalı","1 = kapalı, 0 = açık.",0,1,1,1,"Fiyat düzeltmesi yalnız 1.8.6 sonrasındaki sürümde var; o sürüm zorunlu olmadan 0 yapma. Sürüm 1.8.6 ve sonrasında çalışır."],
+  ["b9Iade","ipo","↩️ Hisse iadesi turu","Artırınca eldeki hisseler alış bedeliyle bir kez daha iade edilir.",0,20,1,1,"Varsayılan 1. Aynı oyuncuya aynı tur ikinci kez ödenmez. 0 = iade yok. Sürüm 1.8.6 ve sonrasında çalışır."],
   ['mevOn','etk','🚄 Mega İnşaat Etkinliği açık','1 = Mega Terminal etkinliği oyunda görünür, 0 = gizli.',0,1,1,1,'Etkinlik 15 Aralık 2026\'da başlar. Kapatırsan afiş ve pencere kalkar, oyuncuların ilerlemesi silinmez; tekrar açınca kaldıkları yerden devam ederler. Sürüm 1.6.7 ve sonrasında çalışır.'],
   ['mevDays','etk','📅 Etkinlik süresi (gün)','15 Aralık 2026\'dan itibaren kaç gerçek gün sürsün.',14,240,1,62,'Varsayılan 62 gün (15 Şubat 2027\'ye kadar). Uzatmak için büyüt; oyunculara kalan süre bu değere göre gösterilir. Kısaltırsan etkinlik o gün biter, yapım süresi işleyen aşamalar yine tamamlanır.'],
   ['mevCost','etk','💰 Katkı payı çarpanı','Her aşamada istenen paranın çarpanı.',.2,3,.05,1,'Katkı payı = küçük taban (1 Mn → 50 Mn, toplam 159 Mn) ya da net değerin %0,5–2,8\'i (toplam ~%15), hangisi büyükse. Yaklaşık 200 Mn altı servette taban ödenir; üstünde herkes servetinin aynı oranını öder, böylece zengin de küçük de orantılı zorlanır. Bu para oyundan çıkar. Çarpan hem tabanı hem oranı birlikte değiştirir.'],
@@ -390,7 +424,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
   chStop(); dmStop(); if (b.dataset.t==='sohbet') chStart(); if (b.dataset.t==='dm') dmStart();
-  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen();
+  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen(); if (b.dataset.t==='yaris') yAcil();
 });
 async function loadCfg(){
   try { const s = await FB.getDoc(FB.doc(db, 'config', 'live')); cur = s.exists() ? s.data() : {}; } catch(e){ cur = {}; toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
@@ -440,6 +474,70 @@ async function sendAnn(){
   try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; $('annText').value = ''; showAnn(); toast('📢 Duyuru yayınlandı'); } catch(e){ toast('Yayınlanamadı: ' + (e.code||e.message)); }
 }
 async function clearAnn(){ const o = Object.assign({}, cur, {ann:'', annId:'', updated:Date.now()}); try { await FB.setDoc(FB.doc(db, 'config', 'live'), o); cur = o; showAnn(); toast('Duyuru kaldırıldı'); } catch(e){ toast('Hata: ' + (e.code||e.message)); } }
+/* ---------- 🏁 Haftalık Yarış ----------
+   yr/{hafta}/u/{uid}: oyuncunun satırı {n, code, k: kâr, g: oynanan gün, f: külçeyle hızlandırma, t}. yr/{hafta}: {ex: çıkarılanlar, plan: [[uid, sıra, külçe]], done, od, top}.
+   Ödeme: önce plan yazılır (miktarlar donar), sonra her oyuncuya tek işlemde külçe + kulce/_log_yr{hafta}_{uid} kaydı. Kayıt varsa atlanır:
+   yarıda kalırsa ya da iki kez basılırsa kimseye iki kez ödenmez. Hepsi bitince done:true olur, oyun sonucu o zaman gösterir. */
+let YA = null, yW = 0, yBusy = false;
+const YG = 864e5, YH = 36e5, yBu = () => Math.floor((Math.floor((Date.now() + 3*YH)/YG) + 3)/7), yPzt = w => (w*7 - 3)*YG - 3*YH, yBasT = w => yPzt(w) + 12*YH, ySonT = w => yPzt(w) + 6*YG + 21*YH;
+const yC = k => { const f = FIELDS.find(x => x[0] === k); return +(cur[k] != null ? cur[k] : f[7]); };
+const yPara = n => { const a = Math.abs(n), u = a >= 1e12 ? [1e12,' Tn'] : a >= 1e9 ? [1e9,' Mr'] : a >= 1e6 ? [1e6,' Mn'] : [1,'']; return (n/u[0]).toLocaleString('tr-TR', {maximumFractionDigits:2}) + u[1] + ' ₺'; };
+const yTar = t => new Date(t).toLocaleString('tr-TR', {timeZone:'Europe/Istanbul', day:'numeric', month:'long', weekday:'long', hour:'2-digit', minute:'2-digit'});
+function yAyar(){ cfgG = 'yar'; document.querySelector('.tabs button[data-t="ayar"]').click(); cfgPick('yar'); }
+function yAcil(){ if (!yW) yW = Date.now() < yBasT(yBu()) ? yBu() - 1 : yBu(); yYukle(); }
+function yGit(n){ if (yBusy) return; yW = Math.min(yBu(), yW + n); yYukle(); }
+const ySirali = () => { const ex = (YA.d.ex || []), hid = Array.isArray(cur.lbHide) ? cur.lbHide : String(cur.lbHide || '').split(',').map(x => x.trim()); return YA.L.map(x => Object.assign(x, {ex:ex.includes(x.uid), gizli:hid.includes(x.uid)})); };
+const yMik = r => r === 1 ? yC('yarO1') : r === 2 ? yC('yarO2') : r === 3 ? yC('yarO3') : r <= 10 ? yC('yarO10') : r <= 50 ? yC('yarO50') : yC('yarOB');
+async function yYukle(){
+  if (yBusy) return; const w = wdb(), W = WORLD, h = yW, now = Date.now(); $('yIleri').disabled = h >= yBu();
+  $('yBas').textContent = 'Sıralama · ' + new Date(yPzt(h) + 12*YH).toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'}) + ' haftası'; $('yListe').textContent = 'Yükleniyor…'; $('yOde').classList.add('hidden');
+  $('yDurum').innerHTML = (yC('yarOn') > 0 ? '🟢 Yarış oyunda <b>açık</b>' : '⚪ Yarış oyunda <b>kapalı</b>') + ' · ' + (now < yBasT(h) ? 'Başlangıç: ' + yTar(yBasT(h)) : now < ySonT(h) ? 'Sürüyor, bitiş: ' + yTar(ySonT(h)) : 'Bitti: ' + yTar(ySonT(h)));
+  try {
+    const [q, d] = await Promise.all([FB.getDocs(FB.query(FB.collection(w, 'yr', String(h), 'u'), FB.orderBy('k', 'desc'), FB.limit(5000))), FB.getDoc(FB.doc(w, 'yr', String(h)))]);
+    if (W !== WORLD || h !== yW) return; const L = []; q.forEach(x => { const v = x.data(); if (typeof v.k === 'number') L.push(Object.assign({uid:x.id}, v)); });
+    YA = {w:W, h, L, d:d.exists() ? d.data() : {}, el:{}}; yCiz();
+  } catch(e){ $('yListe').textContent = /permission/i.test(e.code || '') ? 'Bu dünyanın Firebase kuralları henüz yarışı içermiyor. Yeni kuralları yapıştırınca sıralama burada görünür.' : 'Yüklenemedi: ' + (e.code || e.message); YA = null; }
+}
+/* Ödül planı: [uid, sıra, külçe]; elle değiştirilen miktar YA.el'de */
+function yPlan(){ if (YA.d.plan) return YA.d.plan.map(x => [x.u, x.r, x.n]); let r = 0; return ySirali().filter(x => !x.ex && !x.gizli).map(x => { r++; const hak = x.k > 0 && (x.g|0) >= yC('yarMin'); return [x.uid, r, YA.el[x.uid] != null ? YA.el[x.uid] : hak ? yMik(r) : 0]; }); }
+function yCiz(){
+  const P = new Map(yPlan().map(x => [x[0], x])), bit = Date.now() > ySonT(YA.h) + 3e5, donuk = !!YA.d.plan, L = ySirali();
+  if (!L.length){ $('yListe').innerHTML = '<div class="mut">Bu hafta katılan yok.</div>'; return; }
+  $('yListe').innerHTML = '<div class="mut" style="margin-bottom:6px">' + L.length + ' oyuncu katıldı' + (L.length > 200 ? ', ilk 200 gösteriliyor' : '') + '.</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left"><th>Sıra</th><th>Firma</th><th>Kâr</th><th>Gün</th><th>⚡</th><th>Külçe</th><th></th></tr>'
+    + L.slice(0, 200).map(x => { const p = P.get(x.uid); return '<tr style="border-top:1px solid var(--line)' + (p ? '' : ';opacity:.5') + '"><td style="padding:7px 4px">' + (p ? p[1] : '-') + '</td><td>' + esc(x.n || '') + ' <span class="mut">' + esc(x.code || '') + '</span></td><td>' + yPara(x.k) + '</td><td>' + (x.g|0) + '</td><td>' + (x.f|0) + '</td><td>' + (!p ? (x.gizli ? 'gizli' : 'çıkarıldı') : bit && !donuk ? '<input type="number" min="0" max="5000" step="1" value="' + p[2] + '" data-u="' + esc(x.uid) + '" onchange="yEl(this)" style="width:86px;padding:6px">' : p[2]) + '</td><td style="text-align:right">' + (donuk || x.gizli ? '' : '<button class="btn gh sm" data-u="' + esc(x.uid) + '" onclick="yEx(this.dataset.u)">' + (x.ex ? 'Geri al' : 'Çıkar') + '</button>') + '</td></tr>'; }).join('') + '</table></div>';
+  yOdeCiz(bit);
+}
+function yOdeCiz(bit){
+  const O = yPlan().filter(x => x[2] > 0), T = O.reduce((a, x) => a + x[2], 0); $('yOde').classList.remove('hidden');
+  $('yOde').innerHTML = YA.d.done ? '<b>✅ Ödüller dağıtıldı</b> <span class="mut">' + kuT(YA.d.at) + ' · ' + O.length + ' oyuncu · ' + kuN(T) + ' külçe' + (YA.d.yok ? ' · ' + YA.d.yok + ' oyuncunun cüzdanı yoktu' : '') + '</span>'
+    : !bit ? '<span class="mut">Bugün bitse: ' + O.length + ' oyuncuya toplam ' + kuN(T) + ' külçe. Dağıtım düğmesi pazar 21:05\'te açılır.</span>'
+    : '<div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap"><span>' + O.length + ' oyuncu · toplam <b>' + kuN(T) + ' külçe</b></span><button class="btn" id="yDag" onclick="yDagit()">' + (YA.d.plan ? '▶️ Yarım kalan dağıtımı tamamla' : '🪙 Sonuçları onayla ve dağıt') + '</button></div><div id="ySur" class="mut" style="text-align:right;margin-top:6px"></div>';
+}
+function yEl(i){ const v = Math.max(0, Math.min(5000, Math.round(+i.value || 0))); i.value = v; YA.el[i.dataset.u] = v; yOdeCiz(true); }
+async function yEx(u){
+  if (yBusy || !YA || YA.w !== WORLD) return; const e = (YA.d.ex || []).slice(), i = e.indexOf(u); i < 0 ? e.push(u) : e.splice(i, 1);
+  try { await FB.setDoc(FB.doc(wdb(), 'yr', String(YA.h)), {ex:e}, {merge:true}); YA.d.ex = e; yCiz(); toast(i < 0 ? 'Yarıştan çıkarıldı.' : 'Yarışa geri alındı.'); } catch(x){ toast('Yapılamadı: ' + kuErr(x)); }
+}
+let ySure = 0;
+async function yDagit(){
+  if (yBusy || !YA || YA.w !== WORLD || YA.d.done || Date.now() < ySonT(YA.h) + 3e5) return; const b = $('yDag');
+  if (Date.now() - ySure > 6000){ ySure = Date.now(); b.textContent = 'Emin misin? Bir kez daha bas'; setTimeout(() => { if (!yBusy && YA && $('yDag')) yOdeCiz(true); }, 6000); return; }
+  yBusy = true; ySure = 0; b.disabled = true; const w = wdb(), h = YA.h, A = YA, ad = new Map(A.L.map(x => [x.uid, x])), ref = FB.doc(w, 'yr', String(h)); let n = 0, yok = 0, hata = 0;
+  try {
+    let O = yPlan().filter(x => x[2] > 0).map(x => ({u:x[0], r:x[1], n:x[2]}));
+    /* Miktarlar tek işlemde dondurulur; başka pencerede onaylandıysa o plan kullanılır */
+    O = await FB.runTransaction(w, async T => { const s = await T.get(ref), d = s.exists() ? s.data() : {}; if (d.done) throw {ku:'Bu haftanın ödülü zaten dağıtılmış.'}; if (d.plan) return d.plan; T.set(ref, {plan:O, planAt:Date.now()}, {merge:true}); return O; });
+    A.d.plan = O; const Q = O.slice(), is = async () => { while (Q.length){ const o = Q.shift(), x = ad.get(o.u) || {};
+      try { const r = await FB.runTransaction(w, async T => { const kr = FB.doc(w, 'kulce', o.u), lr = FB.doc(w, 'kulce', '_log_yr' + h + '_' + o.u), [k, l] = [await T.get(kr), await T.get(lr)]; if (l.exists()) return 1; if (!k.exists()) return 0;
+          const nb = Math.min(1000000, (k.data().b|0) + o.n); T.update(kr, {b:nb}); T.set(lr, {log:true, at:Date.now(), k:'ver', why:'Haftalık Yarış ' + o.r + '. sıra', c:[{uid:o.u, code:x.code || '', name:x.n || '', n:o.n, b:nb}]}); return 1; });
+        r ? n++ : yok++; } catch(e){ hata++; }
+      if ($('ySur')) $('ySur').textContent = (n + yok + hata) + ' / ' + O.length; } };
+    await Promise.all([1,2,3,4,5].map(is)); if (hata) throw {ku:hata + ' oyuncuya ödeme yapılamadı. "Tamamla" düğmesine bas, ödenenlere ikinci kez ödenmez.'};
+    const od = {}; O.forEach(o => od[o.u] = [o.r, o.n]); const top = O.filter(o => o.r <= 10).map(o => { const x = ad.get(o.u) || {}; return {u:o.u, n:x.n || 'Firma', k:x.k || 0}; }), son = {done:true, at:Date.now(), od, top, yok};
+    await FB.setDoc(ref, son, {merge:true}); Object.assign(A.d, son); toast('✅ ' + n + ' oyuncuya ödül verildi');
+  } catch(e){ toast(kuErr(e)); }
+  yBusy = false; if (YA === A) yCiz();
+}
 /* ---------- 🪙 Külçe: bak, ver, taşı ----------
    Bakiye kulce/{uid}.b; satın almalar kulceTx (yalnız kulceVerify yazar). Kayıtlar kulce/_log_... belgelerinde: kurallar
    bu koleksiyonu yalnız sahibine ve yöneticiye açtığı için oyuncu göremez. kulce'yi topluca okuyan kod log:true olanı atlamalı. */
