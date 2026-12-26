@@ -18,11 +18,15 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}td,th{p
 button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;background:#2b3d4d;color:#fff;font-size:15px}.gold{background:#ffc933;color:#14202a}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#0a1119f2;border-top:1px solid #ffffff1c;padding:12px 18px;display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}#msg{flex:1;color:#ffc933;font-weight:700;font-size:15px;min-width:180px}.hidden{display:none!important}
 .not{border-left:4px solid #ffc933;background:#1b2b3a;padding:11px 14px;border-radius:6px;margin-top:12px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:8px}#tabs button{flex:0 0 auto;padding:10px 14px;font-size:14px}
+.al{display:grid;gap:4px;padding:8px 0;font-size:14px;color:#b7c5d0}.al input[type=text],.al input[type=number],.al input[type=datetime-local],.card>input,.card>select,.al select{width:100%;background:#0a1119;color:#fff;border:1px solid #ffffff3a;border-radius:9px;padding:10px;font-size:16px}.al input[type=color]{width:90px;height:40px;background:#0a1119;border:2px solid #ffffff3a;border-radius:9px}
+.sat{border-top:1px solid #ffffff14;padding:6px 0}.sat summary{cursor:pointer;padding:8px 0;font-weight:700}.deg{color:#ffc933;font-size:12px}.iki{display:flex;gap:8px}.etk{border:1px solid #ffffff24;border-radius:12px;padding:12px;margin-top:10px}.etk .ust{display:flex;justify-content:space-between;align-items:center}
+.dosya{display:inline-block;background:#2b3d4d;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
 </style></head><body>
 <header><h1>Yetkili Servis Paneli</h1><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
 <main>
 <div class="card" id="login"><h2>Yönetici girişi</h2><p>Yalnızca destek@izeagames.com hesabıyla girilir.</p><br><button class="gold" id="inBtn">Google ile giriş yap</button></div>
-<div id="app" class="hidden">
+<div id="app" class="hidden"><div id="tabs"></div><p class="not" id="yeniNot">Yeni araba, etkinlik, galeri, oyun verileri, yazılar ve mekanlar, bu özellikleri okuyan sürüm mağazada yayına girince oyunculara işler. Daha eski sürümler bunları görmez, bozulmaz.</p>
  <div class="card"><h2>Oyuncu sıralaması</h2><p>Oyundaki sıralamanın aynısı, ilk 200 oyuncu. Gizlediğin oyuncu herkesin listesinden hemen çıkar. Kendisi hiçbir uyarı görmez; 1.0.6'dan itibaren kendi ekranında kendini yerinde görmeye devam eder. Kaydet düğmesine basman gerekmez.</p>
   <div id="srK" class="hidden" style="display:flex;gap:8px;margin:12px 0 0"><button data-sk="yeni">1.0.6 ve sonrası</button><button data-sk="eski">1.0.5 ve öncesi</button></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><button id="srYenile">Yenile</button><input id="srAra" placeholder="Oyuncu ya da ilçe ara" aria-label="Oyuncu ara" style="flex:1;min-width:180px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"></div>
@@ -66,6 +70,12 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 <div class="card"><h2>Arabalar</h2><p>Kapattığın araba yeni gelen müşterilerde, hurdalıkta, özel atölyede ve VIP'lerde çıkmaz. Dükkânda o an duran ve yarım kalmış arabalar değişmez. Bir grupta hepsini kapatırsan o grupta hepsi açık sayılır (müşteri arabasız kalmasın diye).</p><div id="araba"></div></div>
 <div class="card"><h2>Arızalar</h2><p>Her arızanın ne sıklıkla çıkacağını seç. Kapalı arıza yeni gelen arabalarda çıkmaz; "Sık" seçtiğin arıza diğerlerinden daha çok çıkar. Yarım kalmış işler ve önceden gelmiş arabalar değişmez. Bir bölümde hepsini kapatırsan o bölümde hepsi açık sayılır (araba işsiz kalmasın diye). "Yalnız paket arabaları" yazan dört arıza oyunun 1.0.6 sürümüyle gelir.</p><div id="ariza"></div></div>
 <div class="card"><h2>Oto galeri</h2><p>5. semtten sonra açılan galeri. Galeri olan oyun sürümünde geçerli.</p><div id="gal"></div></div>
+<div class="card"><h2>Yeni araba ekle</h2><p>Oyundaki bir 3D modelden yeni adlı, yeni fiyatlı araba yapar. Yepyeni bir 3D model eklemek buradan olmaz; modeli Meshy'den indirip Claude'a vermen gerekir, o paketleyince “Araba paketleri”nde görünür.</p>
+<label class="al"><span>Model</span><select id="yaBaz"></select></label><label class="al"><span>Araba adı</span><input type="text" id="yaAd" maxlength="24"></label><label class="al"><span>Model yılı</span><input type="number" id="yaYil" placeholder="2020"></label><label class="al"><span>Tür</span><select id="yaTur"></select></label><label class="al"><span>Hangi semtten itibaren gelsin</span><select id="yaBolge"></select></label><label class="al"><span>Kademe (0-6, büyüdükçe değerli)</span><input type="number" id="yaKad" placeholder="1"></label><label class="al"><span>Galeri fiyatı, milyon ₺ (boş: oyun hesaplar)</span><input type="number" id="yaFiy"></label><label class="al"><span>Galeride açıldığı seviye (boş: hemen)</span><input type="number" id="yaSev"></label><label class="al"><span>Yalnız VIP getirsin</span><input type="checkbox" id="yaVip" style="width:22px;height:22px"></label><button type="button" class="gold" id="yaEkle">Arabayı ekle</button><p id="yaMsg"></p><div id="yaL"></div></div>
+<div class="card"><h2>Etkinlikler</h2><p>Tarih aralığında seçtiğin ayarlar kendiliğinden geçer, bitince eski hâline döner. Saat sunucudan alınır.</p><button type="button" class="gold" id="etEkle">Yeni etkinlik</button><div id="etL"></div></div>
+<div class="card"><h2>Oyun verileri</h2><p>Araba adları, renkler, semtler, hedefler, fiyat tabloları, ofisler, galeri… Sarı çerçeve: değiştirilmiş.</p><label class="al"><span>Tablo</span><select id="vSec"></select></label><label class="al"><span>Ara</span><input type="text" id="vAra"></label><p><span id="vSay"></span> <button type="button" id="vSil">Bu tabloyu varsayılana döndür</button></p><div id="vL"></div></div>
+<div class="card"><h2>Yazılar</h2><p>Ekranda gördüğün yazıyı birebir yaz (listeden de seçebilirsin), yerine ne yazsın onu ver. İçinde sayı ya da isim olan uzun cümlelerde yalnız sabit yazı birebir eşleşirse değişir.</p><label class="al"><span>Ekrandaki yazı</span><input type="text" id="yzE" list="yzD"><datalist id="yzD"></datalist></label><label class="al"><span>Yeni yazı</span><input type="text" id="yzY"></label><button type="button" class="gold" id="yzEkle">Değiştir</button><p id="yzMsg"></p><div id="yzL"></div></div>
+<div class="card"><h2>Mekanlar</h2><p>Dükkânda araç yerlerinin üstündeki geniş pencereye ve galeri duvarına kendi görselini as (en iyisi geniş yatay görsel, yaklaşık 3,5:1); dükkân, ofis ve bahçe adlarını, renklerini, fiyatlarını aşağıdan değiştir.</p><p id="mkMsg"></p><div id="mkL"></div><div id="mkR"></div></div>
 <div class="card"><h2>Sıralama: Çok yakında</h2><div id="sir"></div></div>
  <div class="card"><h2>İnternet zorunluluğu</h2><div id="net"></div></div>
  <div class="card"><h2>Güncelleme duyurusu</h2><p>Oyuncunun telefonundaki sürüm aşağıdaki sayıdan küçükse oyun açılınca pencere çıkar. "Şimdi güncelle" düğmesi Android'de Google Play'i, iPhone'da App Store'u açar. <b>iPhone penceresi 1.0.6 ve sonrasında vardır</b>, daha eski iPhone sürümlerinde çıkmaz. Sayıyı yalnızca o sürüm mağazada yayındayken yükselt. Kapatmak için 0 yaz. Sürüm kodunu Play Console'da sürümün yanında görürsün. Pencere sürüm kodu 4 ve sonrasında vardır.</p><div id="gun"></div>
@@ -118,7 +128,7 @@ const ARIZA = [['Motor', 'm', { 0: 'Tekleme', 1: 'Kapakta yağ kaçağı', 2: 'K
  ['İç mekân', 'k', ['Koltukta yırtık ve leke', 'Sarkmış tavan', 'Soyulmuş direksiyon', 'Çatlak torpido', 'Kırık konsol', 'Ölü gösterge paneli', 'Koltuk çökmüş (yalnız paket arabaları)', 'Polen filtresi tıkalı (yeni sürüm)', 'Kontakta anahtar kırıldı (yeni sürüm)']],
  ['Elektrik', 'e', ['Akü değişimi', 'Kutup oksidi', 'Paslı şase kablosu', 'Kaçak akım (alarm kablosu)', 'Cam kalkmıyor (yalnız paket arabaları)', 'Fren lambası yanmıyor (yeni sürüm)', 'Park sensörü ötüyor (yeni sürüm)']],
  ['Lastik', 'l', { 1: 'Lastiğe çivi batmış (yalnız paket arabaları)' }]];
-const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GAL, ...SIR, ...NET, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '', siraP: '', siraK: '' });
+const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GAL, ...SIR, ...NET, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], etkinlik: [], veri: {}, yazi: {}, mekan: {}, yeniAraba: [], yeniNo: 149, duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '', siraP: '', siraK: '' });
 let cfg = DEF(), db, user;
 // ---------- oyuncu sıralaması ve gizleme (Firestore REST; satırın ilk yazılma zamanı yalnız burada gelir) ----------
 // Sıralamanın iki yeri var: 1.0.6'dan itibaren oyunun kendi Firebase projesi (cfg.siraP/siraK), daha eski sürümlerde santiye-holding.
@@ -206,7 +216,7 @@ const item = q => `<div class="it"><div><b>${q[1]}</b><small>${q[2]}${q.length >
 const paraY = m => m >= 1000 ? (m / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' milyar ₺' : m.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' milyon ₺';
 function paketCiz() {
   const e = $('#paket'); if (!e) return;
-  if (paketler === null) { fetch(PAKET_LISTE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(L => { paketler = Array.isArray(L) ? L : []; paketCiz(); }); return; }
+  if (paketler === null) { fetch(PAKET_LISTE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(L => { paketler = Array.isArray(L) ? L : []; paketCiz(); yeniCiz(); }); return; }
   const acik = id => cfg.paket.some(q => q.id === id);
   // Panelde açık olup listeden kalkan paket de görünür, kapatılabilsin
   const L = [...paketler, ...cfg.paket.filter(q => !paketler.some(p => p.id === q.id))];
@@ -264,7 +274,7 @@ function duyuruBagla() {
 }
 duyuruBagla();
 function render() {
-  $('#rek').innerHTML = REK.map(item).join(''); $('#net').innerHTML = NET.map(item).join(''); $('#sir').innerHTML = SIR.map(item).join(''); $('#mag').innerHTML = MAG.map(item).join(''); $('#kaf').innerHTML = KAF.map(item).join(''); $('#gel').innerHTML = GEL.map(item).join(''); $('#bah').innerHTML = BAH.map(item).join(''); $('#xp').innerHTML = XP.map(item).join(''); $('#atl').innerHTML = ATL.map(item).join(''); $('#oto').innerHTML = OTO.map(item).join(''); $('#gal').innerHTML = GAL.map(item).join(''); paketCiz(); duyuruCiz(); $('#kamp').value = cfg.kampanya || ''; $('#gun').innerHTML = GUN.map(item).join(''); $('#gB').value = cfg.gBaslik || ''; $('#gM').value = cfg.gMetin || ''; $('#gL').value = cfg.gLink || '';
+  $('#rek').innerHTML = REK.map(item).join(''); $('#net').innerHTML = NET.map(item).join(''); $('#sir').innerHTML = SIR.map(item).join(''); $('#mag').innerHTML = MAG.map(item).join(''); $('#kaf').innerHTML = KAF.map(item).join(''); $('#gel').innerHTML = GEL.map(item).join(''); $('#bah').innerHTML = BAH.map(item).join(''); $('#xp').innerHTML = XP.map(item).join(''); $('#atl').innerHTML = ATL.map(item).join(''); $('#oto').innerHTML = OTO.map(item).join(''); $('#gal').innerHTML = GAL.map(item).join(''); paketCiz(); duyuruCiz(); ekCiz(); $('#kamp').value = cfg.kampanya || ''; $('#gun').innerHTML = GUN.map(item).join(''); $('#gB').value = cfg.gBaslik || ''; $('#gM').value = cfg.gMetin || ''; $('#gL').value = cfg.gLink || '';
   $('#urun').innerHTML = URUN.map(([k, t, p]) => `<tr><td>${t}</td><td>${p}</td><td>${sw(`u="${k}"`, !cfg.gizli.includes(k), t)}</td></tr>`).join('');
   document.querySelectorAll('[data-k]').forEach(e => e.onchange = () => { const v = e.value === '' || !isFinite(+e.value) ? DEF()[e.dataset.k] : Math.min(+e.max, Math.max(+e.min, +e.value)); cfg[e.dataset.k] = v; e.value = v; dirty(); });
   document.querySelectorAll('[data-s]').forEach(e => e.onchange = () => { cfg[e.dataset.s] = e.checked ? 1 : 0; dirty(); });
@@ -304,5 +314,135 @@ $('#saveBtn').onclick = async () => {
   try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); $('#last').textContent = new Date(now).toLocaleString('tr-TR'); msg('Kaydedildi ve yayınlandı'); }
   catch (e) { msg('Kaydedilemedi: ' + (e.code || e.message)); }
 };
+// ---------- sekmeler ----------
+const SEKME = [['Arabalar', ['Araba paketleri', 'Arabalar', 'Yeni araba ekle', 'Kendi arabası']], ['Etkinlik', ['Etkinlikler']], ['Ekonomi', ['Gelir, fiyatlar ve hız', 'Bahşiş', 'Tecrübe ve sen yokken', 'Kafeterya', 'Özel atölye']], ['Galeri', ['Oto galeri']], ['Mekanlar', ['Mekanlar']], ['Oyun verileri', ['Oyun verileri']], ['Yazılar', ['Yazılar']], ['Arızalar', ['Arızalar']], ['Mağaza', ['Reklam ayarları', 'Mağaza ayarları']], ['Duyuru', ['Duyuru ekranı', 'Güncelleme duyurusu']], ['Oyuncular', ['Oyuncu sıralaması', 'Sıralama: Çok yakında', 'İnternet zorunluluğu']]];
+let sekme = localStorage.getItem('ys.sekme') || 'Arabalar';
+function sekmeCiz() {
+  if (!SEKME.some(s => s[0] === sekme)) sekme = 'Arabalar';
+  $('#tabs').innerHTML = SEKME.map(([a]) => `<button type="button" class="${a === sekme ? 'gold' : ''}" data-t="${a}">${a}</button>`).join('');
+  document.querySelectorAll('#app .card').forEach(c => { const h = c.querySelector('h2')?.textContent || '', s = SEKME.find(x => x[1].includes(h)); c.classList.toggle('hidden', !!s && s[0] !== sekme); });
+  $('#yeniNot').classList.toggle('hidden', !['Arabalar', 'Etkinlik', 'Galeri', 'Mekanlar', 'Oyun verileri', 'Yazılar'].includes(sekme));
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { sekme = b.dataset.t; localStorage.setItem('ys.sekme', sekme); sekmeCiz(); scrollTo(0, 0); });
+}
+// ---------- oyunun tabloları (panel-veri.json: oyundan dökülür) ----------
+let VT = null, VY = [], vSec = 'dukkan', vAra = '';
+const yukleVeri = async () => { try { VT = await (await fetch('panel-veri.json', { cache: 'no-store' })).json(); VY = await (await fetch('panel-yazi.json', { cache: 'no-store' })).json(); } catch { VT = VT || {}; } ekCiz(); };
+const yapraklar = (x, yol = []) => x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => yapraklar(v, [...yol, k])) : [[yol, x]];
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const ALAN = { HIRE: 'Usta işe alma', BOSS: 'Müdür', EX: 'Ek usta', GROW: 'Yer açma', TEA: 'Kafeterya', UP: 'Geliştirme', n: 'Ad', price: 'Fiyat', crew: 'Usta', boss: 'Müdür', x: 'Harita X', y: 'Harita Y', acc: 'Vurgu rengi', wall: 'Duvar', low: 'Alt duvar', floor: 'Zemin', sky: 'Gökyüzü', cars: 'Araba no', lock: 'Seviye kilidi', yer: 'Başlangıç yeri', enYer: 'En çok yer', noter: 'Noter oranı', vergi: 'Vergi oranı', zam: 'Gecikme zammı', eks: 'Ekspertiz oranı', satDk: 'Satıcı süresi (dk)', ilanDk: 'İlan süresi (dk)', enIlan: 'En çok ilan', belGun: 'Belge günü', vGun: 'Vergi süresi (gün)' };
+const satirAdi = (t, k, v) => { if (v && typeof v === 'object') { const s = Array.isArray(v) ? v[t.sutun?.[0]?.startsWith('Kod') ? 1 : 0] : v.n || v.name || v.title; if (typeof s === 'string') return s; } return ALAN[k] || String(Number(k) + 1 || k); };
+const alanAdi = (t, yol) => yol.slice(1).map((k, i) => (i === 0 && t.sutun && t.sutun[k]) || ALAN[k] || (Number(k) + 1 || k)).join(' › ') || 'Değer';
+function girdi(yol, asil) {
+  const v = cfg.veri[yol] ?? asil, d = yol in cfg.veri ? ' style="border-color:#ffc933"' : '', a = `data-v="${kacis(yol)}" aria-label="${kacis(yol)}"`;
+  if (typeof asil === 'number') return `<input type="number" step="any" min="0" ${a} value="${v}"${d}>`;
+  if (HEX.test(asil)) return `<input type="color" ${a} value="${v}"${d}>`;
+  return `<input type="text" ${a} value="${kacis(v)}"${d}>`;
+}
+function tabloHTML(id, ara) {
+  const t = VT?.[id]; if (!t) return '<p class="not">Tablo listesi yükleniyor…</p>';
+  const q = ara.trim().toLocaleLowerCase('tr-TR'), duz = !Object.values(t.d).some(v => v && typeof v === 'object');
+  return Object.entries(t.d).map(([k, v]) => {
+    const L = v && typeof v === 'object' ? yapraklar(v, [k]) : [[[k], v]], ad = satirAdi(t, k, v);
+    if (q && !(ad + ' ' + L.map(x => cfg.veri[id + '|' + x[0].join('|')] ?? x[1]).join(' ')).toLocaleLowerCase('tr-TR').includes(q)) return '';
+    const degisti = L.some(x => id + '|' + x[0].join('|') in cfg.veri);
+    const ic = L.map(([yol, x]) => `<label class="al"><span>${kacis(duz ? ad : alanAdi(t, yol))}</span>${girdi(id + '|' + yol.join('|'), x)}</label>`).join('');
+    return duz ? ic : `<details class="sat"${q ? ' open' : ''}><summary>${kacis(ad)}${degisti ? ' <b class="deg">değişti</b>' : ''}</summary>${ic}</details>`;
+  }).join('') || '<p class="not">Aramana uyan satır yok.</p>';
+}
+function veriBagla(kok) {
+  kok.querySelectorAll('[data-v]').forEach(e => e.onchange = () => {
+    const yol = e.dataset.v, p = yol.split('|'), asil = p.slice(1).reduce((o, k) => o?.[k], VT[p[0]].d);
+    const v = typeof asil === 'number' ? (e.value === '' ? asil : Math.max(0, +e.value)) : (e.value.replace(/[<>&"]/g, '').trim() || asil);
+    if (v === asil || (HEX.test(asil) && v.toLowerCase() === asil.toLowerCase())) { delete cfg.veri[yol]; e.style.borderColor = ''; } else { cfg.veri[yol] = v; e.style.borderColor = '#ffc933'; }
+    e.value = v; dirty();
+  });
+}
+function veriCiz() {
+  if (!VT) return;
+  $('#vSec').innerHTML = Object.entries(VT).map(([k, t]) => `<option value="${k}"${k === vSec ? ' selected' : ''}>${kacis(t.ad)}</option>`).join('');
+  $('#vL').innerHTML = tabloHTML(vSec, vAra); veriBagla($('#vL'));
+  $('#vSay').textContent = Object.keys(cfg.veri).length + ' değişiklik';
+}
+// ---------- yazılar ----------
+function yaziCiz() {
+  $('#yzD').innerHTML = VY.map(x => `<option value="${kacis(x)}">`).join('');
+  const L = Object.entries(cfg.yazi);
+  $('#yzL').innerHTML = L.map(([k, v], i) => `<div class="pk"><div><small>${kacis(k)}</small><b>${kacis(v)}</b></div><button data-yz="${i}">Geri al</button></div>`).join('') || '<p class="not">Henüz değiştirilen yazı yok.</p>';
+  document.querySelectorAll('[data-yz]').forEach(e => e.onclick = () => { delete cfg.yazi[L[+e.dataset.yz][0]]; yaziCiz(); dirty(); });
+}
+// ---------- etkinlikler ----------
+const AYARLAR = () => [...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GAL].filter(q => q.length > 4);
+const zg = ms => { if (!ms) return ''; const d = new Date(ms - new Date(ms).getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); };
+function etkinlikCiz() {
+  const now = Date.now(), A = AYARLAR();
+  $('#etL').innerHTML = cfg.etkinlik.map((e, i) => `<div class="etk"><div class="ust"><b>${e.acik && now >= e.bas && now < e.bit ? '🟢 Şu an yayında' : e.acik && now < e.bas ? '🕒 Bekliyor' : e.acik ? 'Bitti' : 'Kapalı'}</b>${sw(`e="${i}"`, e.acik, 'Etkinlik açık')}</div>
+    <label class="al"><span>Etkinlik adı</span><input type="text" data-ef="${i}|ad" maxlength="60" value="${kacis(e.ad)}"></label>
+    <label class="al"><span>Başlangıç</span><input type="datetime-local" data-ef="${i}|bas" value="${zg(e.bas)}"></label>
+    <label class="al"><span>Bitiş</span><input type="datetime-local" data-ef="${i}|bit" value="${zg(e.bit)}"></label>
+    <label class="al"><span>Oyuncuya pencere yazısı (boşsa pencere çıkmaz)</span><textarea data-ef="${i}|metin" maxlength="400">${kacis(e.metin)}</textarea></label>
+    ${Object.entries(e.ayar).map(([k, v]) => { const q = A.find(x => x[0] === k); return q ? `<label class="al"><span>${kacis(q[1])} (normalde ${cfg[k]} ${q[6]})</span><span class="iki"><input type="number" data-ea="${i}|${k}" min="${q[4]}" max="${q[5]}" value="${v}"><button type="button" data-es="${i}|${k}">Çıkar</button></span></label>` : ''; }).join('')}
+    <label class="al"><span>Etkinlikte ne değişsin?</span><select data-en="${i}"><option value="">+ Ayar ekle</option>${A.filter(q => !(q[0] in e.ayar)).map(q => `<option value="${q[0]}">${kacis(q[1])}</option>`).join('')}</select></label>
+    <button type="button" data-esil="${i}">Etkinliği sil</button></div>`).join('') || '<p class="not">Etkinlik yok. “Yeni etkinlik” ile ekle.</p>';
+  const L = $('#etL'), ciz = () => { dirty(); setTimeout(etkinlikCiz); };
+  L.querySelectorAll('[data-e]').forEach(x => x.onchange = () => { cfg.etkinlik[+x.dataset.e].acik = x.checked ? 1 : 0; ciz(); });
+  L.querySelectorAll('[data-ef]').forEach(x => x.onchange = () => { const [i, k] = x.dataset.ef.split('|'); cfg.etkinlik[i][k] = k === 'bas' || k === 'bit' ? (x.value ? new Date(x.value).getTime() : 0) : x.value.replace(/[<>&"]/g, ''); ciz(); });
+  L.querySelectorAll('[data-ea]').forEach(x => x.onchange = () => { const [i, k] = x.dataset.ea.split('|'); cfg.etkinlik[i].ayar[k] = Math.min(+x.max, Math.max(+x.min, +x.value || 0)); ciz(); });
+  L.querySelectorAll('[data-es]').forEach(x => x.onclick = () => { const [i, k] = x.dataset.es.split('|'); delete cfg.etkinlik[i].ayar[k]; ciz(); });
+  L.querySelectorAll('[data-en]').forEach(x => x.onchange = () => { const e = cfg.etkinlik[+x.dataset.en], q = A.find(q => q[0] === x.value); if (q) { e.ayar[q[0]] = cfg[q[0]]; ciz(); } });
+  L.querySelectorAll('[data-esil]').forEach(x => x.onclick = () => { if (x.dataset.eminim) { cfg.etkinlik.splice(+x.dataset.esil, 1); ciz(); } else { x.dataset.eminim = 1; x.textContent = 'Silmek için tekrar bas'; } });
+}
+// ---------- yeni araba (oyundaki bir modelin yeni adlı, fiyatlı hâli) ----------
+const modeller = () => [...ARABA.filter(a => a[2] === 'm').map(a => [a[0], a[1]]), ...(paketler || []).map(p => [p.id, p.ad])];
+function yeniCiz() {
+  const M = modeller(), adi = id => M.find(m => m[0] === id)?.[1] || id;
+  if (!$('#yaBaz').options.length || $('#yaBaz').options.length !== M.length) $('#yaBaz').innerHTML = M.map(([i, n]) => `<option value="${i}">${kacis(n)}</option>`).join('');
+  $('#yaTur').innerHTML ||= TUR.map((t, i) => `<option value="${i}">${t}</option>`).join('');
+  $('#yaBolge').innerHTML ||= SEMT.map((t, i) => `<option value="${i}">${t}</option>`).join('');
+  $('#yaL').innerHTML = cfg.yeniAraba.map((q, i) => `<div class="pk"><div><b>${kacis(q.ad)}</b><small>Model: ${kacis(adi(q.baz))} • ${q.yil} • ${TUR[q.tur]} • ${SEMT[q.bolge]}${q.fiy ? ' • galeride ' + paraY(q.fiy * (Number(cfg.kOto) || 100) / 100) : ''}${q.sev ? ' • ' + q.sev + '. seviye' : ''}${q.vip ? ' • yalnız VIP' : ''}</small></div><button data-ya="${i}">Kaldır</button></div>`).join('');
+  document.querySelectorAll('[data-ya]').forEach(e => e.onclick = () => { cfg.yeniAraba.splice(+e.dataset.ya, 1); yeniCiz(); dirty(); });
+}
+function yeniEkle() {
+  const m = $('#yaMsg'), ad = $('#yaAd').value.replace(/[<>&"]/g, '').trim().slice(0, 24); if (!ad) { m.textContent = 'Araba adını yaz.'; return; }
+  const no = Math.max(149, +cfg.yeniNo || 0, ...cfg.yeniAraba.map(q => q.id)) + 1; if (no > 199) { m.textContent = 'En çok 50 araba eklenebilir.'; return; }
+  const n = (s, a, b, d) => { const v = Math.round(+$(s).value); return $(s).value !== '' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+  cfg.yeniNo = no; // silinen numara bir daha kullanılmaz: oyuncunun kaydında o araba durabilir
+  cfg.yeniAraba.push({ id: no, baz: +$('#yaBaz').value, ad, yil: n('#yaYil', 1950, 2035, 2020), tur: +$('#yaTur').value, bolge: +$('#yaBolge').value, kademe: n('#yaKad', 0, 6, 1), vip: $('#yaVip').checked ? 1 : 0, sev: n('#yaSev', 0, 99, 0), fiy: Math.round(n('#yaFiy', 0, 99999, 0) * 100 / (Number(cfg.kOto) || 100)) });
+  m.textContent = ad + ' eklendi. Kaydet ve yayınla deyince oyunculara gider.'; $('#yaAd').value = ''; yeniCiz(); dirty();
+}
+// ---------- mekanlar ----------
+const YERLER = [['duvar', 'Bütün dükkânlar: pencere yerine görsel'], ['duvar0', 'İlk tip dükkân (sarı)'], ['duvar1', 'İkinci tip dükkân (tuğla)'], ['duvar2', 'Üçüncü tip dükkân (açık renk)'], ['galeri', 'Oto galeri duvarı']];
+function mekanCiz() {
+  $('#mkL').innerHTML = YERLER.map(([k, ad]) => { const id = cfg.mekan[k], src = id && fsGorsel[id];
+    if (id && fsGorsel[id] === undefined && db) { fsGorsel[id] = ''; window.FB.getDoc(window.FB.doc(db, 'config', id.slice(3))).then(x => { fsGorsel[id] = x.exists() ? x.data().img || '' : ''; mekanCiz(); }).catch(() => {}); }
+    return `<div class="pk"><div><b>${ad}</b>${src ? `<img alt="" src="${src}" style="display:block;max-width:220px;border-radius:8px;margin-top:6px">` : `<small>${id ? 'Görsel yüklü' : 'Görsel yok (oyunun kendi duvarı)'}</small>`}</div><span>${id ? `<button data-msil="${k}">Kaldır</button> ` : ''}<label class="dosya">Görsel seç<input type="file" accept="image/*" data-m="${k}" hidden></label></span></div>`; }).join('');
+  $('#mkR').innerHTML = VT ? ['dukkan', 'duvarRenk', 'duvarRenk2', 'duvarRenk3', 'ofis', 'bahce', 'prestij', 'galPrestij'].filter(k => VT[k]).map(k => `<details class="sat"><summary>${kacis(VT[k].ad)}</summary>${tabloHTML(k, '')}</details>`).join('') : '';
+  veriBagla($('#mkR'));
+  document.querySelectorAll('[data-msil]').forEach(e => e.onclick = () => { delete cfg.mekan[e.dataset.msil]; mekanCiz(); dirty(); });
+  document.querySelectorAll('[data-m]').forEach(e => e.onchange = async () => {
+    const f = e.files[0], k = e.dataset.m, m = $('#mkMsg'); if (!f) return;
+    try {
+      m.textContent = 'Görsel hazırlanıyor…';
+      const im = await createImageBitmap(f), W = Math.min(768, im.width), H = Math.round(im.height * W / im.width), c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, 0, 0, W, H);
+      let q = .85, u = c.toDataURL('image/jpeg', q); while (u.length > 350000 && q > .4) { q -= .1; u = c.toDataURL('image/jpeg', q); }
+      if (u.length > 900000) throw new Error('Görsel çok büyük');
+      const id = 'ys-gorsel-' + Date.now(); await window.FB.setDoc(window.FB.doc(db, 'config', id), { img: u, at: Date.now(), by: user.email });
+      fsGorsel['fs:' + id] = u; cfg.mekan[k] = 'fs:' + id; m.textContent = 'Görsel yüklendi. Kaydet ve yayınla deyince oyunculara gider.'; mekanCiz(); dirty();
+    } catch (x) { m.textContent = 'Yüklenemedi: ' + (x.code || x.message || x); }
+  });
+}
+function ekCiz() {
+  for (const k of ['veri', 'yazi', 'mekan']) if (!cfg[k] || typeof cfg[k] !== 'object' || Array.isArray(cfg[k])) cfg[k] = {};
+  for (const k of ['etkinlik', 'yeniAraba']) if (!Array.isArray(cfg[k])) cfg[k] = [];
+  cfg.etkinlik.forEach(e => e.ayar = e.ayar || {});
+  veriCiz(); yaziCiz(); etkinlikCiz(); yeniCiz(); mekanCiz(); sekmeCiz();
+}
+$('#vSec').onchange = e => { vSec = e.target.value; veriCiz(); };
+$('#vAra').oninput = e => { vAra = e.target.value; $('#vL').innerHTML = tabloHTML(vSec, vAra); veriBagla($('#vL')); };
+$('#vSil').onclick = () => { for (const k in cfg.veri) if (k.startsWith(vSec + '|')) delete cfg.veri[k]; veriCiz(); dirty(); };
+$('#yzEkle').onclick = () => { const k = $('#yzE').value.replace(/\s+/g, ' ').trim(), v = $('#yzY').value.replace(/[<>&"]/g, '').trim(); if (!k || !v) { $('#yzMsg').textContent = 'İki kutuyu da doldur.'; return; } cfg.yazi[k] = v; $('#yzE').value = $('#yzY').value = ''; $('#yzMsg').textContent = 'Eklendi.'; yaziCiz(); dirty(); };
+$('#etEkle').onclick = () => { const now = Date.now(); cfg.etkinlik.push({ id: 'e' + now, ad: 'Hafta sonu etkinliği', metin: '', bas: now, bit: now + 2 * 864e5, acik: 0, ayar: {} }); etkinlikCiz(); dirty(); };
+$('#yaEkle').onclick = yeniEkle;
+yukleVeri();
+
 })();
 </script></body></html>
