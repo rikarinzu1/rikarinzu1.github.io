@@ -222,5 +222,75 @@
   "fiy": 12000,
   "v": "b7cdd5ac",
   "mb": 1.7
+ },
+ {
+  "id": 119,
+  "ad": "Doruk",
+  "yil": 2024,
+  "tur": 3,
+  "bolge": 4,
+  "kademe": 3,
+  "vip": 0,
+  "v": "10af21f7",
+  "mb": 1.2
+ },
+ {
+  "id": 120,
+  "ad": "Kuğu",
+  "yil": 2023,
+  "tur": 3,
+  "bolge": 3,
+  "kademe": 3,
+  "vip": 0,
+  "v": "11ec182e",
+  "mb": 1.23
+ },
+ {
+  "id": 121,
+  "ad": "Cıvıl",
+  "yil": 2012,
+  "tur": 1,
+  "bolge": 1,
+  "kademe": 1,
+  "vip": 0,
+  "v": "bfa28fbe",
+  "mb": 1.09
+ },
+ {
+  "id": 122,
+  "ad": "Yaman",
+  "yil": 2025,
+  "tur": 2,
+  "bolge": 4,
+  "kademe": 4,
+  "vip": 0,
+  "v": "2ef0572c",
+  "mb": 1.19
+ },
+ {
+  "id": 123,
+  "ad": "Kızılşahin",
+  "yil": 2025,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "sev": 35,
+  "fiy": 500,
+  "v": "8b79889a",
+  "mb": 1.15
+ },
+ {
+  "id": 124,
+  "ad": "Girdap",
+  "yil": 2026,
+  "tur": 0,
+  "bolge": 5,
+  "kademe": 6,
+  "vip": 1,
+  "sev": 40,
+  "fiy": 650,
+  "v": "aba12d49",
+  "mb": 1.25
  }
 ]
