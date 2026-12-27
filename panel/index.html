@@ -1006,12 +1006,12 @@ async function dmSend(){
 }
 setInterval(() => { if (DM.timer || !dmMe() || !document.querySelector('#app:not(.hidden)')) return; if (DM.w !== WORLD) DM = {w:WORLD, room:null, msgs:[], last:0, timer:null, busy:false}; dmTick(); }, 30000);
 
-/* ---- 🤖 Asistan: ayar config/asistan (iki dünya ortak), LOG ve anahtar sunucudaki asistanPanel üstünden ---- */
+/* ---- 🤖 Asistan: ayar config/asistan (iki dünya ortak), LOG ve anahtar sunucudaki asistanPanel üstünden (iPhone ve Android ayrı) ---- */
 const AS_UID = 'izeaasistan', AS_VARS = {on:0, genel:1, dm:1, adm:1, lim:90, bilgi:''};
 let asHep = 0;
 async function asCall(d){
   const u = (WORLD === 'and' ? authA : auth).currentUser; if (!u) throw new Error('Önce bu dünyaya giriş yap');
-  let r; try { r = await fetch('https://us-central1-' + (WORLD === 'and' ? CFG_A : CFG).projectId + '.cloudfunctions.net/asistanPanel', {method:'POST', headers:{'content-type':'application/json', authorization:'Bearer ' + await u.getIdToken()}, body:JSON.stringify({data:d})}); }
+  let r; try { r = await fetch('https://us-central1-' + (WORLD === 'and' ? CFG_A.projectId + '.cloudfunctions.net/santiyeAndroidAsistanPanel' : CFG.projectId + '.cloudfunctions.net/santiyeIphoneAsistanPanel'), {method:'POST', headers:{'content-type':'application/json', authorization:'Bearer ' + await u.getIdToken()}, body:JSON.stringify({data:d})}); }
   catch(e){ throw new Error('Asistanın sunucu parçası bu dünyada henüz kurulu değil.'); }
   if (r.status === 404) throw new Error('Asistanın sunucu parçası bu dünyada henüz kurulu değil.');
   const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error((j.error && j.error.message) || 'Sunucu hatası ' + r.status);
