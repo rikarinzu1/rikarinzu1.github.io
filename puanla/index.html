@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Oyunumuzu puanla · IZEA Games</title><meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#4A2C18;color:#FCE9C8;font:500 18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-size:26px;margin:0}p{margin:0;max-width:420px}a{display:block;width:100%;max-width:340px;box-sizing:border-box;padding:15px 20px;background:#FFE66B;color:#1d140c;font-weight:700;text-decoration:none}</style></head>
+<body><h1 id="h">Oyunumuzu puanla</h1><p>Düşünceni mağazada yazman bize çok yardımcı olur.</p><div id="l" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"></div>
+<script>
+/* izeagames.com/puanla/?o=cihan  →  iPhone: App Store değerlendirme sayfası, Android: Google Play. Bilgisayarda düğmeler görünür. */
+(function(){
+  var O={cihan:['Cihan Devleti','6840445434','cihandevleti'],santiye:['Şantiye Holding','6837179395','santiyeholding'],servis:['Yetkili Servis','6846486047','hurdausta'],popit:['Pop It!','6837253142','popit'],survivor:['Survivor IDLE','6840057828','']};
+  var k=(location.search.match(/[?&]o=([a-z]+)/)||[])[1],ua=navigator.userAgent||'',and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),l=document.getElementById('l');
+  function ap(g){return 'https://apps.apple.com/app/id'+g[1]+'?action=write-review'} function gp(g){return 'https://play.google.com/store/apps/details?id=com.izeagames.'+g[2]}
+  function ekle(t,u){var a=document.createElement('a');a.textContent=t;a.href=u;l.appendChild(a)}
+  var g=Object.prototype.hasOwnProperty.call(O,k)?O[k]:null;
+  if(g){document.getElementById('h').textContent=g[0]+' oyununu puanla';if(!and)ekle('App Store',ap(g));if(g[2]&&!ios)ekle('Google Play',gp(g));var u=ios?ap(g):and&&g[2]?gp(g):'';if(u)location.replace(u)}
+  else for(var i in O)if(!and||O[i][2])ekle(O[i][0],and?gp(O[i]):ap(O[i]));
+})();
+</script></body></html>
