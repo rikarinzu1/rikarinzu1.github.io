@@ -55,6 +55,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="hediye">🎁 Hediye gönder</button>
       <button data-t="yaris">🏁 Yarış</button>
       <button data-t="kulce">🪙 Külçe</button>
+      <button data-t="borsa">🏢 Borsa</button>
       <button data-t="sikayet">⚠️ Şikayetler</button>
       <button data-t="sohbet">💬 Canlı sohbet</button>
       <button data-t="dm">✉️ Özel mesaj <i id="dmBadge" style="font-style:normal"></i></button>
@@ -114,6 +115,16 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <div class="card"><h2 id="yBas">Sıralama</h2><div class="mut">Şüpheli oyuncunun satırındaki "Çıkar" düğmesi onu sıralamadan ve ödülden çıkarır, geri alabilirsin. Yarış bitince külçe miktarlarını oyuncu oyuncu değiştirebilirsin.</div>
         <div id="yListe" style="margin-top:10px">Yükleniyor…</div>
         <div id="yOde" class="hidden" style="margin-top:12px"></div></div>
+    </section>
+
+    <section id="t-borsa" class="hidden">
+      <div class="card"><h2>🏢 Oyuncu borsası</h2><div class="mut">Sürüm 1.8.8 ile gelen yeni borsa. iPhone ve Android borsası ayrıdır, üstten dünya seç. Alım satımlar değiştirilemez, hepsi burada durur.</div>
+        <div id="bDurum" style="margin-top:10px;font-size:16px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="cfgG='ipo';document.querySelector('.tabs button[data-t=&quot;ayar&quot;]').click();cfgPick('ipo')">⚙️ Borsa ayarları</button><button class="btn gh" onclick="bYukle()">🔄 Yenile</button></div></div>
+      <div class="card"><h2>Borsadaki firmalar</h2><div id="bFirma" style="overflow:auto">Yükleniyor…</div></div>
+      <div class="card"><h2>Alım satım kaydı</h2><div class="mut">Son 300 işlem. Oyuncu kodu yazarsan yalnız onun işlemlerini ve toplam kârını gösterir.</div>
+        <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap"><input id="bCode" maxlength="6" placeholder="Oyuncu kodu (ör. AB3K9P)" style="text-transform:uppercase;max-width:260px" onkeydown="if(event.key==='Enter')bBul()"><button class="btn" onclick="bBul()">Bul</button><button class="btn gh" onclick="$('bCode').value='';bYukle()">Hepsi</button></div>
+        <div id="bOzet"></div><div id="bKayit" style="overflow:auto">Yükleniyor…</div></div>
     </section>
 
     <section id="t-kulce" class="hidden">
@@ -316,19 +327,19 @@ const FIELDS = [
   ['fabBreak','fab','⚠️ Fabrika arıza sıklığı','Fabrika arıza ihtimali çarpanı.',0,5,.1,1,'Her fabrika her gün %1 ihtimalle arızalanır ve tamir edilene kadar üretim durur (tamir: fiyatın %5\u2019i). Genel arıza ayarı da bunu çarpar.'],
   ['iflasMiss','banka','⚖️ İcra için gecikme sınırı','Kaç taksit gecikince banka icra başlatır.',1,12,1,3,'Toplam gecikmiş taksit sayısı bu sınıra ulaşınca banka; hisseleri, depodaki malzemeyi, iş makinelerini, fabrikaları ve boş arsaları el koyup satar, borcu kapatır. Borç yine kapanmazsa oyuncu iflas eder ve sıfırdan başlar (prestij puanları kalır). Her gecikmede oyuncuya uyarı çıkar.'],
   ['iflasNegDays','banka','📉 Eksi kasa süresi (gün)','Kasa kaç gün eksi kalırsa icra başlar. 10000 yazarsan icra fiilen kapanır.',5,10000,5,45,'Kredi olmasa bile kasa sürekli eksideyse (gider, maaş, fabrika gideri) bu kadar oyun günü sonra icra başlar. Böylece kimse sonsuz eksiye gidemez. Sürenin üçte birinde ve üçte ikisinde uyarı çıkar. 1 oyun günü yaklaşık 18 saniye. Dikkat: oyuncu oyunda yokken de işler; makine ve fabrikalar sessizce gidebilir. Kod düzeltmesi gelene kadar 10000 önerilir (0 yazma, 0 = 45 gün sayılır).']
-  ,['ipoScore','ipo','Halka arz: en düşük kredi notu','Başvuru şartı.',600,9999,1,1300,'Oyunda en yüksek not 1900. 9999 yaparsan yeni halka arz kapanır. Halka arz başvurusu için gereken en düşük kredi notu. Yükseltirsen borsaya daha az ve daha sağlam firma girer.'],
+  ,['ipoScore','ipo','Eski borsa · Halka arz: en düşük kredi notu','Başvuru şartı.',600,9999,1,1300,'Oyunda en yüksek not 1900. 9999 yaparsan yeni halka arz kapanır. Halka arz başvurusu için gereken en düşük kredi notu. Yükseltirsen borsaya daha az ve daha sağlam firma girer.'],
   ['ipoRep','ipo','Halka arz: en düşük itibar','Başvuru şartı (0–100).',0,100,1,70,'70 = yaklaşık 3,5 yıldız.'],
   ['ipoNw','ipo','Halka arz: en düşük net değer','Başvuru şartı.',5e8,5e10,5e8,4e9,'Varsayılan 4 Mr ₺.'],
-  ['ipoInc','ipo','Halka arz: haftalık kazanç','Son 7 oyun gününde net değer artışı. 0 = şart kapalı.',0,2e9,1e7,1.5e8,'Varsayılan 150 Mn ₺. Bu şart borsadaki firmalar için de her oyun haftası (~2 dk) kontrol ediliyor; 4 kez tutmazsa firma borsadan atılıyor. 1.8.1 ve sonrasında oyun kapalıyken geçen haftalar sayılmıyor ve ödenen temettü kazançtan düşülmüyor (eski sürümlerde oyuncu yokken atılabiliyordu). Herkes 1.8.1\'e geçene kadar 0 önerilir.'],
+  ['ipoInc','ipo','Eski borsa · Halka arz: haftalık kazanç','Son 7 oyun gününde net değer artışı. 0 = şart kapalı.',0,2e9,1e7,1.5e8,'Varsayılan 150 Mn ₺. Bu şart borsadaki firmalar için de her oyun haftası (~2 dk) kontrol ediliyor; 4 kez tutmazsa firma borsadan atılıyor. 1.8.1 ve sonrasında oyun kapalıyken geçen haftalar sayılmıyor ve ödenen temettü kazançtan düşülmüyor (eski sürümlerde oyuncu yokken atılabiliyordu). Herkes 1.8.1\'e geçene kadar 0 önerilir.'],
   ['ipoLvl','ipo','Halka arz: ofis seviyesi','0 Konteyner … 5 Holding Kulesi.',0,5,1,3,'Varsayılan 3 (Plaza düzeyi).'],
   ['ipoTem','ipo','Teminat oranı','Net değerin kilitlenen kısmı.',.02,.5,.01,.1,'Halka arzda net değerin bu kadarı kilitlenir (en az 400 Mn). Firma iflas ederse bu para hissedarlara dağıtılır, borsadan çıkınca iade edilir.'],
   ['ipoFee','ipo','Aracı kurum payı','Halka arz gelirinden kesilen pay.',0,.1,.005,.02,'Varsayılan %2.'],
-  ['ipoCom','ipo','Alım-satım komisyonu','Her işlemde kesilen pay.',0,.05,.001,.005,'Varsayılan %0,5.'],
-  ['ipoBand','ipo','Günlük fiyat bandı','Hisse bir günde en fazla bu kadar oynar.',0,.3,.01,.1,'Varsayılan ±%10. 0 = hisse fiyatları donar.'],
-  ['ipoCap','ipo','Pay sınırı','Bir oyuncunun bir firmada tutabileceği en fazla pay.',.01,.5,.01,.1,'Varsayılan %10 (100.000 lot).'],
-  ['ipoDiv','ipo','Temettü oranı','Haftalık kârın dağıtılan kısmı.',0,1,.05,.3,'Halka açık pay oranında dağıtılır.'],
-  ['ipoMinDays','ipo','Borsada en az kalma (gün)','Borsadan çıkmadan önce beklenen oyun günü.',10,365,5,90,'1 oyun günü yaklaşık 18 saniye.'],
-  ['ipoFast','ipo','Hızlı değerlendirme (test)','1 = başvurular pazartesiyi beklemeden hemen değerlendirilir.',0,1,1,0,'Sadece test için. Normalde 0 kalmalı.'],
+  ['ipoCom','ipo','Eski borsa · Alım-satım komisyonu','Her işlemde kesilen pay.',0,.05,.001,.005,'Varsayılan %0,5.'],
+  ['ipoBand','ipo','Eski borsa · Günlük fiyat bandı','Hisse bir günde en fazla bu kadar oynar.',0,.3,.01,.1,'Varsayılan ±%10. 0 = hisse fiyatları donar.'],
+  ['ipoCap','ipo','Eski borsa · Pay sınırı','Bir oyuncunun bir firmada tutabileceği en fazla pay.',.01,.5,.01,.1,'Varsayılan %10 (100.000 lot).'],
+  ['ipoDiv','ipo','Eski borsa · Temettü oranı','Haftalık kârın dağıtılan kısmı.',0,1,.05,.3,'Halka açık pay oranında dağıtılır.'],
+  ['ipoMinDays','ipo','Eski borsa · Borsada en az kalma (gün)','Borsadan çıkmadan önce beklenen oyun günü.',10,365,5,90,'1 oyun günü yaklaşık 18 saniye.'],
+  ['ipoFast','ipo','Eski borsa · Hızlı değerlendirme (test)','1 = başvurular pazartesiyi beklemeden hemen değerlendirilir.',0,1,1,0,'Sadece test için. Normalde 0 kalmalı.'],
   ['hzDay','firsat','⚖️ Hacizli arsa: günlük ilan sayısı','Bir günde en fazla kaç hacizli arsa ilanı çıkar.',0,10,1,3,'Hacizli arsalar piyasadan ucuz satılan kelepir arsalardır. Gün içine dağılarak çıkarlar, her zaman ilan olmaz. 0 yazarsan hacizli arsa hiç çıkmaz. Sayaç her gece yarısı (oyuncunun saatine göre) sıfırlanır. Sürüm 1.4 ve sonrasında çalışır.'],
   ['hzMin','firsat','⚖️ Hacizli arsa: en az indirim','İlanın piyasa fiyatından en az ne kadar ucuz olacağı.',.05,.8,.01,.3,'0,30 = en az %30 ucuz. Her ilanın indirimi en az ile en fazla arasında rastgele seçilir. En fazla değerinden büyük yazma.'],
   ['hzMax','firsat','⚖️ Hacizli arsa: en fazla indirim','İlanın piyasa fiyatından en fazla ne kadar ucuz olacağı.',.05,.9,.01,.45,'0,45 = en fazla %45 ucuz. Çok yükseltirsen oyuncular hacizli arsa alıp çok hızlı zenginleşir.'],
@@ -393,8 +404,16 @@ const FIELDS = [
   ["devirKar","dev","💰 Devir başına inşaat kârı (%)","Her devirde eklenen kalıcı kâr.",0,15,0.5,2,"Satış fiyatından gelir. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
   ["devirTavan","dev","🔝 En yüksek devir bonusu (%)","Hız ve kâr ayrı ayrı bunu geçemez.",0,50,1,15,"Varsayılan 15: 8. devirde dolar. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
   ["odulTav","eko","🎁 Ödül tavanı: servet (₺)","Reklam, görev, sandık ve birlik ödülleri bu servete kadar yüzdeyle büyür, sonrası yavaşlar.",1000000000000.0,1000000000000000.0,1000000000000.0,10000000000000.0,"Varsayılan 10 Tn. Bir sonraki sürümde (1.8.6 sonrası) çalışır."],
-  ["b9Dur","ipo","⛔ Oyuncu borsası kapalı","1 = kapalı, 0 = açık.",0,1,1,1,"Fiyat düzeltmesi yalnız 1.8.6 sonrasındaki sürümde var; o sürüm zorunlu olmadan 0 yapma. Sürüm 1.8.6 ve sonrasında çalışır."],
-  ["b9Iade","ipo","↩️ Hisse iadesi turu","Artırınca eldeki hisseler alış bedeliyle bir kez daha iade edilir.",0,20,1,1,"Varsayılan 1. Aynı oyuncuya aynı tur ikinci kez ödenmez. 0 = iade yok. Sürüm 1.8.6 ve sonrasında çalışır."],
+  ["b10On","ipo","🏢 Yeni oyuncu borsası","1 = açık, 0 = kapalı.",0,1,1,0,"Sürüm 1.8.8 ile çalışır. Açmadan önce: 1.8.8 iki mağazada yayında ve en düşük sürüm 1.88 olmalı, yeni Firebase kuralları iki projeye yapıştırılmış olmalı."],
+  ["b10Kat","ipo","🏢 En çok geri ödeme (kat)","Bir hisseden, temettü dahil, ödenenin en çok bu kadar katı alınır.",1,2,0.1,2,"2 = 100 ₺ koyan en çok 200 ₺ alır. Sunucu sınırı 2."],
+  ["b10Bant","ipo","🏢 Günlük fiyat oynaması (%)","Gerçek bir günde fiyat en çok bu kadar artar ya da düşer.",0,5,0.5,5,"0 = fiyatlar donar. Sunucu sınırı %5."],
+  ["b10Pay","ipo","🏢 Yatırım sınırı (servetin %'si)","Oyuncunun borsadaki toplam parası servetinin en çok bu kadarı olur.",0,20,1,20,"0 = yeni alım kapanır, satış açık kalır. Sunucu sınırı %20."],
+  ["b10Firma","ipo","🏢 Bir firmada en çok pay (%)","Bir oyuncu bir firmanın en çok bu kadarını alabilir.",1,10,1,10,"%10 = 100.000 lot. Sunucu sınırı %10."],
+  ["b10Kom","ipo","🏢 Alım satım komisyonu (%)","Alırken ve satarken kesilir.",0,2,0.1,0.5,"Sunucu sınırı %2."],
+  ["b10Tem","ipo","🏢 Haftalık temettü (%)","Gidişatı iyi olan firma haftada bir, fiyatının en çok bu kadarını dağıtır.",0,5,0.5,2,"Para firmanın kasasından çıkar, hissede birikir, satınca ödenir."],
+  ["b10Skor","ipo","🏢 Halka arz: en düşük kredi notu","Yeni borsada başvuru şartı.",600,1900,50,1400,"Oyundaki en yüksek not 1900. Diğer şartlar: itibar, net değer, ofis seviyesi (aşağıdaki ortak ayarlar)."],
+  ["b10Kal","ipo","🏢 Borsada en az kalma (gerçek gün)","Firma bu süre dolmadan borsadan çıkamaz.",0,30,1,7,""],
+  ["b9Iade","ipo","Eski borsa · ↩️ hisse iadesi turu","Artırınca eldeki hisseler alış bedeliyle bir kez daha iade edilir.",0,20,1,1,"Varsayılan 1. Aynı oyuncuya aynı tur ikinci kez ödenmez. 0 = iade yok. Sürüm 1.8.6 ve sonrasında çalışır."],
   ['mevOn','etk','🚄 Mega İnşaat Etkinliği açık','1 = Mega Terminal etkinliği oyunda görünür, 0 = gizli.',0,1,1,1,'Etkinlik 15 Aralık 2026\'da başlar. Kapatırsan afiş ve pencere kalkar, oyuncuların ilerlemesi silinmez; tekrar açınca kaldıkları yerden devam ederler. Sürüm 1.6.7 ve sonrasında çalışır.'],
   ['mevDays','etk','📅 Etkinlik süresi (gün)','15 Aralık 2026\'dan itibaren kaç gerçek gün sürsün.',14,240,1,62,'Varsayılan 62 gün (15 Şubat 2027\'ye kadar). Uzatmak için büyüt; oyunculara kalan süre bu değere göre gösterilir. Kısaltırsan etkinlik o gün biter, yapım süresi işleyen aşamalar yine tamamlanır.'],
   ['mevCost','etk','💰 Katkı payı çarpanı','Her aşamada istenen paranın çarpanı.',.2,3,.05,1,'Katkı payı = küçük taban (1 Mn → 50 Mn, toplam 159 Mn) ya da net değerin %0,5–2,8\'i (toplam ~%15), hangisi büyükse. Yaklaşık 200 Mn altı servette taban ödenir; üstünde herkes servetinin aynı oranını öder, böylece zengin de küçük de orantılı zorlanır. Bu para oyundan çıkar. Çarpan hem tabanı hem oranı birlikte değiştirir.'],
@@ -431,7 +450,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
   chStop(); dmStop(); if (b.dataset.t==='sohbet') chStart(); if (b.dataset.t==='dm') dmStart();
-  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen(); if (b.dataset.t==='yaris') yAcil();
+  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen(); if (b.dataset.t==='yaris') yAcil(); if (b.dataset.t==='borsa') bYukle();
 });
 async function loadCfg(){
   try { const s = await FB.getDoc(FB.doc(db, 'config', 'live')); cur = s.exists() ? s.data() : {}; } catch(e){ cur = {}; toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
@@ -754,6 +773,30 @@ async function mCancel(){
   catch(e){ toast('İptal edilemedi: ' + (e.code||e.message)); }
 }
 function mGo(code){ document.querySelector('.tabs button[data-t=mudahale]').click(); $('mCode').value = code; mFind(); }
+
+/* ---- 1.8.8: Yeni oyuncu borsası (yalnız okur) ---- */
+const bAd = {};   /* uid → firma adı (kod) */
+async function bIsim(u){ if (bAd[WORLD + u]) return bAd[WORLD + u]; let a = u.slice(0, 8); try { const p = await FB.getDoc(FB.doc(wdb(), 'players', u)); if (p.exists()) a = (p.data().name || 'Firma') + ' (' + p.data().code + ')'; } catch(e){} return bAd[WORLD + u] = a; }
+const bMs = t => t && t.toMillis ? t.toMillis() : +t || 0, bSay = x => (+x || 0).toLocaleString('tr-TR', {maximumFractionDigits:2});
+async function bYukle(uid){
+  const w = WORLD; $('bDurum').textContent = cur && +cur.b10On > 0 ? '🟢 Borsa açık' : '⛔ Borsa kapalı'; if (!uid) $('bOzet').innerHTML = '';
+  try {
+    const q = await FB.getDocs(FB.query(FB.collection(wdb(), 'brs'), FB.limit(200))); if (w !== WORLD) return;
+    const L = q.docs.map(d => Object.assign({_id:d.id}, d.data())).filter(x => x.on).sort((a, b) => b.px*b.tl - a.px*a.tl);
+    for (const x of L) await bIsim(x._id); if (w !== WORLD) return;
+    $('bFirma').innerHTML = L.length ? '<table><tr><th>Firma</th><th>Lot fiyatı</th><th>Açılıştan beri</th><th>Satılan / toplam lot</th><th>Son güncelleme</th></tr>' + L.map(x => '<tr><td>' + esc(bAd[w + x._id]) + (x.w ? ' <span class="pill">' + x.w + '/4 hafta şart dışı</span>' : '') + '</td><td>' + bSay(x.px) + ' ₺</td><td>%' + bSay((x.px/x.px0 - 1)*100) + '</td><td>' + bSay(x.sold) + ' / ' + bSay(x.tl) + '</td><td>' + new Date(bMs(x.t)).toLocaleString('tr-TR') + '</td></tr>').join('') + '</table>' : '<span class="mut">Borsada firma yok.</span>';
+  } catch(e){ $('bFirma').textContent = 'Okunamadı: ' + (e.code || e.message) + (/permission/.test(e.code || '') ? ' (yeni Firebase kuralları bu projeye yapıştırılmamış)' : ''); }
+  try {
+    const c = FB.collection(wdb(), 'brt'), q = await FB.getDocs(uid ? FB.query(c, FB.where('u', '==', uid), FB.limit(500)) : FB.query(c, FB.orderBy('t', 'desc'), FB.limit(300))); if (w !== WORLD) return;
+    const L = q.docs.map(d => d.data()).sort((a, b) => bMs(b.t) - bMs(a.t)); for (const x of L){ await bIsim(x.u); } if (w !== WORLD) return;
+    if (uid){ const S = L.filter(x => x.k === 'sat'), kar = S.reduce((a, x) => a + x.g - x.c, 0), koy = L.filter(x => x.k === 'al').reduce((a, x) => a + x.g, 0); $('bOzet').innerHTML = '<div style="margin-bottom:10px"><b>' + esc(bAd[w + uid]) + '</b> · toplam alım ' + fmt(Math.round(koy)) + ' · satışlardan kâr <b>' + (kar >= 0 ? '+' : '') + fmt(Math.round(kar)) + '</b></div>'; }
+    $('bKayit').innerHTML = L.length ? '<table><tr><th>Tarih</th><th>Oyuncu</th><th>İşlem</th><th>Firma</th><th>Lot</th><th>Fiyat</th><th>Para</th><th>Kâr</th></tr>' + L.map(x => { const k = x.k === 'sat' ? x.g - x.c : null; return '<tr><td>' + new Date(bMs(x.t)).toLocaleString('tr-TR') + '</td><td>' + esc(bAd[w + x.u]) + '</td><td>' + (x.k === 'al' ? 'Aldı' : x.g ? 'Sattı' : 'Kapandı') + '</td><td>' + esc(x.fn) + '</td><td>' + bSay(x.l) + '</td><td>' + bSay(x.px) + ' ₺</td><td>' + fmt(Math.round(x.g)) + '</td><td>' + (k == null ? '' : (k >= 0 ? '+' : '') + fmt(Math.round(k))) + '</td></tr>'; }).join('') + '</table>' : '<span class="mut">Kayıt yok.</span>';
+  } catch(e){ $('bKayit').textContent = 'Okunamadı: ' + (e.code || e.message); }
+}
+async function bBul(){
+  const k = $('bCode').value.trim().toUpperCase(); if (k.length !== 6) return toast('Kod 6 karakter olmalı.');
+  try { const c = await FB.getDoc(FB.doc(wdb(), 'codes', k)); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.'); await bYukle(c.data().uid); } catch(e){ toast('Okunamadı: ' + (e.code || e.message)); }
+}
 
 /* ---- 1.6.7: Oyuncu moderatörler ---- */
 const BAN_UNTIL = 4102444800000; // 2100 yılı: kalıcı
