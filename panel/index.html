@@ -59,6 +59,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="sikayet">⚠️ Şikayetler</button>
       <button data-t="sohbet">💬 Canlı sohbet</button>
       <button data-t="dm">✉️ Özel mesaj <i id="dmBadge" style="font-style:normal"></i></button>
+      <button data-t="asistan">🤖 Asistan <i id="asBadge" style="font-style:normal"></i></button>
       <button data-t="oyuncu">👥 Oyuncular</button>
       <button data-t="mudahale">🛠️ Hesap müdahalesi</button>
       <button data-t="veri">🧩 Oyun verileri <i id="vBadge" style="font-style:normal"></i></button>
@@ -204,6 +205,30 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
         </div>
       </div>
       <div class="card" style="margin-top:12px"><h2>🙈 Sıralamada gizlenenler</h2><div class="mut">Bu oyuncular dünya sıralaması, lig ve Bitirme listelerinde görünmez. Kendileri kendilerini görmeye devam eder. 1.6 ve sonrası sürümlerde çalışır.</div><div id="hideList" style="margin-top:8px"></div></div>
+    </section>
+    <section id="t-asistan" class="hidden">
+      <div class="card"><h2>🤖 IZEA Asistan</h2><div class="mut">Oyuncuların sorularını oyunun içinde kendisi cevaplar. İstek, hata ve şikâyetlerde "not aldık" der ve aşağıdaki LOG'a yazar. Para, külçe, hediye ve yasak işlemi yapamaz.</div>
+        <div id="asDurum" class="mut" style="margin-top:10px">Yükleniyor…</div>
+        <div style="display:grid;gap:10px;margin-top:14px">
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="as_on" style="width:auto"><b>Asistan açık</b></label>
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="as_genel" style="width:auto">Genel sohbette soruları cevaplasın</label>
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="as_dm" style="width:auto">Kendisine gelen özel mesajları cevaplasın</label>
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="as_adm" style="width:auto">ADMIN'e gelen özel mesajları da cevaplasın (sen yazdıysan 30 dakika karışmaz)</label>
+          <div><b>Aylık harcama sınırı ($)</b><div class="mut">iPhone ve Android'e yarı yarıya bölünür. Dolunca ay sonuna kadar yalnız not alır.</div><input type="number" id="as_lim" min="0" max="1000" step="1" style="max-width:140px;margin-top:6px"></div>
+          <div><b>Ek bilgi</b><div class="mut">Asistanın bilmesini istediğin güncel şeyler: etkinlik saati, ödül, bilinen hata. Oyuncuya söylenebilecek şeyleri yaz.</div><textarea id="as_bilgi" rows="6" maxlength="6000" style="margin-top:6px"></textarea></div>
+          <div><button class="btn" onclick="asSave()">💾 Kaydet</button> <span class="mut">Kaydet iki dünya için de geçerlidir, 1 dakikada etkili olur.</span></div>
+        </div>
+      </div>
+      <div class="card"><h2>📒 LOG</h2><div class="mut">Üstteki iPhone/Android düğmesiyle dünya değiştir. Kayıtlar 90 gün saklanır.</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="asF0" onclick="asLog(0)">Bekleyen talepler</button><button class="btn gh sm" id="asF1" onclick="asLog(1)">Bütün cevaplar</button></div>
+        <div id="asList" style="margin-top:10px;overflow-x:auto">Yükleniyor…</div>
+      </div>
+      <div class="card"><h2>🧪 Dene</h2><div class="mut">Oyuncu gibi yaz, ne cevap vereceğini gör. Oyuna bir şey gitmez.</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><input id="asQ" maxlength="200" placeholder="ör. Param silindi ne yapacağım?" onkeydown="if(event.key==='Enter')asDene()"><button class="btn" onclick="asDene()">Sor</button></div><div id="asA" style="margin-top:10px"></div>
+      </div>
+      <div class="card"><h2>🔑 Claude anahtarı</h2><div class="mut">Anahtarı yalnız sunucu okur; kaydedince burada bir daha görünmez. iPhone ve Android dünyasında birer kez gir.</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><input id="asK" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn" onclick="asKey()">Kaydet</button></div>
+      </div>
     </section>
     <section id="t-mod" class="hidden">
       <div class="card"><h2>🛡️ Moderatörler</h2><div class="mut">Seçtiğin oyuncular Genel sohbette mesaj silebilir, 10 dk – 1 saat susturabilir ve kalıcı yasak önerebilir. Kalıcı yasak kararını yalnızca sen verirsin. Moderatörler birbirine ve ADMIN'e dokunamaz. Üstteki iPhone/Android düğmesiyle hangi dünyanın moderatörlerini yönettiğini seç. Oyunda 1.6.7 ve sonrasında çalışır.</div>
@@ -450,7 +475,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
   chStop(); dmStop(); if (b.dataset.t==='sohbet') chStart(); if (b.dataset.t==='dm') dmStart();
-  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen(); if (b.dataset.t==='yaris') yAcil(); if (b.dataset.t==='borsa') bYukle();
+  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen(); if (b.dataset.t==='yaris') yAcil(); if (b.dataset.t==='borsa') bYukle(); if (b.dataset.t==='asistan') asOpen();
 });
 async function loadCfg(){
   try { const s = await FB.getDoc(FB.doc(db, 'config', 'live')); cur = s.exists() ? s.data() : {}; } catch(e){ cur = {}; toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
@@ -946,7 +971,7 @@ async function dmOpen(uid, name){
 }
 function dmPaint(bottom){
   const me = dmMe(), box = $('dmList');
-  box.innerHTML = DM.msgs.map(m => '<div style="display:flex;justify-content:' + (m.u===me ? 'flex-end' : 'flex-start') + ';margin:4px 0"><div style="max-width:75%;padding:7px 10px;border-radius:12px;background:' + (m.u===me ? '#ff6b1a33' : 'var(--line)') + '"><div style="word-wrap:break-word">' + esc(m.x) + '</div><div class="mut" style="font-size:11px;text-align:right">' + new Date(m.t||0).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) + '</div></div></div>').join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
+  box.innerHTML = DM.msgs.map(m => '<div style="display:flex;justify-content:' + (m.u===me ? 'flex-end' : 'flex-start') + ';margin:4px 0"><div style="max-width:75%;padding:7px 10px;border-radius:12px;background:' + (m.u===me ? '#ff6b1a33' : 'var(--line)') + '">' + (m.u===AS_UID ? '<div class="mut" style="font-size:11px">🤖 Asistan</div>' : '') + '<div style="word-wrap:break-word">' + esc(m.x) + '</div><div class="mut" style="font-size:11px;text-align:right">' + new Date(m.t||0).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) + '</div></div></div>').join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
   if (bottom) box.scrollTop = box.scrollHeight;
 }
 async function dmTick(){
@@ -980,6 +1005,54 @@ async function dmSend(){
   inp.disabled = false; inp.focus();
 }
 setInterval(() => { if (DM.timer || !dmMe() || !document.querySelector('#app:not(.hidden)')) return; if (DM.w !== WORLD) DM = {w:WORLD, room:null, msgs:[], last:0, timer:null, busy:false}; dmTick(); }, 30000);
+
+/* ---- 🤖 Asistan: ayar config/asistan (iki dünya ortak), LOG ve anahtar sunucudaki asistanPanel üstünden ---- */
+const AS_UID = 'izeaasistan', AS_VARS = {on:0, genel:1, dm:1, adm:1, lim:90, bilgi:''};
+let asHep = 0;
+async function asCall(d){
+  const u = (WORLD === 'and' ? authA : auth).currentUser; if (!u) throw new Error('Önce bu dünyaya giriş yap');
+  let r; try { r = await fetch('https://us-central1-' + (WORLD === 'and' ? CFG_A : CFG).projectId + '.cloudfunctions.net/asistanPanel', {method:'POST', headers:{'content-type':'application/json', authorization:'Bearer ' + await u.getIdToken()}, body:JSON.stringify({data:d})}); }
+  catch(e){ throw new Error('Asistanın sunucu parçası bu dünyada henüz kurulu değil.'); }
+  if (r.status === 404) throw new Error('Asistanın sunucu parçası bu dünyada henüz kurulu değil.');
+  const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error((j.error && j.error.message) || 'Sunucu hatası ' + r.status);
+  return j.result;
+}
+async function asOpen(){
+  try { const s = await FB.getDoc(FB.doc(db, 'config', 'asistan')); let c = {}; try { c = JSON.parse((s.exists() && s.data().j) || '{}'); } catch(e){}
+    c = Object.assign({}, AS_VARS, c); for (const k of ['on','genel','dm','adm']) $('as_' + k).checked = !!c[k]; $('as_lim').value = c.lim; $('as_bilgi').value = c.bilgi;
+  } catch(e){ toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
+  asLog(asHep); asStat();
+}
+async function asStat(){
+  const w = WORLD, ad = w === 'and' ? '🤖 Android' : '🍎 iPhone';
+  try { const d = await asCall({is:'durum'}); if (w !== WORLD) return;
+    $('asDurum').innerHTML = ad + ' · ' + (d.anahtar ? '✅ Anahtar girildi' : '🔑 Anahtar bekleniyor') + ' · Bu ay ' + d.usd.toFixed(2) + ' $ · ' + d.acik + ' bekleyen talep';
+    $('asBadge').textContent = d.acik || ''; $('asBadge').style.cssText = d.acik ? 'font-style:normal;background:var(--or);color:#fff;border-radius:999px;padding:0 6px;margin-left:4px;font-size:11px' : '';
+  } catch(e){ if (w === WORLD) $('asDurum').textContent = ad + ' · ⏳ ' + e.message; }
+}
+async function asSave(){
+  const c = {lim:Math.max(0, Math.min(1000, +$('as_lim').value || 0)), bilgi:$('as_bilgi').value.trim()}; for (const k of ['on','genel','dm','adm']) c[k] = $('as_' + k).checked ? 1 : 0;
+  try { await FB.setDoc(FB.doc(db, 'config', 'asistan'), {j:JSON.stringify(c), updated:Date.now()}); toast('✅ Asistan ayarları kaydedildi'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); }
+}
+async function asLog(h){
+  asHep = h; $('asF0').className = 'btn sm' + (h ? ' gh' : ''); $('asF1').className = 'btn sm' + (h ? '' : ' gh'); const w = WORLD; $('asList').textContent = 'Yükleniyor…';
+  const T = {istek:'💡 İstek', hata:'🐞 Hata', sikayet:'⚠️ Şikâyet', odeme:'💳 Ödeme', kayip:'💾 Kayıp', soru:'❓ Soru', acil:'🚨 ACİL', diger:'📝 Diğer'}, Y = {genel:'Genel', dm:'Asistan DM', adm:'ADMIN DM'};
+  try { const r = (await asCall({is:'log', hep:h})).satir; if (w !== WORLD || h !== asHep) return;
+    r.sort((a, b) => (b.tur === 'acil' && !b.ok) - (a.tur === 'acil' && !a.ok) || b.t - a.t);
+    $('asList').innerHTML = r.length ? '<table><tr><th>Tarih</th><th>Tür</th><th>Oyuncu</th><th>Ne yazdı / ne cevap verildi</th><th></th></tr>' + r.map(m => '<tr><td style="white-space:nowrap">' + new Date(m.t).toLocaleString('tr-TR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) + '<div class="mut">' + (Y[m.yer]||'') + '</div></td><td style="white-space:nowrap">' + (m.k === 'not' ? T[m.tur] || T.diger : '💬 Cevap') + '</td><td><b>' + esc(m.n) + '</b><div class="mut">' + esc(m.code) + '</div></td><td>' + (m.k === 'not' && m.ozet ? '<b>' + esc(m.ozet) + '</b>' : '') + '<div>“' + esc(m.x) + '”</div><div class="mut">🤖 ' + esc(m.c) + '</div></td><td style="white-space:nowrap"><button class="btn gh sm" data-u="' + esc(m.uid) + '" data-n="' + esc(m.n) + '" onclick="dmOpen(this.dataset.u,this.dataset.n)">✉️ Yaz</button> ' + (m.k === 'not' ? '<button class="btn sm' + (m.ok ? ' gh' : '') + '" onclick="asOk(\'' + esc(m.id) + '\',' + (m.ok ? 0 : 1) + ')">' + (m.ok ? '↩️ Geri aç' : '✅ Tamam') + '</button>' : '') + '</td></tr>').join('') + '</table>' : '<div class="mut">' + (h ? 'Henüz kayıt yok.' : 'Bekleyen talep yok.') + '</div>';
+  } catch(e){ if (w === WORLD) $('asList').textContent = e.message; }
+}
+async function asOk(id, ok){ try { await asCall({is:'tamam', id, ok:!!ok}); asLog(asHep); asStat(); } catch(e){ toast(e.message); } }
+async function asKey(){
+  const k = $('asK').value.trim(); if (!k) return toast('Anahtarı yapıştır');
+  try { const r = await asCall({is:'anahtar', k}); if (!r.ok) return toast(r.neden); $('asK').value = ''; toast('✅ Anahtar kaydedildi'); asStat(); } catch(e){ toast(e.message); }
+}
+async function asDene(){
+  const x = $('asQ').value.trim(); if (!x) return; $('asA').textContent = 'Düşünüyor…';
+  try { const r = await asCall({is:'dene', x}), H = {anahtar:'Önce Claude anahtarını gir.', limit:'Aylık harcama sınırı dolmuş.', api:'Claude cevap vermedi (' + r.status + '). Kredi bitmiş olabilir.', bicim:'Cevap okunamadı, tekrar dene.'};
+    $('asA').innerHTML = r.hata ? esc(H[r.hata] || r.hata) : r.karar === 'gec' ? '<span class="mut">Bu mesaja cevap vermezdi.</span>' : '🤖 ' + esc(r.metin) + (r.karar === 'not' ? '<div class="mut" style="margin-top:4px">📒 LOG: ' + esc(r.ozet) + '</div>' : ''); asStat();
+  } catch(e){ $('asA').textContent = e.message; }
+}
 
 /* ===== 🧩 Oyun verileri (config/live → dat40) ===== */
 let VD = null, VOV = {}, VT = '', VQ = '', VP = 0, VCH = false, VDIRTY = false;
