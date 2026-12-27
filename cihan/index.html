@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cihan Devleti – Türkiye'den dünyaya strateji</title>
-<meta name="description" content="Türkiye'yi sen yönet, dünyayı Birliğin altında topla! Cihan Devleti App Store'da ücretsiz.">
+<meta name="description" content="Türkiye'yi sen yönet, dünyayı Birliğin altında topla! Cihan Devleti iPhone ve Android'de ücretsiz.">
 <meta property="og:title" content="Cihan Devleti – Türkiye'yi sen yönet!">
-<meta property="og:description" content="Ekonomini büyüt, ordunu kur, dünyayı Birliğin altında topla. App Store'da ücretsiz.">
+<meta property="og:description" content="Ekonomini büyüt, ordunu kur, dünyayı Birliğin altında topla. iPhone ve Android'de ücretsiz.">
 <meta property="og:image" content="https://izeagames.com/cihan-poster.jpg">
 <meta name="apple-itunes-app" content="app-id=6840445434">
 <link rel="icon" href="/cihan/icon.png">
@@ -20,7 +20,8 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1f4
 h1{font-size:26px;line-height:1.15;margin:0 0 16px}h1 span{color:#ffd166}
 video{width:100%;max-width:min(220px,30vh);border-radius:18px;border:3px solid #e9b949;box-shadow:0 14px 40px rgba(0,0,0,.5);background:#000;display:block;margin:0 auto 20px}
 .btn{display:block;width:100%;background:linear-gradient(180deg,#ffe08a,#f0b429);color:#1b1300;font-weight:800;font-size:20px;padding:17px 20px;border-radius:16px;text-decoration:none;box-shadow:0 5px 0 #b07c10}
-.free{margin-top:10px;font-size:14px;opacity:.75}
+.btn+.btn{margin-top:15px}.dim{opacity:.55}
+.free{margin-top:16px;font-size:14px;opacity:.75}
 ul{list-style:none;padding:0;margin:22px 0 0;text-align:left;font-size:16px;line-height:1.45}
 li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-bottom:8px}
 .ig{display:none;margin:14px 0 0;background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.5);border-radius:12px;padding:12px;font-size:14px;line-height:1.4}
@@ -32,8 +33,9 @@ li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-
   <div class="head"><img src="/cihan/icon.png" alt=""><div><b>Cihan Devleti</b><i>Türkiye'den dünyaya strateji</i></div></div>
   <h1>Türkiye'yi sen yönet,<br><span>dünyayı Birliğin altında topla!</span></h1>
   <video src="/cihan-tanitim.mp4" poster="/cihan-tanitim-poster.jpg" autoplay muted loop playsinline></video>
-  <a class="btn" id="go" href="https://apps.apple.com/tr/app/id6840445434">App Store'dan Ücretsiz İndir</a>
-  <div class="free">App Store'a yönlendiriliyorsun…</div>
+  <a class="btn" id="go" href="https://apps.apple.com/tr/app/id6840445434">iPhone · App Store</a>
+  <a class="btn" id="gp" href="https://play.google.com/store/apps/details?id=com.izeagames.cihandevleti">Android · Google Play</a>
+  <div class="free" id="yon">Ücretsiz indir: telefonunu seç</div>
   <div class="ig" id="ig">Buton açılmazsa sağ üstteki <b>⋯</b> menüsünden <b>“Tarayıcıda aç”</b> seç.</div>
   <ul>
     <li>📈 14 sektörle ekonomini büyüt, ihracat yap, maden ara</li>
@@ -44,18 +46,18 @@ li{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;margin-
 </div>
 <script>
 (function(){
-  var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),
+  // Telefon tanınırsa onun mağazası öne çıkar ve 1 sn sonra kendiliğinden açılır; bilgisayarda oyuncu seçer.
+  var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), android=/Android/i.test(ua),
       inApp=/Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|Line\//i.test(ua),
-      web='https://apps.apple.com/tr/app/id6840445434', store='itms-apps://apps.apple.com/tr/app/id6840445434';
-  var b=document.getElementById('go');
+      b=document.getElementById('go'), g=document.getElementById('gp'), yon=document.getElementById('yon');
   if(inApp) document.getElementById('ig').style.display='block';
-  function open(){
-    if(!ios){ location.href=web; return; }   // masaüstü/Android: App Store web sayfası
-    var t=Date.now(); location.href=store;   // iPhone/iPad: App Store uygulamasını doğrudan aç
-    setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1200);
-  }
-  b.addEventListener('click',function(e){ e.preventDefault(); open(); });
-  setTimeout(open,1000);                     // 1 sn sonra kendiliğinden App Store'a yönlendir
+  function open(store,web){ var t=Date.now(); location.href=store; setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=web; },1200); }
+  function openIos(){ open('itms-apps://apps.apple.com/tr/app/id6840445434', b.href); }
+  function openAndroid(){ open('market://details?id=com.izeagames.cihandevleti', g.href); }
+  b.addEventListener('click',function(e){ if(ios){ e.preventDefault(); openIos(); } });
+  g.addEventListener('click',function(e){ if(android){ e.preventDefault(); openAndroid(); } });
+  if(ios){ g.className+=' dim'; yon.textContent='App Store açılıyor…'; setTimeout(openIos,1000); }
+  else if(android){ b.className+=' dim'; b.parentNode.insertBefore(g,b); yon.textContent='Google Play açılıyor…'; setTimeout(openAndroid,1000); }
 })();
 </script>
 </body>
