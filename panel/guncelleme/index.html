@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Güncelleme Paneli · IZEA Games</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+body{background:#0d1621;color:#eef4f8;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#0a1119;border-bottom:2px solid #ffc933;position:sticky;top:0;z-index:2}header h1{font-size:18px;flex:1}header small{color:#9fb1bf;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+.card{background:#152331;border:1px solid #ffffff1c;border-radius:14px;padding:16px;margin-bottom:14px}.card h2{font-size:19px;color:#ffc933;margin-bottom:6px}
+p,small{font-size:14px;color:#b7c5d0;line-height:1.45}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:#2b3d4d;color:#fff;font-size:15px}.gold{background:#ffc933;color:#14202a}.kirmizi{background:#a8392f}button:disabled{opacity:.45}
+.hidden{display:none!important}
+.durum{background:#0a1119;border-radius:10px;padding:12px;margin:10px 0;font-size:15px;line-height:1.5}.durum b{color:#fff}.durum .d{color:#7fd6ff}
+.pk{border-top:1px solid #ffffff14;padding:13px 0}.pk .ust{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.pk .ust b{font-size:16px}
+.et{font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;letter-spacing:.3px}.et.y{background:#1fa07c;color:#fff}.et.t{background:#7fd6ff;color:#0d1621}
+.pk .dg{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.pk .dg button{padding:9px 13px;font-size:14px}
+.kod{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.kod span{background:#0a1119;border:1px solid #ffffff2a;border-radius:8px;padding:6px 8px 6px 10px;font:700 14px ui-monospace,Menlo,monospace;letter-spacing:1px;display:flex;align-items:center;gap:6px}.kod span button{padding:0 6px;background:none;color:#ff8f85;font-size:16px}
+.ekle{display:flex;gap:8px}.ekle input{flex:1;min-width:0;background:#0a1119;color:#fff;border:1px solid #ffffff3a;border-radius:9px;padding:10px;font:700 16px ui-monospace,Menlo,monospace;letter-spacing:2px;text-transform:uppercase}
+h3{font-size:14px;color:#9fb1bf;font-weight:700;margin:14px 0 2px;text-transform:uppercase;letter-spacing:.5px}
+.not{border-left:4px solid #ffc933;background:#1b2b3a;padding:10px 13px;border-radius:6px;margin-top:10px;font-size:14px;color:#eef4f8}.not.kotu{border-color:#ff6b5e}
+#perde{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}#perde .card{max-width:440px;width:100%;margin:0}#perde .dg{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+</style></head><body>
+<header><h1>Güncelleme Paneli</h1><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
+<main>
+<div class="card" id="login"><h2>Yönetici girişi</h2><p>Yalnızca destek@izeagames.com hesabıyla girilir.</p><br><button class="gold" id="inBtn">Google ile giriş yap</button></div>
+<div id="app" class="hidden">
+ <div class="card"><h2>Nasıl çalışır</h2><p>Buradan yayınladığın paket oyunculara mağaza beklemeden gider. Telefon paketi arkada indirir, oyun bir sonraki açılışta ya da 5 dakikadan uzun arka planda kaldıktan sonra yeni haliyle açılır. Paket telefonda düzgün başlamazsa o telefon kendiliğinden mağazadaki oyuna döner.</p>
+ <p style="margin-top:8px">Paketleri Claude hazırlayıp siteye koyar, burada görünür. Önce kendi telefonunda dene, sonra herkese yayınla. Cihaz kodun oyunda Ayarlar'da yazar.</p></div>
+ <div id="oyunlar"></div>
+</div>
+</main>
+<div id="perde" class="hidden"><div class="card"><h2 id="pB"></h2><p id="pM"></p><div class="dg"><button id="pH">Vazgeç</button><button class="gold" id="pE">Evet</button></div></div></div>
+<script src="../fb.js"></script>
+<script>
+(async () => {
+const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
+const ALLOWED = ['destek@izeagames.com'], OYUNLAR = [['santiye', 'Şantiye Holding'], ['cihan', 'Cihan Devleti'], ['servis', 'Yetkili Servis']];
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let db, ayar = {}, liste = {}, mesaj = {};
+// Firebase ayarı Şantiye panelinden okunur (paket işaretleri santiye-holding projesinde, config/guncelleme belgesinde durur)
+const t = await (await fetch('../index.html', { cache: 'no-store' })).text(), m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/), fb = {};
+if (m) for (const x of m[1].matchAll(/(\w+)\s*:\s*'([^']*)'/g)) fb[x[1]] = x[2];
+if (!fb.apiKey) { $('#login p').textContent = 'Firebase yapılandırması okunamadı. Sayfayı yenile.'; return; }
+const app = initializeApp(fb, 'guncelleme-panel'), auth = getAuth(app); db = getFirestore(app);
+const BELGE = () => doc(db, 'config', 'guncelleme');
+
+const sor = (baslik, metin, evet, kirmizi) => new Promise(ok => {
+  $('#pB').textContent = baslik; $('#pM').textContent = metin; $('#pE').textContent = evet; $('#pE').className = kirmizi ? 'kirmizi' : 'gold'; $('#perde').classList.remove('hidden');
+  const kapat = v => { $('#perde').classList.add('hidden'); ok(v); }; $('#pE').onclick = () => kapat(true); $('#pH').onclick = () => kapat(false);
+});
+const tarih = s => { try { return new Date(s).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+const kurulum = e => {
+  const a = n => n > 1e8 ? null : n, i = a(e.yi), d = a(e.ya), p = [];
+  p.push(i == null ? 'iPhone almaz (mağaza sürümü gerekir)' : 'iPhone: yapı ' + i + ' ve sonrası'); p.push(d == null ? 'Android almaz (mağaza sürümü gerekir)' : 'Android: kod ' + d + ' ve sonrası'); return p.join(' · ');
+};
+// Paket sitede duruyor mu ve listedeki özetle aynı mı (yayınlamadan önce her seferinde bakılır)
+async function dogrula(oyun, e) {
+  let r; try { r = await fetch('/guncelleme/' + oyun + '/s' + e.s + '.json', { cache: 'no-store' }); } catch (x) { throw new Error('Pakete ulaşılamadı. İnterneti kontrol et.'); }
+  if (!r.ok) throw new Error('Paket siteye henüz ulaşmamış. Birkaç dakika sonra yeniden dene.');
+  const t = await r.text(), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (h !== e.o) throw new Error('Sitedeki paket listedekiyle aynı değil. Birkaç dakika sonra yeniden dene; düzelmezse Claude\'a söyle.');
+  const q = JSON.parse(t); if (q.oyun !== oyun || q.surum !== e.s || typeof q.html !== 'string') throw new Error('Paket bozuk görünüyor. Claude\'a söyle.');
+}
+async function kaydet(oyun, yeni, tamam) {
+  try { await setDoc(BELGE(), { [oyun]: JSON.stringify(yeni), updatedAt: Date.now() }, { merge: true }); ayar[oyun] = yeni; mesaj[oyun] = [tamam, 0]; }
+  catch (e) { mesaj[oyun] = ['Kaydedilemedi: ' + (e.code || e.message), 1]; }
+  ciz();
+}
+const kopya = oyun => JSON.parse(JSON.stringify(ayar[oyun] || { s: 0, o: '', yi: 0, ya: 0, k: [] }));
+async function is(oyun, ne, s) {
+  const a = kopya(oyun), e = (liste[oyun] || []).find(x => x.s === +s); if (!Array.isArray(a.k)) a.k = [];
+  const mes = (x, kotu) => { mesaj[oyun] = [x, kotu ? 1 : 0]; ciz(); };
+  try {
+    if (ne === 'dene') {
+      if (!a.k.length) return mes('Önce aşağıya kendi telefonunun cihaz kodunu ekle.', 1);
+      mes('Paket kontrol ediliyor…'); await dogrula(oyun, e); a.d = { s: e.s, o: e.o, yi: e.yi, ya: e.ya };
+      await kaydet(oyun, a, 'İçerik ' + e.s + ' deneme telefonlarına açıldı. Oyunda Ayarlar → "Güncellemeye bak" de, sonra oyunu kapatıp aç.');
+    } else if (ne === 'yayin') {
+      if (!await sor('İçerik ' + e.s + ' herkese yayınlansın mı?', 'Bütün oyuncular oyunu bir sonraki açışlarında bu içeriği görür. Sorun çıkarsa "Geri al" ile mağazadaki oyuna dönersin.', 'Yayınla')) return;
+      mes('Paket kontrol ediliyor…'); await dogrula(oyun, e); Object.assign(a, { s: e.s, o: e.o, yi: e.yi, ya: e.ya }); if (a.d && a.d.s === e.s) delete a.d;
+      await kaydet(oyun, a, 'İçerik ' + e.s + ' yayında.');
+    } else if (ne === 'geri') {
+      if (!await sor('Mağazadaki oyuna dönülsün mü?', 'Yayındaki paket geri çekilir. Oyuncular bir sonraki açılışta telefonlarında kurulu olan oyunu görür.', 'Geri al', 1)) return;
+      Object.assign(a, { s: 0, o: '', yi: 0, ya: 0 }); await kaydet(oyun, a, 'Paket geri çekildi, oyuncular mağazadaki oyunda.');
+    } else if (ne === 'denebitir') { delete a.d; await kaydet(oyun, a, 'Deneme kapatıldı.'); }
+    else if (ne === 'kodsil') { a.k = a.k.filter(x => x !== s); await kaydet(oyun, a, s + ' çıkarıldı.'); }
+    else if (ne === 'kodekle') {
+      const k = String(s || '').toUpperCase().replace(/\s/g, ''); if (!/^[A-Z2-9]{6}$/.test(k)) return mes('Cihaz kodu 6 harf ya da rakamdır (oyunda Ayarlar\'da yazar).', 1);
+      if (!a.k.includes(k)) a.k.push(k); a.k = a.k.slice(-20); await kaydet(oyun, a, k + ' deneme telefonlarına eklendi.');
+    }
+  } catch (x) { mes(x.message || String(x), 1); }
+}
+function ciz() {
+  $('#oyunlar').innerHTML = OYUNLAR.map(([o, ad]) => {
+    const a = ayar[o] || { s: 0 }, l = liste[o], k = Array.isArray(a.k) ? a.k : [], yay = l && l.find(x => x.s === a.s), dn = a.d && a.d.s;
+    let h = '<section class="card" data-oyun="' + o + '"><h2>' + ad + '</h2>';
+    h += '<div class="durum">Oyuncular şu an: <b>' + (a.s > 0 ? 'içerik ' + a.s : 'mağazadaki oyun') + '</b>' + (a.s > 0 && yay ? '<br><small>' + esc(yay.not) + '</small>' : '') + (dn ? '<br><span class="d">Deneme telefonlarında: içerik ' + dn + '</span>' : '') + '</div>';
+    if (mesaj[o]) h += '<p class="not' + (mesaj[o][1] ? ' kotu' : '') + '" role="status">' + esc(mesaj[o][0]) + '</p>';
+    h += '<h3>Paketler</h3>';
+    if (l == null) h += '<p>Paket listesi okunamadı. Sayfayı yenile.</p>';
+    else if (!l.length) h += '<p>Henüz paket yok.</p>';
+    else h += l.map(e => '<div class="pk"><div class="ust"><b>İçerik ' + e.s + '</b>' + (e.s === a.s ? '<span class="et y">YAYINDA</span>' : '') + (e.s === dn ? '<span class="et t">DENEMEDE</span>' : '') + '<small>' + tarih(e.t) + ' · ' + (e.b / 1048576).toFixed(1) + ' MB</small></div><p>' + esc(e.not) + '</p><small>' + kurulum(e) + '</small><div class="dg">'
+      + (e.s === dn ? '<button data-is="denebitir">Denemeyi kapat</button>' : e.s !== a.s ? '<button data-is="dene" data-s="' + e.s + '">Önce bende dene</button>' : '')
+      + (e.s !== a.s ? '<button class="gold" data-is="yayin" data-s="' + e.s + '">Herkese yayınla</button>' : '') + '</div></div>').join('');
+    if (a.s > 0) h += '<div class="pk"><button class="kirmizi" data-is="geri">Geri al: mağazadaki oyuna dön</button></div>';
+    h += '<h3>Deneme telefonları</h3><div class="kod">' + (k.length ? k.map(x => '<span>' + esc(x) + '<button data-is="kodsil" data-s="' + esc(x) + '" aria-label="' + esc(x) + ' çıkar">×</button></span>').join('') : '<small>Kayıtlı telefon yok.</small>') + '</div>';
+    h += '<div class="ekle"><input maxlength="6" placeholder="K7Q2M9" aria-label="Cihaz kodu"><button data-is="kodekle">Ekle</button></div>';
+    return h + '</section>';
+  }).join('');
+}
+$('#oyunlar').onclick = e => { const b = e.target.closest('button[data-is]'); if (!b) return; const c = b.closest('[data-oyun]'); is(c.dataset.oyun, b.dataset.is, b.dataset.is === 'kodekle' ? c.querySelector('.ekle input').value : b.dataset.s); };
+async function yukle() {
+  const d = await getDoc(BELGE()), x = d.exists() ? d.data() : {};
+  for (const [o] of OYUNLAR) {
+    try { ayar[o] = JSON.parse(x[o] || 'null') || { s: 0, o: '', yi: 0, ya: 0, k: [] }; } catch (e) { ayar[o] = { s: 0, o: '', yi: 0, ya: 0, k: [] }; }
+    try { const r = await fetch('/guncelleme/' + o + '/liste.json', { cache: 'no-store' }); liste[o] = r.ok ? await r.json() : r.status === 404 ? [] : null; } catch (e) { liste[o] = null; }
+  }
+  ciz();
+}
+$('#inBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => { $('#login p').textContent = 'Giriş yapılamadı: ' + e.code; });
+$('#outBtn').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  $('#outBtn').classList.toggle('hidden', !u); $('#who').textContent = u ? u.email : '';
+  $('#login').classList.toggle('hidden', !!u); $('#app').classList.add('hidden');
+  if (!u) return;
+  if (!ALLOWED.includes(u.email)) { $('#login p').textContent = 'Bu hesabın yetkisi yok.'; signOut(auth); return; }
+  try { await yukle(); $('#app').classList.remove('hidden'); } catch (e) { $('#login').classList.remove('hidden'); $('#login p').textContent = 'Ayarlar okunamadı: ' + (e.code || e.message); }
+});
+})();
+</script></body></html>
