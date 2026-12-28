@@ -11,19 +11,24 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 6px}.meta{color
 </head>
 <body>
 <h1>Yetkili Servis · Gizlilik Politikası</h1>
-<div class="meta">IZEA Games · Son güncelleme: 22 Aralık 2026 · iOS ve Android · <a href="#en">English</a></div>
+<div class="meta">IZEA Games · Son güncelleme: 28 Aralık 2026 · iOS ve Android · <a href="#en">English</a></div>
 
 <h2>1. Hesap ve oyun ilerlemesi</h2>
-<p>Yetkili Servis oynamak için hesap, üyelik veya kişisel bilgi istemez. Dükkân adı, seçtiğin semt ve oyun ilerlemen yalnızca cihazında saklanır, bizim sunucularımıza gönderilmez. Oyun konum iznini kullanmaz; semti listeden sen seçersin. Oyundaki müşteriler, ustalar ve araçlar kurgusaldır; gerçek kişi ve markalarla ilişkisi yoktur.</p>
-<p>Oyun açılışta ödül süreleri gibi genel oyun ayarlarını Google Firestore'dan okur. Bu sırada sana ait bir bilgi göndermeyiz; Google, bağlantının kurulması için gereken IP adresi gibi teknik bilgileri işler.</p>
+<p>Yetkili Servis oynamak için hesap, üyelik veya kişisel bilgi istemez. Dükkân adı, seçtiğin semt ve oyun ilerlemen cihazında saklanır; oyunun sıralaması ve aşağıda anlatılan otomatik yedek için oyuna ait bilgiler ayrıca Google Firebase'e gönderilir. Oyun konum iznini kullanmaz; semti listeden sen seçersin. Oyundaki müşteriler, ustalar ve araçlar kurgusaldır; gerçek kişi ve markalarla ilişkisi yoktur.</p>
+<p>Oyun açılışta ödül süreleri gibi genel oyun ayarlarını Google Firestore'dan okur. Google, bağlantının kurulması için gereken IP adresi gibi teknik bilgileri işler.</p>
 
-<p><b>Bulut yedek (isteğe bağlı, iPhone):</b> Ayarlar'dan "Apple ile giriş yap"ı seçersen oyun kaydın (dükkân adı, semt, ilerleme ve satın aldığın kalıcı haklar) Google Firebase'de saklanır. Bunun için Apple'ın verdiği, sana özel bir kullanıcı kimliği kullanılır; Apple e-postanı gizlersen biz göremeyiz. Kaydın 5 dakikada bir ve oyundan çıkınca yedeklenir, yalnızca sen geri yükleyebilirsin. Bulut yedeği açmazsan hiçbir oyun verin sunucuya gönderilmez.</p>
+<p><b>Sıralama:</b> Dükkân adın, ilçen, seçtiysen memleketin (il), seviyen, dükkân sayın, arabanın ve tabelanın görünüşü ve makas puanın, rastgele üretilmiş bir oyuncu numarasıyla birlikte saklanır ve diğer oyunculara görünür. Dükkân adına gerçek adını yazmamanı öneririz.</p>
+
+<p><b>Otomatik yedek (1.0.8'den sonraki sürümler, iPhone ve Android):</b> İlerlemen kaybolmasın diye oyun kaydın (dükkân adı, semt, ilerleme) giriş istemeden Google Firebase'e yedeklenir. Kayıt; adın, e-postan ya da telefon numaranla değil, rastgele üretilmiş bir oyuncu numarası ve 12 harflik kurtarma koduyla saklanır. Kodu bilen kişi kaydı yükleyebilir; kimseyle paylaşma. Android'de kayıt ve kod, telefonunda Google yedeği açıksa kendi Google hesabının yedeğine de girer. Yedeği Ayarlar › Kayıt koruması › "Yedeği sil" ile silip kapatabilirsin.</p>
+
+<p><b>Apple ile bulut yedek (isteğe bağlı, iPhone):</b> Ayarlar'dan "Apple ile giriş yap"ı seçersen oyun kaydın (dükkân adı, semt, ilerleme ve satın aldığın kalıcı haklar) Google Firebase'de saklanır. Bunun için Apple'ın verdiği, sana özel bir kullanıcı kimliği kullanılır; Apple e-postanı gizlersen biz göremeyiz. Kaydın 5 dakikada bir ve oyundan çıkınca yedeklenir, yalnızca sen geri yükleyebilirsin.</p>
 
 <h2>2. Reklamlar</h2>
 <p>Oyunda reklamlar Google AdMob (Google Mobile Ads SDK) ile gösterilir. AdMob; reklam kimliği, IP adresi, cihaz ve işletim sistemi bilgileri ile reklam etkileşimleri gibi verileri reklam göstermek, ölçmek ve kötüye kullanımı önlemek için işleyebilir. iPhone'da reklam kimliği yalnızca Apple'ın Uygulama İzleme Şeffaflığı (ATT) izni verildiğinde kullanılır. Android'de reklam kimliğini telefonun <b>Ayarlar › Google › Reklamlar</b> bölümünden silebilir veya sıfırlayabilirsin. Ayrıntılar: <a href="https://policies.google.com/technologies/partner-sites">Google'ın iş ortağı siteleri politikası</a>.</p>
 
 <h2>3. Satın alımlar</h2>
-<p>Oyunda isteğe bağlı satın alımlar vardır: "Reklamsız" gibi kalıcı avantajlar ve oyun parası paketleri. Ödemeler iPhone'da Apple App Store, Android'de Google Play üzerinden yapılır. Ödeme bilgilerin bize ulaşmaz; yalnızca satın alımın tamamlandığı bilgisi cihazındaki oyuna iletilir.</p>
+<p>Oyunda isteğe bağlı satın alımlar vardır: "Reklamsız" gibi kalıcı avantajlar ve oyun parası paketleri. Ödemeler iPhone'da Apple App Store, Android'de Google Play üzerinden yapılır. Kart ve ödeme bilgilerin bize ulaşmaz.</p>
+<p>1.0.8'den sonraki sürümler, satın alımlarında sana destek olabilmek ve kötüye kullanımı önlemek için satın alma kaydı tutar: aldığın ürün, tarihi, mağazada yazan fiyatı, mağazanın sipariş numarası, dükkân adın, seviyen ve rastgele oyuncu numaran. Bu kayıtları yalnız IZEA Games görür.</p>
 
 <h2>4. Paylaşım ve satış</h2>
 <p>Kişisel verilerini satmayız. Veriler yalnızca yukarıdaki reklam ve ödeme hizmetleriyle, bu hizmetlerin çalışması için gerektiği kadar paylaşılır.</p>
@@ -32,7 +37,7 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 6px}.meta{color
 <p>Oyun 13 yaş altındaki çocuklara yönelik değildir ve bilerek onlardan veri toplamaz.</p>
 
 <h2>6. Verilerin silinmesi</h2>
-<p>Uygulamayı silmek cihazındaki bütün oyun verilerini kaldırır. Bulut yedeği açtıysan Ayarlar › Bulut yedek › "Hesabımı sil" ile buluttaki kaydın ve hesabın kalıcı olarak silinir; istersen destek@izeagames.com adresine yazarak da sildirebilirsin. iPhone'da reklam takibini <b>Ayarlar › Gizlilik ve Güvenlik › İzleme</b> bölümünden kapatabilirsin.</p>
+<p>Uygulamayı silmek cihazındaki bütün oyun verilerini kaldırır. Otomatik yedeği Ayarlar › Kayıt koruması › "Yedeği sil" ile silebilirsin. Sıralama satırının ya da satın alma kayıtlarının silinmesi için destek@izeagames.com adresine yaz. Apple ile bulut yedeği açtıysan Ayarlar › Apple ile bulut yedek › "Hesabımı sil" ile buluttaki kaydın ve hesabın kalıcı olarak silinir; istersen destek@izeagames.com adresine yazarak da sildirebilirsin. iPhone'da reklam takibini <b>Ayarlar › Gizlilik ve Güvenlik › İzleme</b> bölümünden kapatabilirsin.</p>
 
 <h2>7. İletişim</h2>
 <p>Sorular için: <a href="mailto:destek@izeagames.com">destek@izeagames.com</a></p>
@@ -40,19 +45,24 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 6px}.meta{color
 <hr>
 
 <h1 id="en">Yetkili Servis · Privacy Policy</h1>
-<div class="meta">IZEA Games · Last updated: December 22, 2026 · iOS and Android</div>
+<div class="meta">IZEA Games · Last updated: December 28, 2026 · iOS and Android</div>
 
 <h2>1. Account and game progress</h2>
-<p>Yetkili Servis does not require an account, sign-up or personal information. Your shop name, chosen district and game progress are stored only on your device and are not sent to our servers. The game does not use location permission; you pick the district from a list. The customers, mechanics and cars in the game are fictional and unrelated to real people or brands.</p>
-<p>On launch the game reads general game settings, such as reward durations, from Google Firestore. We send no information about you; Google processes technical details such as the IP address needed to make the connection.</p>
+<p>Yetkili Servis does not require an account, sign-up or personal information. Your shop name, chosen district and game progress are stored on your device; game data is also sent to Google Firebase for the leaderboard and the automatic backup described below. The game does not use location permission; you pick the district from a list. The customers, mechanics and cars in the game are fictional and unrelated to real people or brands.</p>
+<p>On launch the game reads general game settings, such as reward durations, from Google Firestore. Google processes technical details such as the IP address needed to make the connection.</p>
 
-<p><b>Cloud backup (optional, iPhone):</b> If you choose "Sign in with Apple" in Settings, your save (shop name, district, progress and the permanent perks you bought) is stored in Google Firebase. It is tied to a private user identifier provided by Apple; if you hide your email with Apple, we cannot see it. Your save is backed up every 5 minutes and when you leave the game, and only you can restore it. If you don't turn on cloud backup, no game data is sent to a server.</p>
+<p><b>Leaderboard:</b> Your shop name, district, home province if you chose one, level, number of shops, the look of your car and sign, and your overtaking score are stored with a randomly generated player number and are visible to other players. We suggest not using your real name as the shop name.</p>
+
+<p><b>Automatic backup (versions after 1.0.8, iPhone and Android):</b> So you don't lose progress, your save (shop name, district, progress) is backed up to Google Firebase without a sign-in. It is stored under a randomly generated player number and a 12-character recovery code, not your name, email or phone number. Anyone who knows the code can load the save, so don't share it. On Android, if Google backup is on, the save and the code are also included in your own Google account's backup. You can delete the backup and turn it off in Settings › Save protection › "Delete backup".</p>
+
+<p><b>Cloud backup with Apple (optional, iPhone):</b> If you choose "Sign in with Apple" in Settings, your save (shop name, district, progress and the permanent perks you bought) is stored in Google Firebase. It is tied to a private user identifier provided by Apple; if you hide your email with Apple, we cannot see it. Your save is backed up every 5 minutes and when you leave the game, and only you can restore it.</p>
 
 <h2>2. Ads</h2>
 <p>Ads are shown through Google AdMob (Google Mobile Ads SDK). AdMob may process data such as the advertising identifier, IP address, device and operating system details and ad interactions to serve and measure ads and prevent fraud. On iPhone the advertising identifier is used only if you allow tracking through Apple's App Tracking Transparency prompt. On Android you can delete or reset the advertising ID in your phone's <b>Settings › Google › Ads</b>. Details: <a href="https://policies.google.com/technologies/partner-sites">Google's partner sites policy</a>.</p>
 
 <h2>3. Purchases</h2>
-<p>The game offers optional purchases: permanent benefits such as "Reklamsız" (Remove Ads) and packs of in-game money. Payments are processed by the Apple App Store on iPhone and by Google Play on Android. We never receive your payment details; the game on your device only learns that the purchase was completed.</p>
+<p>The game offers optional purchases: permanent benefits such as "Reklamsız" (Remove Ads) and packs of in-game money. Payments are processed by the Apple App Store on iPhone and by Google Play on Android. We never receive your card or payment details.</p>
+<p>Versions after 1.0.8 keep a purchase record so we can support you and prevent abuse: the product, its date, the price shown in the store, the store's order number, your shop name, level and random player number. Only IZEA Games can see these records.</p>
 
 <h2>4. Sharing and selling</h2>
 <p>We do not sell personal data. Data is shared only with the advertising and payment services above, as far as needed for them to work.</p>
@@ -61,7 +71,7 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 6px}.meta{color
 <p>The game is not directed at children under 13 and does not knowingly collect their data.</p>
 
 <h2>6. Deleting data</h2>
-<p>Uninstalling the app removes all game data from your device. If you turned on cloud backup, Settings › Cloud backup › "Delete my account" permanently deletes your cloud save and account; you can also ask us to delete it by writing to destek@izeagames.com. On iPhone you can turn off ad tracking in <b>Settings › Privacy &amp; Security › Tracking</b>.</p>
+<p>Uninstalling the app removes all game data from your device. You can delete the automatic backup in Settings › Save protection › "Delete backup". To have your leaderboard entry or purchase records deleted, write to destek@izeagames.com. If you turned on cloud backup with Apple, Settings › Cloud backup with Apple › "Delete my account" permanently deletes your cloud save and account; you can also ask us to delete it by writing to destek@izeagames.com. On iPhone you can turn off ad tracking in <b>Settings › Privacy &amp; Security › Tracking</b>.</p>
 
 <h2>7. Contact</h2>
 <p>Questions: <a href="mailto:destek@izeagames.com">destek@izeagames.com</a></p>

@@ -44,6 +44,12 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
    <p>Sıralama bu projede durur, kuralı başka oyunla karışmaz. Bilgiler Firebase'de Proje ayarları → Genel → Web uygulaması bölümünde yazar.</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><input id="srPI" placeholder="projectId" aria-label="Proje kimliği" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"><input id="srPK" placeholder="apiKey" aria-label="Web API anahtarı" autocomplete="off" spellcheck="false" style="flex:2;min-width:240px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"><button id="srPB" class="gold">Bağla</button></div>
    <p id="srPM" class="not" role="status"></p></details></div>
+ <div class="card"><h2>Satın almalar</h2><p>Kim, ne zaman, ne almış. Kayıt tutan sürümle (1.0.8'den sonraki) gelir. Oyuncu güncelleyip oyunu açınca, daha önce aldığı kalıcı ürünler de burada görünür; eski kasa paketleri görünmez. Fiyat mağazada o an yazan etikettir, kesin tutar ve iade App Store Connect ile Play Console'dadır.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><button id="stYenile">Yenile</button><input id="stAra" placeholder="Dükkân adı, ürün ya da sipariş numarası ara" aria-label="Satın alma ara" style="flex:1;min-width:180px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"></div>
+  <p id="stMsg" class="not" role="status"></p><div id="stOz" style="margin:8px 0"></div><div id="stL" style="max-height:560px;overflow:auto"></div></div>
+ <div class="card"><h2>Oyuncunun yedeğini bul</h2><p>Kurtarma kodunu kaybeden oyuncu için. Dükkân adını yaz, seviyesi ve son oynadığı saat tutuyorsa kodu ona gönder. Kod kaydı açar: yanlış kişiye verme, aynı adla birden çok dükkân olabilir.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><input id="ydAra" placeholder="Dükkân adının başı, büyük küçük harf aynı olmalı" aria-label="Dükkân adı" style="flex:1;min-width:180px;font:inherit;background:#0e1822;color:inherit;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px"><button id="ydB" class="gold">Bul</button></div>
+  <p id="ydMsg" class="not" role="status"></p><div id="ydL"></div></div>
  <div class="card"><h2>Reklam ayarları</h2><p>Değişiklikler oyunun bir sonraki açılışında geçerli olur. Son kayıt: <b id="last">henüz yok, oyun varsayılanları kullanıyor</b></p><div id="rek"></div></div>
  <div class="card"><h2>Mağaza ayarları</h2><p>Kapattığın ürün mağazada görünmez. Daha önce satın alanın hakkı durur.</p>
   <table><thead><tr><th>Ürün</th><th>App Store fiyatı</th><th>Mağazada</th></tr></thead><tbody id="urun"></tbody></table>
@@ -85,6 +91,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 <div class="card"><h2>Yazılar</h2><p>Ekranda gördüğün yazıyı birebir yaz (listeden de seçebilirsin), yerine ne yazsın onu ver. İçinde sayı ya da isim olan uzun cümlelerde yalnız sabit yazı birebir eşleşirse değişir.</p><label class="al"><span>Ekrandaki yazı</span><input type="text" id="yzE" list="yzD"><datalist id="yzD"></datalist></label><label class="al"><span>Yeni yazı</span><input type="text" id="yzY"></label><button type="button" class="gold" id="yzEkle">Değiştir</button><p id="yzMsg"></p><div id="yzL"></div></div>
 <div class="card"><h2>Mekanlar</h2><p>Dükkânda araç yerlerinin üstündeki geniş pencereye ve galeri duvarına kendi görselini as (en iyisi geniş yatay görsel, yaklaşık 3,5:1); dükkân, ofis ve bahçe adlarını, renklerini, fiyatlarını aşağıdan değiştir.</p><p id="mkMsg"></p><div id="mkL"></div><div id="mkR"></div></div>
 <div class="card"><h2>Sıralama: Çok yakında</h2><div id="sir"></div></div>
+ <div class="card"><h2>Otomatik yedek</h2><div id="yed"></div></div>
  <div class="card"><h2>İnternet zorunluluğu</h2><div id="net"></div></div>
  <div class="card"><h2>Güncelleme duyurusu</h2><p>Oyuncunun telefonundaki sürüm aşağıdaki sayıdan küçükse oyun açılınca pencere çıkar. "Şimdi güncelle" düğmesi Android'de Google Play'i, iPhone'da App Store'u açar. <b>iPhone penceresi 1.0.6 ve sonrasında vardır</b>, daha eski iPhone sürümlerinde çıkmaz. Sayıyı yalnızca o sürüm mağazada yayındayken yükselt. Kapatmak için 0 yaz. Sürüm kodunu Play Console'da sürümün yanında görürsün. Pencere sürüm kodu 4 ve sonrasında vardır.</p><div id="gun"></div>
   <div style="border-top:1px solid #ffffff14;padding-top:13px"><b>Başlık</b><small style="display:block">Boş bırakırsan "Yeni sürüm hazır!" yazar. En çok 60 harf.</small><textarea id="gB" maxlength="60" placeholder="Yeni sürüm hazır!"></textarea></div>
@@ -128,6 +135,7 @@ let paketler = null, makasL = [];
 // Oyundaki araba numaraları (www/economy.js cars): m gerçekçi Meshy, p PIT 34 modeli, v yalnız VIP
 const ARABA = [[0,"Şimşek GT","m"],[37,"Kumru SLX","m"],[38,"Bulvar","m"],[39,"Liman","m"],[40,"Meltem","m"],[41,"Çağla","m"],[42,"Yamaç","m"],[43,"Esnaf Van","m"],[44,"Atmaca S","m"],[45,"Asil","m"],[46,"Pırlanta","m"],[47,"Minik","m"],[48,"Ova","m"],[49,"Lodos","m"],[50,"Serçe","m"],[51,"Dağcı","m"],[52,"Toros Pikap","m"],[53,"Çarşı Van","m"],[54,"Yayla","m"],[55,"Kartepe SW","m"],[56,"Pamuk","m"],[57,"Nar","m"],[58,"Mercan","m"],[59,"Bozok","m"],[60,"Kervan","m"],[61,"Fırtına","m"],[62,"Kurt V8","m"],[63,"Zirve","m"],[64,"Saray","m"],[65,"Ayaz","m"],[66,"Paşa","m"],[67,"Kaptan","m"],[68,"Bıdık","m"],[69,"Kaya","m"],[24,"Çınar 89","p"],[25,"Turna 92","p"],[26,"Taksi 34","p"],[27,"Ada Sport","p"],[28,"Volta E","p"],[29,"Klasik 72","p"],[30,"Pera S","p"],[31,"Servis 16","p"],[32,"Rota Van","p"],[33,"Atlas 4X","p"],[34,"Mira R","p"],[35,"Vega GT","p"],[36,"Prestij L","p"],[70,"Elmas","v"],[71,"Sultan","v"],[72,"Yıldırım","v"],[73,"Vezir","v"],[74,"Rüya","v"],[75,"Asena","v"],[119,"Doruk","i"],[120,"Kuğu","i"],[121,"Cıvıl","i"],[122,"Yaman","i"],[123,"Kızılşahin (VIP)","i"],[124,"Girdap (VIP)","i"]], AGRUP = [['m', 'Gerçekçi arabalar (Meshy)'], ['p', 'Çizim arabalar (yalnız eski sürümlerde çıkar)'], ['v', 'VIP arabaları (yalnız VIP müşteri getirir)'], ['i', 'Oyunun içinde gelen yeni arabalar (1.0.8 (43) ve sonrası)']];
 const SIR = [['siraAc','Sıralama oyunda açık','Kapalıysa Kariyer > Sıralama sekmesinde liste yerine "Çok yakında" yazar. Oyuncu kayıtları arkada toplanmaya devam eder, bu paneldeki liste çalışır. 1.0.7 ve sonrasında geçerli; 1.0.6\'da sıralama hep açık.',0],['memAc','Memleket seçimi açık','Oyuncu ilini haritadan seçer ve kendi ilinin sıralamasına girer. Memleket günde bir kez seçilir, bunu sunucu denetler. İl sıralaması için yeni Firebase kuralı yapıştırılmış olmalı. 1.0.8 (47) ve sonrasında geçerli.',1],['nabizDk','Anlık sayım aralığı','Oyuncu oynarken kaç dakikada bir "buradayım" haberi gider. Üstteki anlık sayı bununla hesaplanır, 9 dakikayı geçmesin. Küçültürsen Firebase yazma sayısı artar. 1.0.8 (47) ve sonrasında geçerli.',4,2,9,'dk']];
+const YED = [['yedekAc','Otomatik yedek açık','Oyun iPhone ve Android\'de giriş istemeden buluta yedeklenir, oyuncu kurtarma koduyla geri alır. Kapatırsan yeni yedek alınmaz, duranlar silinmez. 1.0.8\'den sonraki sürümde çalışır.',1],['yedekDk','Yedek aralığı','Kaç dakikada bir. Oyundan çıkınca ayrıca yedeklenir.',10,3,60,'dakika']];
 const NET = [['netReq','İnternetsiz oynanmasın','Açıksa internet yokken oyuna girilmez, bağlanınca kendiliğinden açılır. Kapatırsan internetsiz oynanır; saat hilesi yine çalışmaz. 1.0.6 ve sonrasında geçerli.',1]];
 const GUN = [['gAndKod','En düşük Android sürüm kodu','Bundan küçük kodlu oyunculara pencere çıkar.',0,0,1000000,'kod'],['gZorunlu','Android: zorunlu güncelleme','Açıksa "Sonra" düğmesi olmaz, oyuncu güncellemeden oynayamaz.',0],['gIosKod','En düşük iPhone yapı numarası','TestFlight\'ta parantez içindeki sayı, örneğin 1.0.6 (36) için 36. Bundan küçük sürümdeki oyunculara pencere çıkar.',0,0,1000000,'yapı'],['gIosZorunlu','iPhone: zorunlu güncelleme','Açıksa "Sonra" düğmesi olmaz, oyuncu güncellemeden oynayamaz.',0]];
 const URUN = [['reklamsiz','Reklamsız','99,99 ₺'],['kalici2x','Kalıcı 2x kazanç','199,99 ₺'],['zekiusta','Zeki Usta kadroda','149,99 ₺'],['gecevardiyasi','Gece vardiyası','79,99 ₺'],['hizliekip','Personel 2x hız (kalıcı)','99,99 ₺'],['kalicidp2x','Kalıcı 2x DP','149,99 ₺'],['patron','Patron paketi','349,99 ₺'],['ikikat','2x paketi (hız + DP + kazanç)','299,99 ₺'],['korumagece','Koruma seti: Gece paltosu','59,99 ₺'],['korumataktik','Koruma seti: Taktik yelek','79,99 ₺'],['korumaaltin','Koruma seti: Altın takım','129,99 ₺'],['korumahepsi','Koruma koleksiyonu (üçü bir arada)','199,99 ₺'],['baslangic','Başlangıç paketi','49,99 ₺'],['kasa1','Küçük kasa paketi','14,99 ₺'],['kasa2','Orta kasa paketi','24,99 ₺'],['kasa3','Büyük kasa paketi','59,99 ₺'],['gecesatis','Gece Satışı (galeri)','129,99 ₺'],['galbogaz','Boğaz Manzarası (galeri)','49,90 ₺'],['galmobilya','Saray Mobilyaları (galeri)','199,99 ₺'],['galprestij','Prestij Galeri','249,99 ₺'],['prestijhepsi','Her şey prestij (ikisi bir arada)','349,99 ₺']];
@@ -137,7 +145,7 @@ const ARIZA = [['Motor', 'm', { 0: 'Tekleme', 1: 'Kapakta yağ kaçağı', 2: 'K
  ['İç mekân', 'k', ['Koltukta yırtık ve leke', 'Sarkmış tavan', 'Soyulmuş direksiyon', 'Çatlak torpido', 'Kırık konsol', 'Ölü gösterge paneli', 'Koltuk çökmüş (yalnız paket arabaları)', 'Polen filtresi tıkalı (yeni sürüm)', 'Kontakta anahtar kırıldı (yeni sürüm)']],
  ['Elektrik', 'e', ['Akü değişimi', 'Kutup oksidi', 'Paslı şase kablosu', 'Kaçak akım (alarm kablosu)', 'Cam kalkmıyor (yalnız paket arabaları)', 'Fren lambası yanmıyor (yeni sürüm)', 'Park sensörü ötüyor (yeni sürüm)']],
  ['Lastik', 'l', { 1: 'Lastiğe çivi batmış (yalnız paket arabaları)' }]];
-const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GAL, ...SIR, ...NET, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], etkinlik: [], veri: {}, yazi: {}, mekan: {}, yeniAraba: [], yeniNo: 149, duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '', siraP: '', siraK: '' });
+const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GAL, ...SIR, ...YED, ...NET, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], etkinlik: [], veri: {}, yazi: {}, mekan: {}, yeniAraba: [], yeniNo: 149, duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '', siraP: '', siraK: '' });
 let cfg = DEF(), db, user;
 // ---------- oyuncu sıralaması ve gizleme (Firestore REST; satırın ilk yazılma zamanı yalnız burada gelir) ----------
 // Sıralamanın iki yeri var: 1.0.6'dan itibaren oyunun kendi Firebase projesi (cfg.siraP/siraK), daha eski sürümlerde santiye-holding.
@@ -200,6 +208,32 @@ async function canliYukle() {
   $('#cnL').innerHTML = L.map(x => `<div class="pk"><div><b>${kacis(x.n)}</b><small>${['Seviye ' + x.l, x.i + ' ilçe', x.p === 'a' ? 'Android' : 'iPhone'].map(kacis).join(' • ')}</small></div><small>${(d => d < 1 ? 'şimdi' : d + ' dk önce')(Math.max(0, Math.floor((Date.now() - new Date(x.son)) / 60000)))}</small></div>`).join('') || '<p class="not">Şu an kimse yok.</p>';
 }
 setInterval(canliYukle, 60000); document.addEventListener('visibilitychange', () => canliYukle());
+// ---------- satın almalar ve yedek arama (oyunun kendi projesi: ysSatis, ysKayit; kayit.js yazar) ----------
+let satisL = [];
+const yaziF = v => v?.stringValue || '', girisIste = (m, sonra) => { m.innerHTML = 'Bu proje için bir kez Google ile girmen gerekiyor. <button class="gold">Giriş yap</button>'; m.querySelector('button').onclick = async () => { try { await signInWithPopup(auth2Al(cfg.siraP, cfg.siraK), new GoogleAuthProvider()); m.textContent = ''; sonra(); } catch (h) { m.textContent = baglaHata(h); } }; };
+async function satisYukle() {
+  const m = $('#stMsg'); if (!yeniVar()) { m.textContent = 'Önce Oyuncular sekmesinden oyunun kendi Firebase projesini bağla.'; return; } m.textContent = 'Yükleniyor…';
+  try {
+    satisL = (await fs(':runQuery', { structuredQuery: { from: [{ collectionId: 'ysSatis' }], orderBy: [{ field: { fieldPath: 't' }, direction: 'DESCENDING' }], limit: 1000 } }, null, 'yeni')).filter(x => x.document).map(({ document: { fields: F } }) => ({ u: yaziF(F.u), k: yaziF(F.k), n: yaziF(F.n), l: sayiF(F.l), p: yaziF(F.p), o: yaziF(F.o), f: yaziF(F.f), e: yaziF(F.e), d: yaziF(F.d) || F.t?.timestampValue })).sort((a, b) => new Date(b.d) - new Date(a.d));
+    m.textContent = satisL.length ? (satisL.length === 1000 ? 'Son 1000 kayıt gösteriliyor.' : '') : 'Henüz kayıt yok. Kayıt tutan sürüm yayına girince dolar.';
+  } catch (e) { satisL = []; if (e.status === 401) girisIste(m, satisYukle); else m.textContent = e.status === 403 ? KURALYOK : 'Okunamadı: ' + e.message; }
+  satisCiz();
+}
+const urunAdi = k => (URUN.find(q => q[0] === k) || [])[1] || k, denemeMi = x => !!x.e && x.e !== 'Production';
+function satisCiz() {
+  const q = $('#stAra').value.trim().toLocaleLowerCase('tr-TR'), L = satisL.filter(x => !q || [x.n, urunAdi(x.k), x.k, x.o].join(' ').toLocaleLowerCase('tr-TR').includes(q)), G = L.filter(x => !denemeMi(x)), say = {}; for (const x of G) say[x.k] = (say[x.k] || 0) + 1;
+  $('#stOz').innerHTML = G.length ? `<b>${G.length} satın alma, ${new Set(G.map(x => x.u)).size} oyuncu</b> <small>(${G.filter(x => x.p === 'i').length} iPhone, ${G.filter(x => x.p === 'a').length} Android)</small><br><small>${Object.entries(say).sort((a, b) => b[1] - a[1]).map(([k, n]) => kacis(urunAdi(k)) + ': ' + n).join(' • ')}</small>` : '';
+  $('#stL').innerHTML = L.map(x => `<div class="pk"><div><b>${kacis(x.n)} • ${kacis(urunAdi(x.k))}</b><small>${[x.f, new Date(x.d).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }), x.p === 'a' ? 'Android' : 'iPhone', 'Seviye ' + x.l, denemeMi(x) ? 'DENEME (TestFlight)' : '', x.o ? 'sipariş ' + x.o : ''].filter(Boolean).map(kacis).join(' • ')}</small></div></div>`).join('') || (satisL.length ? '<p class="not">Aramana uyan kayıt yok.</p>' : '');
+}
+async function yedekBul() {
+  const m = $('#ydMsg'), q = $('#ydAra').value.trim(); $('#ydL').innerHTML = ''; if (q.length < 2) { m.textContent = 'En az 2 harf yaz.'; return; } if (!yeniVar()) { m.textContent = 'Önce oyunun kendi Firebase projesini bağla.'; return; } m.textContent = 'Aranıyor…';
+  const uc = (op, v) => ({ fieldFilter: { field: { fieldPath: 'ad' }, op, value: { stringValue: v } } });
+  try {
+    const L = (await fs(':runQuery', { structuredQuery: { select: { fields: ['ad', 'lv', 'para', 'p', 't'].map(fieldPath => ({ fieldPath })) }, from: [{ collectionId: 'ysKayit' }], where: { compositeFilter: { op: 'AND', filters: [uc('GREATER_THAN_OR_EQUAL', q), uc('LESS_THAN', q + '\uf8ff')] } }, orderBy: [{ field: { fieldPath: 'ad' } }], limit: 50 } }, null, 'yeni')).filter(x => x.document).map(x => x.document);
+    m.textContent = L.length ? '' : 'Bu adla başlayan yedek yok.';
+    $('#ydL').innerHTML = L.map(d => { const F = d.fields, k = d.name.split('/').pop(); return `<div class="pk"><div><b>${kacis(yaziF(F.ad))}</b><small>${['Seviye ' + sayiF(F.lv), sayiF(F.para).toLocaleString('tr-TR') + ' ₺', yaziF(F.p) === 'a' ? 'Android' : 'iPhone', 'son yedek ' + zamanY(F.t?.timestampValue)].map(kacis).join(' • ')}</small></div><b>${kacis(k.replace(/(.{4})(?=.)/g, '$1-'))}</b></div>`; }).join('');
+  } catch (e) { if (e.status === 401) girisIste(m, yedekBul); else m.textContent = e.status === 403 ? KURALYOK : 'Okunamadı: ' + e.message; }
+}
 // Bağlarken eksik kalan adım söylenir.
 function baglaHata(h) {
   const c = h.code || h.message || '';
@@ -309,7 +343,7 @@ function duyuruBagla() {
 }
 duyuruBagla();
 function render() {
-  $('#rek').innerHTML = REK.map(item).join(''); $('#net').innerHTML = NET.map(item).join(''); $('#sir').innerHTML = SIR.map(item).join(''); $('#mag').innerHTML = MAG.map(item).join(''); $('#kaf').innerHTML = KAF.map(item).join(''); $('#gel').innerHTML = GEL.map(item).join(''); $('#bah').innerHTML = BAH.map(item).join(''); $('#xp').innerHTML = XP.map(item).join(''); $('#atl').innerHTML = ATL.map(item).join(''); $('#oto').innerHTML = OTO.map(item).join(''); $('#gal').innerHTML = GAL.map(item).join(''); paketCiz(); duyuruCiz(); ekCiz(); $('#kamp').value = cfg.kampanya || ''; $('#gun').innerHTML = GUN.map(item).join(''); $('#gB').value = cfg.gBaslik || ''; $('#gM').value = cfg.gMetin || ''; $('#gL').value = cfg.gLink || '';
+  $('#rek').innerHTML = REK.map(item).join(''); $('#net').innerHTML = NET.map(item).join(''); $('#yed').innerHTML = YED.map(item).join(''); $('#sir').innerHTML = SIR.map(item).join(''); $('#mag').innerHTML = MAG.map(item).join(''); $('#kaf').innerHTML = KAF.map(item).join(''); $('#gel').innerHTML = GEL.map(item).join(''); $('#bah').innerHTML = BAH.map(item).join(''); $('#xp').innerHTML = XP.map(item).join(''); $('#atl').innerHTML = ATL.map(item).join(''); $('#oto').innerHTML = OTO.map(item).join(''); $('#gal').innerHTML = GAL.map(item).join(''); paketCiz(); duyuruCiz(); ekCiz(); $('#kamp').value = cfg.kampanya || ''; $('#gun').innerHTML = GUN.map(item).join(''); $('#gB').value = cfg.gBaslik || ''; $('#gM').value = cfg.gMetin || ''; $('#gL').value = cfg.gLink || '';
   $('#urun').innerHTML = URUN.map(([k, t, p]) => `<tr><td>${t}</td><td>${p}</td><td>${sw(`u="${k}"`, !cfg.gizli.includes(k), t)}</td></tr>`).join('');
   document.querySelectorAll('[data-k]').forEach(e => e.onchange = () => { const v = e.value === '' || !isFinite(+e.value) ? DEF()[e.dataset.k] : Math.min(+e.max, Math.max(+e.min, +e.value)); cfg[e.dataset.k] = v; e.value = v; dirty(); });
   document.querySelectorAll('[data-s]').forEach(e => e.onchange = () => { cfg[e.dataset.s] = e.checked ? 1 : 0; dirty(); });
@@ -319,7 +353,7 @@ function render() {
   document.querySelectorAll('[data-a]').forEach(e => e.onchange = () => { const k = e.dataset.a, v = +e.value; cfg.arizaKapali = cfg.arizaKapali.filter(x => x !== k); delete cfg.arizaSik[k]; if (!v) cfg.arizaKapali.push(k); else if (v !== 1) cfg.arizaSik[k] = v; dirty(); });
   document.querySelectorAll('[data-u]').forEach(e => e.onchange = () => { cfg.gizli = cfg.gizli.filter(x => x !== e.dataset.u); if (!e.checked) cfg.gizli.push(e.dataset.u); dirty(); });
 }
-$('#srYenile').onclick = siraYukle; $('#srAra').oninput = siraCiz; $('#srPB').onclick = bagla;
+$('#stYenile').onclick = satisYukle; $('#stAra').oninput = satisCiz; $('#ydB').onclick = yedekBul; $('#ydAra').onkeydown = e => { if (e.key === 'Enter') yedekBul(); }; $('#srYenile').onclick = siraYukle; $('#srAra').oninput = siraCiz; $('#srPB').onclick = bagla;
 document.querySelectorAll('[data-sk]').forEach(e => e.onclick = () => { kaynak = e.dataset.sk; siraYukle(); });
 $('#kamp').oninput = e => { cfg.kampanya = e.target.value.trim(); dirty(); };
 $('#gB').oninput = e => { cfg.gBaslik = e.target.value.trim(); dirty(); };
@@ -346,21 +380,21 @@ onAuthStateChanged(auth, async u => {
   // Kasa paketleri 27 Aralık 2026'da 15 dk / 30 dk / 1 saatten 1 / 2 / 6 saate çıktı (kullanıcı). Eski değerler kayıtlıysa bir kez çevrilir, Kaydet'e basınca yayına girer.
   const kasaYeni = !cfg.kasaV && +cfg.dk1 === 15 && +cfg.dk2 === 30 && +cfg.dk3 === 60; if (kasaYeni) { cfg.dk1 = 60; cfg.dk2 = 120; cfg.dk3 = 360; } cfg.kasaV = 1;
   if (kasaYeni) msg('Kasa paketleri 1, 2 ve 6 saate çevrildi. Yayınlamak için kaydet.');
-  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); if (yeniVar()) kaynak = 'yeni'; siraYukle(); $('#cnY').onclick = canliYukle; canliYukle();
+  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); if (yeniVar()) kaynak = 'yeni'; siraYukle(); if (sekme === 'Satın almalar') satisYukle(); $('#cnY').onclick = canliYukle; canliYukle();
 });
 $('#saveBtn').onclick = async () => {
   try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); $('#last').textContent = new Date(now).toLocaleString('tr-TR'); msg('Kaydedildi ve yayınlandı'); }
   catch (e) { msg('Kaydedilemedi: ' + (e.code || e.message)); }
 };
 // ---------- sekmeler ----------
-const SEKME = [['Arabalar', ['Araba paketleri', 'Arabalar', 'Yeni araba ekle', 'Kendi arabası']], ['Etkinlik', ['Etkinlikler']], ['Ekonomi', ['Gelir, fiyatlar ve hız', 'Bahşiş', 'Tecrübe ve sen yokken', 'Kafeterya', 'Özel atölye']], ['Galeri', ['Oto galeri']], ['Mekanlar', ['Mekanlar']], ['Oyun verileri', ['Oyun verileri']], ['Yazılar', ['Yazılar']], ['Arızalar', ['Arızalar']], ['Mağaza', ['Reklam ayarları', 'Mağaza ayarları']], ['Duyuru', ['Duyuru ekranı', 'Güncelleme duyurusu']], ['Oyuncular', ['Oyuncu sıralaması', 'Sıralama: Çok yakında', 'İnternet zorunluluğu']]];
+const SEKME = [['Arabalar', ['Araba paketleri', 'Arabalar', 'Yeni araba ekle', 'Kendi arabası']], ['Etkinlik', ['Etkinlikler']], ['Ekonomi', ['Gelir, fiyatlar ve hız', 'Bahşiş', 'Tecrübe ve sen yokken', 'Kafeterya', 'Özel atölye']], ['Galeri', ['Oto galeri']], ['Mekanlar', ['Mekanlar']], ['Oyun verileri', ['Oyun verileri']], ['Yazılar', ['Yazılar']], ['Arızalar', ['Arızalar']], ['Mağaza', ['Reklam ayarları', 'Mağaza ayarları']], ['Satın almalar', ['Satın almalar']], ['Duyuru', ['Duyuru ekranı', 'Güncelleme duyurusu']], ['Oyuncular', ['Oyuncu sıralaması', 'Oyuncunun yedeğini bul', 'Otomatik yedek', 'Sıralama: Çok yakında', 'İnternet zorunluluğu']]];
 let sekme = localStorage.getItem('ys.sekme') || 'Arabalar';
 function sekmeCiz() {
   if (!SEKME.some(s => s[0] === sekme)) sekme = 'Arabalar';
   $('#tabs').innerHTML = SEKME.map(([a]) => `<button type="button" class="${a === sekme ? 'gold' : ''}" data-t="${a}">${a}</button>`).join('');
   document.querySelectorAll('#app .card').forEach(c => { const h = c.querySelector('h2')?.textContent || '', s = SEKME.find(x => x[1].includes(h)); c.classList.toggle('hidden', !!s && s[0] !== sekme); });
   $('#yeniNot').classList.toggle('hidden', !['Arabalar', 'Etkinlik', 'Galeri', 'Mekanlar', 'Oyun verileri', 'Yazılar'].includes(sekme));
-  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { sekme = b.dataset.t; localStorage.setItem('ys.sekme', sekme); sekmeCiz(); scrollTo(0, 0); });
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { sekme = b.dataset.t; localStorage.setItem('ys.sekme', sekme); sekmeCiz(); if (sekme === 'Satın almalar') satisYukle(); scrollTo(0, 0); });
 }
 // ---------- oyunun tabloları (panel-veri.json: oyundan dökülür) ----------
 let VT = null, VY = [], vSec = 'dukkan', vAra = '';
