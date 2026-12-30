@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>IZEA Games · Oyuncular</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0f0f11;color:#f4f2ef;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}h1{font-size:20px;margin:0}
+button{background:#232327;color:inherit;border:1px solid #38383e;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #ff8a3d;outline-offset:2px}
+.sec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.sec button[aria-pressed=true]{background:#ff7a1a;border-color:#ff7a1a;color:#1a0d00}
+.top{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:16px}.top div{background:#1a1a1d;border-radius:12px;padding:14px;color:#aaa6a0;font-size:14px}
+.top b{display:block;color:#f4f2ef;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.top div:first-child b{color:#ff8a3d}
+table{width:100%;border-collapse:collapse;background:#1a1a1d;border-radius:12px;overflow:hidden}
+th,td{padding:13px 12px;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
+thead th{color:#aaa6a0;font-size:13px;font-weight:600}tbody th{font-weight:600}tbody tr{border-top:1px solid #2b2b30}td:last-child{font-weight:800}
+tbody small{display:block;color:#ffb27a;font-weight:400;font-size:13px}tbody small button{padding:6px 10px;margin-top:6px;font-size:13px}
+.not{color:#aaa6a0;font-size:14px}.not p{margin:12px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Oyuncular</h1><button id="yen" hidden>Yenile</button></header>
+<section id="gir" hidden><p>Sayıları görmek için destek@izeagames.com ile gir.</p><button id="gB">Google ile gir</button><p id="gM" class="not" role="status"></p></section>
+<section id="app" hidden>
+ <div class="sec" id="sec"></div>
+ <div class="top"><div><b id="tT">…</b>Toplam</div><div><b id="tI">…</b>iPhone</div><div><b id="tA">…</b>Android</div></div>
+ <table><thead><tr><th scope="col">Oyun</th><th scope="col">iPhone</th><th scope="col">Android</th><th scope="col">Toplam</th></tr></thead><tbody id="tb"></tbody></table>
+ <div class="not"><p id="son" role="status"></p><p>Dakikada bir yenilenir. İnternetsiz oynayanlar sayılmaz.</p><p>Pop It ve Tasty Tycoon oyuncu kaydı göndermediği için listede yok.</p></div>
+</section>
+</main>
+<script src="../fb-santiye.js"></script>
+<script>
+// Bütün oyunların oyuncu sayısı (30 Aralık 2026, kullanıcı: "sadece sayı ve cihaz çeşidi"). Yalnız okur, ad ve kimlik göstermez.
+// Giriş adları ([DEFAULT], and, ys-<proje>, petrol-panel) öteki panellerle aynıdır: orada girilmişse burada yeniden sorulmaz.
+const $ = i => document.getElementById(i), IZIN = 'destek@izeagames.com', ANA = 'santiye-holding';
+const CFG = { apiKey: 'AIzaSyBWbBRkC5LyoJmV2fcIjBxqXLt51MKoFP4', authDomain: 'santiye-holding.firebaseapp.com', projectId: ANA, appId: '1:1046631651073:web:73b0913ae7ad054a69ed00' };
+const CFG_A = { apiKey: 'AIzaSyBfKF-0Rvk4XXVHHZ5vptMG5GyLP0oVFnM', authDomain: 'santiye-753ec.firebaseapp.com', projectId: 'santiye-753ec', messagingSenderId: '141715053710', appId: '1:141715053710:web:f477d0c5ba9b9be16efddf' };
+const DON = [['Şu an', 10], ['24 saat', 1440], ['7 gün', 10080]], auths = {};
+const app0 = FB.initializeApp(CFG); auths[ANA] = FB.getAuth(app0);
+let sec = 0, mesgul = false, V = {};
+const sayi = v => +(v?.integerValue ?? v?.doubleValue ?? 0) || 0, tr = n => n.toLocaleString('tr-TR'), hata = (k, m) => Object.assign(new Error(m), { k });
+function authAl(p, anahtar, ad) { return auths[p] ??= FB.getAuth(FB.initializeApp({ apiKey: anahtar, authDomain: p + '.firebaseapp.com', projectId: p }, ad)); }
+// Şantiye Android'in sunucusu doğrulama (App Check) ister: jeton Şantiye panelinde bir kez girilir, bu tarayıcıda durur.
+let acT = '', acZ = 0;
+function androidAuth() {
+  if (auths['santiye-753ec']) return auths['santiye-753ec'];
+  let j = ''; try { j = localStorage.getItem('acDbgA') || ''; } catch {}
+  if (!j) throw hata('jeton', 'Android jetonu bu tarayıcıda yok.');
+  self.FIREBASE_APPCHECK_DEBUG_TOKEN = j; const a = FB.initializeApp(CFG_A, 'and');
+  FB.initializeAppCheck(a, { provider: new FB.CustomProvider({ getToken: () => Promise.reject(new Error('debug')) }), isTokenAutoRefreshEnabled: true });
+  return auths['santiye-753ec'] = FB.getAuth(a);
+}
+async function acJeton() {
+  if (acT && Date.now() < acZ) return acT;
+  const r = await fetch(`https://content-firebaseappcheck.googleapis.com/v1/projects/${CFG_A.projectId}/apps/${CFG_A.appId}:exchangeDebugToken?key=${CFG_A.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ debug_token: localStorage.getItem('acDbgA') }) });
+  if (!r.ok) throw hata('jeton', 'Android jetonu geçersiz.'); const j = await r.json(); acT = j.token; acZ = Date.now() + Math.max(60, parseInt(j.ttl) - 120) * 1000; return acT;
+}
+async function sor(p, yol, govde, ust = '') {
+  const a = auths[p]; await a.authStateReady(); if (!a.currentUser || a.currentUser.email !== IZIN) throw hata('giris', 'Bir kez giriş ister.');
+  const h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await a.currentUser.getIdToken() }; if (p === CFG_A.projectId) h['X-Firebase-AppCheck'] = await acJeton();
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${p}/databases/(default)/documents${ust}:${yol}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(govde) });
+  if (!r.ok) throw hata('ag', r.status === 403 ? 'Okuma izni yok.' : 'Okunamadı (' + r.status + ').'); return r.json();
+}
+const suz = (alan, op, value) => ({ fieldFilter: { field: { fieldPath: alan }, op, value } });
+const zaman = (t, saatli) => saatli ? { timestampValue: new Date(t).toISOString() } : { integerValue: String(Math.floor(t)) };
+const adet = async (p, kol, alan, t, saatli, ust) => sayi((await sor(p, 'runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: kol }], where: suz(alan, 'GREATER_THAN', zaman(t, saatli)) }, aggregations: [{ alias: 'n', count: {} }] } }, ust))[0]?.result?.aggregateFields?.n);
+// Bir gruptaki satırların yalnız son görülme anı. 5 dakika saklanır; iki alan birlikte sorulmaz (ayrı dizin ister).
+const sakla = {};
+async function anlar(p, kol, alan, kosul, ust, taze) {
+  const a = p + kol, k = sakla[a]; if (k && !taze && Date.now() - k.z < 300000) return k.t;
+  const t = (await sor(p, 'runQuery', { structuredQuery: { from: [{ collectionId: kol }], select: { fields: [{ fieldPath: alan }] }, where: kosul, limit: 10000 } }, ust)).filter(x => x.document).map(x => { const v = x.document.fields?.[alan]; return v?.timestampValue ? +new Date(v.timestampValue) : sayi(v); });
+  sakla[a] = { z: Date.now(), t }; return t;
+}
+const say = (L, t) => L.filter(x => x > t).length, esik = () => DON.map(d => Date.now() - d[1] * 60000);
+// Cihazı satırda yazan oyunlar: Android sayılır, iPhone = toplam - Android
+async function karma(p, kol, alan, saatli, cAlan, cDeger, taze, ust) {
+  const E = esik(), [A, ...T] = await Promise.all([anlar(p, kol, alan, suz(cAlan, 'EQUAL', { stringValue: cDeger }), ust, taze), ...E.map(t => adet(p, kol, alan, t, saatli, ust))]);
+  return T.map((n, i) => { const a = Math.min(n, say(A, E[i])); return [n - a, a]; });
+}
+// Şantiye: her cihazın sunucusu ayrı. Sohbet botları (lg = 0,5) oyuncu değildir, düşülür.
+async function santiye(p, taze) {
+  const E = esik(), [B, ...T] = await Promise.all([anlar(p, 'players', 'updated', suz('lg', 'EQUAL', { doubleValue: .5 }), '', taze), ...E.map(t => adet(p, 'players', 'updated', t))]);
+  return T.map((n, i) => Math.max(0, n - say(B, E[i])));
+}
+let ysC = null, ptC = null;
+async function yetkili(taze) {
+  if (!ysC) { const j = await (await fetch(`https://firestore.googleapis.com/v1/projects/${ANA}/databases/(default)/documents/config/yetkili-servis`, { cache: 'no-store' })).json(), c = JSON.parse(j.fields.json.stringValue); ysC = { p: c.siraP, k: c.siraK }; }
+  const L = [karma(ANA, 'ysSira', 't', true, 'p', 'a', taze)];
+  if (ysC.p && ysC.k) { authAl(ysC.p, ysC.k, 'ys-' + ysC.p); L.push(karma(ysC.p, 'ysSira', 't', true, 'p', 'a', taze).catch(e => { e.p = ysC.p; throw e; })); }
+  const R = await Promise.all(L); return DON.map((_, i) => [0, 1].map(c => R.reduce((s, r) => s + r[i][c], 0)));
+}
+async function petrol(taze) {
+  ptC ??= await (await fetch('../../petrolpatronu/baglanti.json', { cache: 'no-store' })).json(); authAl(ptC.proje, ptC.anahtar, 'petrol-panel');
+  return karma(ptC.proje, 'oyuncu', 't', true, 'c', 'a', taze).catch(e => { e.p = ptC.proje; throw e; });
+}
+const OYUN = [
+  ['santiye', 'Şantiye Holding', async z => { const S = await Promise.allSettled([santiye(ANA, z), (async () => { androidAuth(); return santiye(CFG_A.projectId, z); })()]); if (S[0].status === 'rejected') throw S[0].reason; const e = S[1].reason; if (e) e.p = CFG_A.projectId; return Object.assign(DON.map((_, i) => [S[0].value[i], e ? null : S[1].value[i]]), { e }); }],
+  ['cihan', 'Cihan Devleti', z => karma(ANA, 'u', 't', false, 'p', 'android', z, '/mg/cp')],
+  ['yetkili', 'Yetkili Servis', yetkili],
+  ['petrol', 'Petrol Patronu', petrol]
+];
+const el = (t, x) => { const e = document.createElement(t); if (x != null) e.textContent = x; return e; };
+function ciz() {
+  $('sec').replaceChildren(...DON.map((d, i) => { const b = el('button', d[0]); b.setAttribute('aria-pressed', i === sec); b.onclick = () => { sec = i; ciz(); }; return b; }));
+  let I = 0, A = 0, eksik = false, hazir = false;
+  $('tb').replaceChildren(...OYUN.map(([k, ad]) => {
+    const r = el('tr'), h = el('th', ad), v = V[k], s = v?.d?.[sec]; h.scope = 'row'; r.append(h);
+    if (v?.e) { eksik = true; const m = el('small', (s ? 'Android: ' : '') + v.e.message + ' '); if (v.e.k === 'giris' && v.e.p) { const b = el('button', 'Giriş yap'); b.onclick = () => FB.signInWithPopup(auths[v.e.p], new FB.GoogleAuthProvider()).then(() => yukle(true), x => { m.textContent = 'Giriş yapılamadı: ' + x.code; }); m.append(b); } else if (v.e.k === 'jeton') { const b = el('a', 'Şantiye panelinde "Android dünyası"nı aç'); b.href = '../'; b.style.color = 'inherit'; m.append(b); } h.append(m); }
+    if (s) { hazir = true; I += s[0]; A += s[1] || 0; }
+    r.append(...[s?.[0], s?.[1], s && s[0] + (s[1] || 0)].map(n => el('td', n == null ? (v ? '–' : '…') : tr(n)))); return r;
+  }));
+  $('tT').textContent = hazir ? tr(I + A) + (eksik ? '+' : '') : '…'; $('tI').textContent = hazir ? tr(I) : '…'; $('tA').textContent = hazir ? tr(A) : '…';
+}
+async function yukle(taze) {
+  if (mesgul || document.hidden || $('app').hidden) return; mesgul = true;
+  await Promise.all(OYUN.map(async ([k, , f]) => { try { const d = await f(taze === true); V[k] = { d, e: d.e }; } catch (e) { V[k] = { e: e.k ? e : hata('ag', 'Okunamadı.') , d: null }; if (e.p) V[k].e.p = e.p; console.log(k, e); } ciz(); }));
+  mesgul = false; $('son').textContent = 'Son sayım ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '. "Şu an" son 10 dakikadır.';
+}
+$('yen').onclick = () => yukle(true);
+$('gB').onclick = () => FB.signInWithPopup(auths[ANA], new FB.GoogleAuthProvider()).catch(e => { $('gM').textContent = 'Giriş yapılamadı: ' + e.code; });
+FB.onAuthStateChanged(auths[ANA], u => { const ok = !!u && u.email === IZIN; $('gir').hidden = ok; $('app').hidden = $('yen').hidden = !ok; if (u && !ok) $('gM').textContent = 'Bu hesabın yetkisi yok.'; if (ok) { ciz(); yukle(); } });
+setInterval(yukle, 60000); document.addEventListener('visibilitychange', () => yukle());
+</script>
+</body>
+</html>
