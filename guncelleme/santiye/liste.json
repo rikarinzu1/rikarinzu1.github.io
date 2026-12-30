@@ -1,5 +1,14 @@
 [
  {
+  "s": 6,
+  "o": "a4cbfa3a76e6c6bbda9bcb66000100b3e2b00c8be18e8ebe0a36d110c24ed261",
+  "yi": 77,
+  "ya": 1890,
+  "not": "İade koruması: Google Play'den iade edilen külçe geri alınır, 2 iadeden sonra külçe satışı kapanır",
+  "t": "2026-12-30T11:22:18.191Z",
+  "b": 2758185
+ },
+ {
   "s": 5,
   "o": "94d5d4f8b6eeb52fba7b3ad7ea87295e08d4ff525f2574a735239d747d313014",
   "yi": 77,
@@ -25,14 +34,5 @@
   "not": "Yarışı baştan başlat düğmesi + fabrika satma",
   "t": "2026-12-28T21:31:11.361Z",
   "b": 2748967
- },
- {
-  "s": 2,
-  "o": "34aa8f3c2023467a6383259e659a6c3b293e77e54fcc7e9e2c81d4942d020309",
-  "yi": 77,
-  "ya": 1890,
-  "not": "Fabrika satma: Fabrika sekmesinde ödenenin yarısına satış",
-  "t": "2026-12-28T20:59:33.736Z",
-  "b": 2746156
  }
 ]
