@@ -174,7 +174,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
     </section>
 
     <section id="t-oyuncu" class="hidden">
-      <div class="card"><h2>Aktif oyuncular</h2><div class="mut">Online bağlı oyuncular sayılır. Oyun açıkken her 5 dakikada bir "buradayım" kaydı atar. Sayım her seferinde sunucudan yapılır.</div>
+      <div class="card"><h2>🌉 Ortak dünya</h2><div class="mut">iPhone ve Android oyuncuları genel sohbette, dünya sıralamasında, özel mesajda ve arkadaş listesinde birlikte görünür. Birlik, ihale, borsa, lig, yarış, para ve külçe ayrı kalır. Değişiklik 5 dakika içinde oyuna yansır.</div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="kpOn" disabled onchange="kopruYaz(this.checked)" style="width:auto"><b>Ortak dünya açık</b></label></div>
+      <div class="card"><h2>Aktif oyuncular</h2><div class="mut">Online bağlı oyuncular sayılır. Oyun açıkken her 5 dakikada bir "buradayım" kaydı atar. Sayım her seferinde sunucudan yapılır. Ortak dünya açıkken bu sayılar iPhone ve Android'in toplamıdır; ayrı ayrı sayı Oyuncular panelinde.</div>
         <div id="acGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px">Yükleniyor…</div>
         <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="mut" id="acAt"></span><button class="btn gh sm" onclick="loadActive()">🔄 Yenile</button></div>
       </div>
@@ -276,6 +278,14 @@ let andOk = false;
 const andReady = () => Promise.race([authA.authStateReady().then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 12000))]).then(ok => { if (ok) andOk = true; return ok; });
 setTimeout(() => { try { if (localStorage.getItem('acDbgA') && andInit()) andReady(); } catch(e){} }, 0);   // jeton kayıtlıysa sayfa açılırken hazırla
 const wdb = () => WORLD === 'and' ? dbA : db;
+/* 🌉 Ortak dünya: `kp` alanı olan kayıt öteki dünyadaki oyuncunun kopyasıdır. Para, külçe, kasa işlemi kopyaya YAZILMAZ, oyuncuya ulaşmaz. */
+const kpAd = k => k === 'and' ? 'Android' : 'iPhone', kpYazi = k => 'Bu oyuncu ' + kpAd(k) + ' dünyasında. Üstten ' + kpAd(k) + ' dünyasına geçip yeniden dene.';
+async function kodOku(w, code){ const c = await FB.getDoc(FB.doc(w, 'codes', code)); if (c.exists() && c.data().kp){ const e = new Error(kpYazi(c.data().kp)); e.ku = e.message; throw e; } return c; }
+async function kopruOku(){ try { const s = await FB.getDoc(FB.doc(db, 'config', 'kopru')); $('kpOn').checked = !!(s.exists() && +s.data().on === 1); $('kpOn').disabled = false; } catch(e){ toast('Ortak dünya ayarı okunamadı: ' + (e.code||e.message)); } }
+async function kopruYaz(v){
+  if (!confirm(v ? 'iPhone ve Android oyuncuları aynı sohbette ve aynı dünya sıralamasında görünsün mü?' : 'Ortak dünya kapatılsın mı? Oyuncular birbirinin sıralamasından birkaç dakikada kalkar.')) return kopruOku();
+  try { await FB.setDoc(FB.doc(db, 'config', 'kopru'), {on:v ? 1 : 0, updated:Date.now()}); toast(v ? '🌉 Ortak dünya açıldı' : 'Ortak dünya kapatıldı'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); } kopruOku();
+}
 async function setWorld(w){
   if (w === 'and'){
     const fresh = !andOk;
@@ -489,7 +499,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   $('t-' + b.dataset.t).classList.remove('hidden'); if (b.dataset.t==='mudahale') hidePaint();
   chStop(); dmStop(); if (b.dataset.t==='sohbet') chStart(); if (b.dataset.t==='dm') dmStart();
-  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen(); if (b.dataset.t==='yaris') yAcil(); if (b.dataset.t==='borsa') bYukle(); if (b.dataset.t==='asistan') asOpen();
+  if (b.dataset.t==='sikayet') loadReports(); if (b.dataset.t==='veri') veriLoad(); if (b.dataset.t==='oyuncu'){ kopruOku(); loadActive(); loadPlayers(); showSiteN(); } if (b.dataset.t==='duyuru') showAnn(); if (b.dataset.t==='mod') modLoad(); if (b.dataset.t==='kulce') kuOpen(); if (b.dataset.t==='yaris') yAcil(); if (b.dataset.t==='borsa') bYukle(); if (b.dataset.t==='asistan') asOpen();
 });
 async function loadCfg(){
   try { const s = await FB.getDoc(FB.doc(db, 'config', 'live')); cur = s.exists() ? s.data() : {}; } catch(e){ cur = {}; toast('Ayarlar okunamadı: ' + (e.code||e.message)); }
@@ -615,7 +625,7 @@ function kuReset(){ kuDo = null; $('kSure').classList.add('hidden'); }
 function kuOpen(){ if (KU && KU.w !== WORLD){ KU = null; $('kInfo').innerHTML = ''; $('kForms').classList.add('hidden'); } kuReset(); kuLog(); }
 async function kuGet(code, w){
   code = String(code||'').trim().toUpperCase(); if (code.length !== 6) throw {ku:'Kod 6 karakter olmalı.'};
-  const c = await FB.getDoc(FB.doc(w, 'codes', code)); if (!c.exists()) throw {ku:code + ' koduyla oyuncu bulunamadı.'};
+  const c = await kodOku(w, code); if (!c.exists()) throw {ku:code + ' koduyla oyuncu bulunamadı.'};
   const uid = c.data().uid; if (/^bot_/.test(uid)) throw {ku:'Bu bir sohbet botu.'};
   const [p, k] = await Promise.all([FB.getDoc(FB.doc(w, 'players', uid)), FB.getDoc(FB.doc(w, 'kulce', uid))]);
   return {uid, code, p:p.exists() ? p.data() : {}, k:k.exists() ? k.data() : null};
@@ -628,7 +638,7 @@ async function kuFind(code){
     const [tx, same] = await Promise.all([FB.getDocs(FB.query(FB.collection(w, 'kulceTx'), FB.where('uid', '==', o.uid))),
       o.p.name ? FB.getDocs(FB.query(FB.collection(w, 'players'), FB.where('name', '==', o.p.name), FB.limit(10))) : null]);
     const T = []; tx.forEach(d => T.push(d.data())); T.sort((a, b) => (+b.pAt||0) - (+a.pAt||0));
-    const D = []; if (same) same.forEach(d => { if (d.id !== o.uid && !/^bot_/.test(d.id)) D.push([d.id, d.data()]); });
+    const D = []; if (same) same.forEach(d => { if (d.id !== o.uid && !/^bot_/.test(d.id) && !d.data().kp) D.push([d.id, d.data()]); });
     const B = await Promise.all(D.map(([u]) => FB.getDoc(FB.doc(w, 'kulce', u))));
     if (W !== WORLD) return;
     KU = {w:W, uid:o.uid, code:o.code, name:nm};
@@ -685,7 +695,7 @@ async function sendGift(){
   const code = $('gCode').value.trim().toUpperCase(), amt = Math.max(0, +$('gAmt').value || 0), msg = $('gMsg').value.trim();
   if (code.length !== 6) return toast('Kod 6 karakter olmalı.');
   try {
-    const c = await FB.getDoc(FB.doc(wdb(), 'codes', code)); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.');
+    const c = await kodOku(wdb(), code); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.');
     await FB.setDoc(FB.doc(wdb(), 'gifts', c.data().uid), {amount:amt, msg, at:Date.now()});
     toast('🎁 Hediye gönderildi'); $('gAmt').value = ''; $('gMsg').value = '';
   } catch(e){ toast('Gönderilemedi: ' + (e.code||e.message)); }
@@ -738,9 +748,9 @@ async function loadPlayers(){
   try {
     if (cur && cur.pnHide) await pnMigrate();
     const n = hideList().length;
-    const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'players'), FB.orderBy('nw','desc'), FB.limit(50 + n)));
+    const s = await FB.getDocs(FB.query(FB.collection(wdb(), 'players'), FB.orderBy('nw','desc'), FB.limit(200 + n)));
     if (w !== WORLD) return;
-    PL = s.docs.map(d => Object.assign({}, d.data(), {_id:d.id})); plW = w; plPaint();
+    PL = s.docs.map(d => Object.assign({}, d.data(), {_id:d.id})).filter(p => !p.kp); plW = w; plPaint();
   } catch(e){ $('plList').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
 function plPaint(){
@@ -782,7 +792,7 @@ async function mFind(){
   if (code.length !== 6) return toast('Kod 6 karakter olmalı.');
   $('mInfo').textContent = 'Aranıyor…';
   try {
-    const c = await FB.getDoc(FB.doc(wdb(), 'codes', code)); if (!c.exists()) return $('mInfo').textContent = 'Bu kodla oyuncu bulunamadı.';
+    const c = await kodOku(wdb(), code); if (!c.exists()) return $('mInfo').textContent = 'Bu kodla oyuncu bulunamadı.';
     mUid = c.data().uid; const p = await FB.getDoc(FB.doc(wdb(), 'players', mUid)), d = p.exists() ? p.data() : {};
     mName = d.name || code;
     $('mInfo').innerHTML = '<b>' + esc(mName) + '</b> · ' + esc(code) + '<br>Net değer: <b>' + fmt(Math.round(d.nw||0)) + '</b> · Seviye ' + (d.lvl|0) + ' · Son görülme: ' + (d.updated ? new Date(d.updated).toLocaleString('tr-TR') : '-');
@@ -834,7 +844,7 @@ async function bYukle(uid){
 }
 async function bBul(){
   const k = $('bCode').value.trim().toUpperCase(); if (k.length !== 6) return toast('Kod 6 karakter olmalı.');
-  try { const c = await FB.getDoc(FB.doc(wdb(), 'codes', k)); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.'); await bYukle(c.data().uid); } catch(e){ toast('Okunamadı: ' + (e.code || e.message)); }
+  try { const c = await kodOku(wdb(), k); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.'); await bYukle(c.data().uid); } catch(e){ toast('Okunamadı: ' + (e.code || e.message)); }
 }
 
 /* ---- 1.6.7: Oyuncu moderatörler ---- */
@@ -842,7 +852,7 @@ const BAN_UNTIL = 4102444800000; // 2100 yılı: kalıcı
 const fdt = t => t ? new Date(t).toLocaleString('tr-TR') : '-';
 async function modByCode(code){
   code = String(code||'').trim().toUpperCase(); if (code.length !== 6){ toast('Kod 6 karakter olmalı.'); return null; }
-  const c = await FB.getDoc(FB.doc(wdb(), 'codes', code)); if (!c.exists()){ toast('Bu kodla oyuncu bulunamadı.'); return null; }
+  const c = await kodOku(wdb(), code); if (!c.exists()){ toast('Bu kodla oyuncu bulunamadı.'); return null; }
   const uid = c.data().uid, p = await FB.getDoc(FB.doc(wdb(), 'players', uid));
   return {uid, code, n:(p.exists() && p.data().name) || code};
 }
@@ -874,7 +884,7 @@ const sq = s => esc(String(s||'Firma').replace(/['\\]/g,''));
 async function modLoad(){
   const box = (id, h) => { if ($(id)) $(id).innerHTML = h; };
   try { const s = await FB.getDocs(FB.collection(wdb(), 'mods'));
-    box('modList', s.size ? '<table><tr><th>Moderatör</th><th>Kod</th><th>Ne zamandan beri</th><th></th></tr>' + s.docs.map(d => { const m = d.data(); return '<tr><td>🛡️ <b>' + esc(m.n) + '</b></td><td>' + esc(m.code) + '</td><td>' + fdt(m.at) + '</td><td><button class="btn gh sm" onclick="modRemove(\'' + d.id + '\',\'' + sq(m.n) + '\')">Moderatörlüğü al</button></td></tr>'; }).join('') + '</table>' : '<div class="mut">Henüz moderatör yok. Yukarıya bir oyuncunun arkadaş kodunu yaz.</div>');
+    box('modList', s.size ? '<table><tr><th>Moderatör</th><th>Kod</th><th>Ne zamandan beri</th><th></th></tr>' + s.docs.map(d => { const m = d.data(); return '<tr><td>🛡️ <b>' + esc(m.n) + '</b></td><td>' + esc(m.code) + '</td><td>' + fdt(m.at) + '</td><td>' + (m.kp ? '<span class="mut">' + kpAd(m.kp) + ' dünyasının moderatörü</span>' : '<button class="btn gh sm" onclick="modRemove(\'' + d.id + '\',\'' + sq(m.n) + '\')">Moderatörlüğü al</button>') + '</td></tr>'; }).join('') + '</table>' : '<div class="mut">Henüz moderatör yok. Yukarıya bir oyuncunun arkadaş kodunu yaz.</div>');
   } catch(e){ box('modList', 'Okunamadı: ' + esc(e.code||e.message) + ' — Firebase kurallarını güncelledin mi?'); }
   try { const s = await FB.getDocs(FB.collection(wdb(), 'banReq')); MODS.req = s.docs.map(d => Object.assign({id:d.id}, d.data())).sort((a,b) => (b.at||0) - (a.at||0));
     box('banReqList', MODS.req.length ? '<table><tr><th>Tarih</th><th>Oyuncu</th><th>Öneren moderatör</th><th>Sebep</th><th></th></tr>' + MODS.req.map(r => '<tr><td>' + fdt(r.at) + '</td><td><b>' + esc(r.tN) + '</b>' + (r.x ? '<div class="mut">“' + esc(r.x) + '”</div>' : '') + '</td><td>' + esc(r.byN) + '</td><td>' + esc(r.reason) + '</td><td style="white-space:nowrap"><button class="btn sm" onclick="banReqOk(\'' + r.id + '\',\'' + sq(r.tN) + '\')">⛔ Yasakla</button> <button class="btn gh sm" onclick="banReqNo(\'' + r.id + '\')">Reddet</button></td></tr>').join('') + '</table>' : '<div class="mut">Bekleyen öneri yok 🎉</div>');
@@ -924,7 +934,7 @@ function chPaintP(bottom){
   const box = $('chList'); let day = '';
   box.innerHTML = CHP.msgs.map(m => { const d = new Date(m.t||0), dk = d.toLocaleDateString('tr-TR');
     const sep = dk !== day ? '<div class="mut" style="text-align:center;font-size:12px;margin:8px 0">— ' + dk + ' —</div>' : ''; day = dk;
-    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)' + (m.n === CH_ADM ? ';background:#ff6b1a1a;border-radius:8px' : '') + '"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a>' + (m.n === CH_ADM ? '' : ' <a href="#" title="Özel mesaj at" style="text-decoration:none" onclick="dmOpen(\'' + esc(m.u) + '\',\'' + esc(String(m.n||'Firma').replace(/[\'\\\\]/g,'')) + '\');return false">✉️</a>') + '<div style="word-wrap:break-word">' + esc(m.x) + '</div></div>' + (m.n === CH_ADM ? '' : '<button class="btn gh sm" title="Genel sohbette kalıcı yasakla" onclick="banUid(\'' + esc(m.u) + '\',\'' + esc(String(m.n||'Firma').replace(/[\'\\\\]/g,'')) + '\')">⛔</button> ') + '<button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
+    return sep + '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line)' + (m.n === CH_ADM ? ';background:#ff6b1a1a;border-radius:8px' : '') + '"><span class="mut" style="font-size:12px;min-width:42px">' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + '</span><div style="flex:1;min-width:0"><a href="#" style="color:#ffb27a;font-weight:700;text-decoration:none" onclick="chWho(\'' + esc(m.u) + '\');return false">' + esc(m.n||'Firma') + '</a>' + (m.kp ? ' <span class="mut" style="font-size:11px">' + kpAd(m.kp) + '</span>' : '') + (m.n === CH_ADM || m.kp ? '' : ' <a href="#" title="Özel mesaj at" style="text-decoration:none" onclick="dmOpen(\'' + esc(m.u) + '\',\'' + esc(String(m.n||'Firma').replace(/[\'\\\\]/g,'')) + '\');return false">✉️</a>') + '<div style="word-wrap:break-word">' + esc(m.x) + '</div></div>' + (m.n === CH_ADM ? '' : '<button class="btn gh sm" title="Genel sohbette kalıcı yasakla" onclick="banUid(\'' + esc(m.u) + '\',\'' + esc(String(m.n||'Firma').replace(/[\'\\\\]/g,'')) + '\')">⛔</button> ') + '<button class="btn gh sm" title="Mesajı sil" onclick="chDel(\'' + esc(m.id) + '\')">🗑️</button></div>'; }).join('') || '<div class="mut" style="text-align:center;margin:20px 0">Henüz mesaj yok.</div>';
   if (bottom) box.scrollTop = box.scrollHeight;
 }
 const CH_ADM = '🛡️ ADMIN';
@@ -964,7 +974,7 @@ function dmPaintC(){
 }
 async function dmFind(){
   const code = $('dmCode').value.trim().toUpperCase(); if (code.length !== 6) return toast('Kod 6 karakter olmalı.');
-  try { const c = await FB.getDoc(FB.doc(wdb(), 'codes', code)); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.');
+  try { const c = await kodOku(wdb(), code); if (!c.exists()) return toast('Bu kodla oyuncu bulunamadı.');
     const uid = c.data().uid, p = await FB.getDoc(FB.doc(wdb(), 'players', uid)); $('dmCode').value = ''; dmOpen(uid, p.exists() ? p.data().name : code);
   } catch(e){ toast('Okunamadı: ' + (e.code||e.message)); }
 }
