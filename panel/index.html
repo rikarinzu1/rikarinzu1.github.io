@@ -283,7 +283,7 @@ const kpAd = k => k === 'and' ? 'Android' : 'iPhone', kpYazi = k => 'Bu oyuncu '
 async function kodOku(w, code){ const c = await FB.getDoc(FB.doc(w, 'codes', code)); if (c.exists() && c.data().kp){ const e = new Error(kpYazi(c.data().kp)); e.ku = e.message; throw e; } return c; }
 async function kopruOku(){ try { const s = await FB.getDoc(FB.doc(db, 'config', 'kopru')); $('kpOn').checked = !!(s.exists() && +s.data().on === 1); $('kpOn').disabled = false; } catch(e){ toast('Ortak dünya ayarı okunamadı: ' + (e.code||e.message)); } }
 async function kopruYaz(v){
-  if (!confirm(v ? 'iPhone ve Android oyuncuları aynı sohbette ve aynı dünya sıralamasında görünsün mü?' : 'Ortak dünya kapatılsın mı? Oyuncular birbirinin sıralamasından birkaç dakikada kalkar.')) return kopruOku();
+  if (!v && !confirm('Ortak dünya kapatılsın mı? Oyuncular birbirinin sıralamasından birkaç dakikada kalkar.')) return kopruOku();
   try { await FB.setDoc(FB.doc(db, 'config', 'kopru'), {on:v ? 1 : 0, updated:Date.now()}); toast(v ? '🌉 Ortak dünya açıldı' : 'Ortak dünya kapatıldı'); } catch(e){ toast('Kaydedilemedi: ' + (e.code||e.message)); } kopruOku();
 }
 async function setWorld(w){
