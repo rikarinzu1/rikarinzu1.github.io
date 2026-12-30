@@ -255,12 +255,17 @@ async function bagla() {
   } catch (h) { cfg.siraP = e.p; cfg.siraK = e.k; if (!yeniVar()) kaynak = 'eski'; m.textContent = baglaHata(h); }
   $('#srPB').disabled = false;
 }
+// Şüpheli uyarısı (30 Aralık 2026, kullanıcı istedi): yalnız işaret koyar, kimseyi gizlemez. İlk kayıttan son habere kadar günde 4 ilçeden hızlı açan (8 ilçe ve üstü) ya da makas puanı listenin ortasının 8 katını geçen.
+// Yedekten dönen ya da eski sürümden ilçeleriyle gelen gerçek oyuncu da işaretlenebilir.
+const supheIlce = x => { if (!(x.i >= 8) || !x.ilk || !x.son) return ''; const g = Math.max(.25, (new Date(x.son) - new Date(x.ilk)) / 864e5); return (x.i - 1) / g > 4 ? (g < 1 ? 'bir günden kısa sürede ' : Math.round(g) + ' günde ') + x.i + ' ilçe' : ''; };
+const supheMakas = x => { const M = makasL.slice(0, 20).map(q => q.m).sort((a, b) => a - b), o = M[M.length >> 1] || 0; return M.length > 4 && x.m > 5000 && x.m > o * 8 ? 'puan ötekilerden çok yüksek' : ''; };
+const supheY = n => n ? `<small style="color:#ffb020;font-weight:700">⚠️ Şüpheli: ${kacis(n)}</small>` : '';
 function siraCiz() {
   const q = $('#srAra').value.trim().toLocaleLowerCase('tr-TR'), alt = x => [x.d, x.mem ? 'memleket ' + String(x.mem).padStart(2, '0') : '', 'Seviye ' + x.l, x.p === 'a' ? 'Android' : 'iPhone', x.ilk ? 'ilk kayıt ' + zamanY(x.ilk) : '', x.son ? 'son ' + zamanY(x.son) : ''].filter(Boolean).map(kacis).join(' • ');
   const L = siraL.map((x, k) => [x, k + 1]).filter(([x]) => !q || (x.n + ' ' + x.d).toLocaleLowerCase('tr-TR').includes(q));
-  $('#srL').innerHTML = L.map(([x, k]) => `<div class="pk"><div><b>${k}. ${kacis(x.n)} • ${x.i} ilçe</b><small>${alt(x)}</small></div><button data-gz="${kacis(x.id)}">Gizle</button></div>`).join('') || (siraL.length ? '<p class="not">Aramana uyan oyuncu yok.</p>' : '');
+  $('#srL').innerHTML = L.map(([x, k]) => `<div class="pk"><div><b>${k}. ${kacis(x.n)} • ${x.i} ilçe</b><small>${alt(x)}</small>${supheY(supheIlce(x))}</div><button data-gz="${kacis(x.id)}">Gizle</button></div>`).join('') || (siraL.length ? '<p class="not">Aramana uyan oyuncu yok.</p>' : '');
   $('#mkG').classList.toggle('hidden', !makasL.length);
-  $('#mkL').innerHTML = makasL.map((x, k) => [x, k + 1]).filter(([x]) => !q || x.n.toLocaleLowerCase('tr-TR').includes(q)).map(([x, k]) => `<div class="pk"><div><b>${k}. ${kacis(x.n)} • ${x.m.toLocaleString('tr-TR')} puan</b><small>${['Seviye ' + x.l, x.p === 'a' ? 'Android' : 'iPhone', x.son ? 'son ' + zamanY(x.son) : ''].filter(Boolean).map(kacis).join(' • ')}</small></div>${kaynak === 'yeni' ? `<button data-gz="${kacis(x.id)}">Gizle</button>` : ''}</div>`).join('');
+  $('#mkL').innerHTML = makasL.map((x, k) => [x, k + 1]).filter(([x]) => !q || x.n.toLocaleLowerCase('tr-TR').includes(q)).map(([x, k]) => `<div class="pk"><div><b>${k}. ${kacis(x.n)} • ${x.m.toLocaleString('tr-TR')} puan</b><small>${['Seviye ' + x.l, x.p === 'a' ? 'Android' : 'iPhone', x.son ? 'son ' + zamanY(x.son) : ''].filter(Boolean).map(kacis).join(' • ')}</small>${supheY(supheMakas(x))}</div>${kaynak === 'yeni' ? `<button data-gz="${kacis(x.id)}">Gizle</button>` : ''}</div>`).join('');
   $('#srG').classList.toggle('hidden', !gizliL.length);
   $('#srGL').innerHTML = gizliL.map(x => `<div class="pk"><div><b>${kacis(x.n)} • ${x.i} ilçe</b><small>${[x.d, 'Seviye ' + x.l, x.p === 'a' ? 'Android' : 'iPhone', 'gizlendi ' + zamanY(x.son)].filter(Boolean).map(kacis).join(' • ')}</small></div><button data-ga="${kacis(x.id)}">Geri aç</button></div>`).join('');
   document.querySelectorAll('[data-gz]').forEach(e => e.onclick = async () => {
