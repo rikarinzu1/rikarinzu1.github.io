@@ -34,7 +34,7 @@ h3{font-size:14px;color:#9fb1bf;font-weight:700;margin:14px 0 2px;text-transform
 <script>
 (async () => {
 const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
-const ALLOWED = ['destek@izeagames.com'], OYUNLAR = [['santiye', 'Şantiye Holding'], ['cihan', 'Cihan Devleti'], ['servis', 'Yetkili Servis']];
+const ALLOWED = ['destek@izeagames.com'], OYUNLAR = [['santiye', 'Şantiye Holding'], ['cihan', 'Cihan Devleti'], ['servis', 'Yetkili Servis'], ['petrol', 'Petrol Patronu']];
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 let db, ayar = {}, liste = {}, mesaj = {};
 // Firebase ayarı Şantiye panelinden okunur (paket işaretleri santiye-holding projesinde, config/guncelleme belgesinde durur)
