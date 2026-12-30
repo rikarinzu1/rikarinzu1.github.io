@@ -34,6 +34,7 @@ tbody small{display:block;color:#ffb27a;font-weight:400;font-size:13px}tbody sma
 </section>
 </main>
 <script src="../fb-santiye.js"></script>
+<script src="../ys-cift.js"></script>
 <script>
 // Bütün oyunların oyuncu sayısı (30 Aralık 2026, kullanıcı: "sadece sayı ve cihaz çeşidi"). Yalnız okur, ad ve kimlik göstermez.
 // Giriş adları ([DEFAULT], and, ys-<proje>, petrol-panel) öteki panellerle aynıdır: orada girilmişse burada yeniden sorulmaz.
@@ -92,7 +93,8 @@ async function yetkili(taze) {
   if (!ysC) { const j = await (await fetch(`https://firestore.googleapis.com/v1/projects/${ANA}/databases/(default)/documents/config/yetkili-servis`, { cache: 'no-store' })).json(), c = JSON.parse(j.fields.json.stringValue); ysC = { p: c.siraP, k: c.siraK }; }
   const L = [karma(ANA, 'ysSira', 't', true, 'p', 'a', taze)];
   if (ysC.p && ysC.k) { authAl(ysC.p, ysC.k, 'ys-' + ysC.p); L.push(karma(ysC.p, 'ysSira', 't', true, 'p', 'a', taze).catch(e => { e.p = ysC.p; throw e; })); }
-  const R = await Promise.all(L); return DON.map((_, i) => [0, 1].map(c => R.reduce((s, r) => s + r[i][c], 0)));
+  const R = await Promise.all(L), C = L.length > 1 ? await ysCift((y, g) => sor(y === 'eski' ? ANA : ysC.p, 'runQuery', g)) : [], E = esik();
+  return DON.map((_, i) => [0, 1].map(c => Math.max(0, R.reduce((s, r) => s + r[i][c], 0) - C.filter(x => x.a === c && x.t > E[i]).length)));
 }
 async function petrol(taze) {
   ptC ??= await (await fetch('../../petrolpatronu/baglanti.json', { cache: 'no-store' })).json(); authAl(ptC.proje, ptC.anahtar, 'petrol-panel');

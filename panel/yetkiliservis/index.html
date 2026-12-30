@@ -101,6 +101,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 </main>
 <div class="bar hidden" id="bar"><span id="msg" role="status"></span><button id="defBtn">Varsayılana döndür</button><button class="gold" id="saveBtn">Kaydet ve yayınla</button></div>
 <script src="../fb.js"></script>
+<script src="../ys-cift.js"></script>
 <script>
 (async () => {
 const { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc } = window.FB;
@@ -199,6 +200,8 @@ async function canliYukle(taze) {
   await Promise.all(Y.map(async y => { try {
     const [a, b, c, d, h, q, l] = await Promise.all([say(y, 5), say(y, 10), say(y, 60), say(y, 1440), say(y, 10080), andOku(y), fs(':runQuery', { structuredQuery: { from: [{ collectionId: 'ysSira' }], where: kosul(10), orderBy: [{ field: { fieldPath: 't' }, direction: 'DESCENDING' }], limit: 100 } }, null, y)]);
     n5 += a; n10 += b; n60 += c; n24 += d; n7 += h; A.push(...q); L.push(...l.filter(x => x.document).map(x => siraOku(x.document))); ok++; } catch (e) { hata.push([y, e]); } }));
+  let C = []; if (ok > 1) try { C = await ysCift((y, g) => fs(':runQuery', g, null, y)); } catch (e) { console.log('cift', e); }
+  const cift = (dk, a) => C.filter(x => x.t > Date.now() - dk * 60000 && (!a || x.a)).length;
   cnSure = false; const m = $('#cnM'), g = hata.find(([y, e]) => y === 'yeni' && e.status === 401); m.classList.toggle('hidden', !hata.length);
   if (g) { m.innerHTML = '1.0.6 ve sonrasını saymak için bu tarayıcıda bir kez Google ile girmen gerekiyor. <button id="cnG" class="gold">Giriş yap</button>'; $('#cnG').onclick = async () => { try { await signInWithPopup(auth2Al(cfg.siraP, cfg.siraK), new GoogleAuthProvider()); canliYukle(); siraYukle(); } catch (h) { m.textContent = baglaHata(h); } }; }
   else if (hata.length) m.textContent = (hata[0][0] === 'yeni' ? '1.0.6 ve sonrası' : '1.0.5 ve öncesi') + ' sayılamadı: ' + (hata[0][1].status === 403 ? KURALYOK : hata[0][1].message);
@@ -206,8 +209,8 @@ async function canliYukle(taze) {
   L.sort((a, b) => new Date(b.son) - new Date(a.son)); const an = L.filter(x => x.p === 'a').length;
   $('#cnN').textContent = n10.toLocaleString('tr-TR'); $('#cnA').textContent = 'oyuncu, son 10 dakikada' + (hata.length ? (hata[0][0] === 'yeni' ? ' (yalnız 1.0.5 ve öncesi)' : ' (yalnız 1.0.6 ve sonrası)') : '');
   $('#cnS').textContent = (L.length ? (L.length - an) + ' iPhone, ' + an + ' Android' + (n10 > L.length ? ' (son ' + L.length + ' kişide)' : '') + ' • ' : '') + 'saat ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  const tr = n => n.toLocaleString('tr-TR'), andS = dk => A.filter(t => t > Date.now() - dk * 60000).length;
-  $('#cnK').innerHTML = [['Son 5 dakika', n5], ['Son 1 saat', n60, 60], ['Son 24 saat', n24, 1440], ['Son 7 gün', n7, 10080]].map(([a, n, dk]) => { const x = dk ? Math.min(n, andS(dk)) : 0; return `<div><b>${tr(n)}</b>${a}${dk ? `<small>${tr(n - x)} iPhone<br>${tr(x)} Android</small>` : ''}</div>`; }).join('');
+  const tr = n => n.toLocaleString('tr-TR'), andS = dk => A.filter(t => t > Date.now() - dk * 60000).length - cift(dk, 1);
+  $('#cnK').innerHTML = [['Son 5 dakika', n5], ['Son 1 saat', n60 - cift(60), 60], ['Son 24 saat', n24 - cift(1440), 1440], ['Son 7 gün', n7 - cift(10080), 10080]].map(([a, n, dk]) => { const x = dk ? Math.min(n, andS(dk)) : 0; return `<div><b>${tr(n)}</b>${a}${dk ? `<small>${tr(n - x)} iPhone<br>${tr(x)} Android</small>` : ''}</div>`; }).join('');
   $('#cnL').innerHTML = L.map(x => `<div class="pk"><div><b>${kacis(x.n)}</b><small>${['Seviye ' + x.l, x.i + ' ilçe', x.p === 'a' ? 'Android' : 'iPhone'].map(kacis).join(' • ')}</small></div><small>${(d => d < 1 ? 'şimdi' : d + ' dk önce')(Math.max(0, Math.floor((Date.now() - new Date(x.son)) / 60000)))}</small></div>`).join('') || '<p class="not">Şu an kimse yok.</p>';
 }
 setInterval(canliYukle, 60000); document.addEventListener('visibilitychange', () => canliYukle());
