@@ -21,7 +21,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 #tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:8px}#tabs button{flex:0 0 auto;padding:10px 14px;font-size:14px}
 .al{display:grid;gap:4px;padding:8px 0;font-size:14px;color:#b7c5d0}.al input[type=text],.al input[type=number],.al input[type=datetime-local],.card>input,.card>select,.al select{width:100%;background:#0a1119;color:#fff;border:1px solid #ffffff3a;border-radius:9px;padding:10px;font-size:16px}.al input[type=color]{width:90px;height:40px;background:#0a1119;border:2px solid #ffffff3a;border-radius:9px}
 .sat{border-top:1px solid #ffffff14;padding:6px 0}.sat summary{cursor:pointer;padding:8px 0;font-weight:700}.deg{color:#ffc933;font-size:12px}.iki{display:flex;gap:8px}.etk{border:1px solid #ffffff24;border-radius:12px;padding:12px;margin-top:10px}.etk .ust{display:flex;justify-content:space-between;align-items:center}
-.cnU{display:flex;align-items:center;gap:16px;margin:10px 0}.cnU strong{font-size:52px;line-height:1;color:#ffc933;font-variant-numeric:tabular-nums}.cnU>div{flex:1;font-weight:700}.cnU small{display:block;font-weight:400}.cnK{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.cnK div{background:#0a1119;border-radius:10px;padding:10px 12px;font-size:13px;color:#9fb1bf}.cnK b{display:block;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.cnU{display:flex;align-items:center;gap:16px;margin:10px 0}.cnU strong{font-size:52px;line-height:1;color:#ffc933;font-variant-numeric:tabular-nums}.cnU>div{flex:1;font-weight:700}.cnU small{display:block;font-weight:400}.cnK small{display:block;margin-top:4px;color:#dbe5ec}.cnK{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:8px}.cnK div{background:#0a1119;border-radius:10px;padding:10px 12px;font-size:13px;color:#9fb1bf}.cnK b{display:block;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
 .dosya{display:inline-block;background:#2b3d4d;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
 </style></head><body>
 <header><h1>Yetkili Servis Paneli</h1><small id="who"></small><button id="outBtn" class="hidden">Çıkış</button></header>
@@ -188,15 +188,17 @@ async function siraYukle() {
   siraCiz();
 }
 // Anlık oyuncu sayısı (27 Aralık 2026, kullanıcı: "anlık kaç kişi oynuyor görmek istiyorum, panelde"). ysSira satırındaki t (sunucu saati) son haberdir; iki sıralama projesi birlikte sayılır, aynı kişi ikisinde birden olmaz.
-let cnSure = false;
-async function canliYukle() {
+// iPhone / Android ayrımı (30 Aralık 2026): Android satırları (p = 'a') yalnız t alanıyla okunur, 5 dakikada bir ya da Yenile'ye basınca; iPhone = toplam - Android. p ve t birlikte sorulmaz, yoksa ayrı dizin ister.
+let cnSure = false; const cnAnd = {};
+async function canliYukle(taze) {
   if (cnSure || document.hidden || $('#app').classList.contains('hidden')) return; cnSure = true;
   const kosul = dk => ({ fieldFilter: { field: { fieldPath: 't' }, op: 'GREATER_THAN', value: { timestampValue: new Date(Date.now() - dk * 60000).toISOString() } } }), Y = yeniVar() ? ['yeni', 'eski'] : ['eski'], hata = [];
   const say = async (y, dk) => sayiF((await fs(':runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'ysSira' }], where: kosul(dk) }, aggregations: [{ alias: 'n', count: {} }] } }, null, y))?.[0]?.result?.aggregateFields?.n);
-  let n10 = 0, n5 = 0, n60 = 0, n24 = 0, L = [], ok = 0;
+  let n10 = 0, n5 = 0, n60 = 0, n24 = 0, n7 = 0, A = [], L = [], ok = 0;
+  const andOku = async y => { const k = cnAnd[y]; if (k && taze !== true && Date.now() - k.z < 300000) return k.t; const t = (await fs(':runQuery', { structuredQuery: { from: [{ collectionId: 'ysSira' }], select: { fields: [{ fieldPath: 't' }] }, where: { fieldFilter: { field: { fieldPath: 'p' }, op: 'EQUAL', value: { stringValue: 'a' } } }, limit: 5000 } }, null, y)).filter(x => x.document).map(x => +new Date(x.document.fields?.t?.timestampValue || 0)); cnAnd[y] = { z: Date.now(), t }; return t; };
   await Promise.all(Y.map(async y => { try {
-    const [a, b, c, d, l] = await Promise.all([say(y, 5), say(y, 10), say(y, 60), say(y, 1440), fs(':runQuery', { structuredQuery: { from: [{ collectionId: 'ysSira' }], where: kosul(10), orderBy: [{ field: { fieldPath: 't' }, direction: 'DESCENDING' }], limit: 100 } }, null, y)]);
-    n5 += a; n10 += b; n60 += c; n24 += d; L.push(...l.filter(x => x.document).map(x => siraOku(x.document))); ok++; } catch (e) { hata.push([y, e]); } }));
+    const [a, b, c, d, h, q, l] = await Promise.all([say(y, 5), say(y, 10), say(y, 60), say(y, 1440), say(y, 10080), andOku(y), fs(':runQuery', { structuredQuery: { from: [{ collectionId: 'ysSira' }], where: kosul(10), orderBy: [{ field: { fieldPath: 't' }, direction: 'DESCENDING' }], limit: 100 } }, null, y)]);
+    n5 += a; n10 += b; n60 += c; n24 += d; n7 += h; A.push(...q); L.push(...l.filter(x => x.document).map(x => siraOku(x.document))); ok++; } catch (e) { hata.push([y, e]); } }));
   cnSure = false; const m = $('#cnM'), g = hata.find(([y, e]) => y === 'yeni' && e.status === 401); m.classList.toggle('hidden', !hata.length);
   if (g) { m.innerHTML = '1.0.6 ve sonrasını saymak için bu tarayıcıda bir kez Google ile girmen gerekiyor. <button id="cnG" class="gold">Giriş yap</button>'; $('#cnG').onclick = async () => { try { await signInWithPopup(auth2Al(cfg.siraP, cfg.siraK), new GoogleAuthProvider()); canliYukle(); siraYukle(); } catch (h) { m.textContent = baglaHata(h); } }; }
   else if (hata.length) m.textContent = (hata[0][0] === 'yeni' ? '1.0.6 ve sonrası' : '1.0.5 ve öncesi') + ' sayılamadı: ' + (hata[0][1].status === 403 ? KURALYOK : hata[0][1].message);
@@ -204,7 +206,8 @@ async function canliYukle() {
   L.sort((a, b) => new Date(b.son) - new Date(a.son)); const an = L.filter(x => x.p === 'a').length;
   $('#cnN').textContent = n10.toLocaleString('tr-TR'); $('#cnA').textContent = 'oyuncu, son 10 dakikada' + (hata.length ? (hata[0][0] === 'yeni' ? ' (yalnız 1.0.5 ve öncesi)' : ' (yalnız 1.0.6 ve sonrası)') : '');
   $('#cnS').textContent = (L.length ? (L.length - an) + ' iPhone, ' + an + ' Android' + (n10 > L.length ? ' (son ' + L.length + ' kişide)' : '') + ' • ' : '') + 'saat ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  $('#cnK').innerHTML = [['Son 5 dakika', n5], ['Son 1 saat', n60], ['Son 24 saat', n24]].map(([a, n]) => `<div><b>${n.toLocaleString('tr-TR')}</b>${a}</div>`).join('');
+  const tr = n => n.toLocaleString('tr-TR'), andS = dk => A.filter(t => t > Date.now() - dk * 60000).length;
+  $('#cnK').innerHTML = [['Son 5 dakika', n5], ['Son 1 saat', n60, 60], ['Son 24 saat', n24, 1440], ['Son 7 gün', n7, 10080]].map(([a, n, dk]) => { const x = dk ? Math.min(n, andS(dk)) : 0; return `<div><b>${tr(n)}</b>${a}${dk ? `<small>${tr(n - x)} iPhone<br>${tr(x)} Android</small>` : ''}</div>`; }).join('');
   $('#cnL').innerHTML = L.map(x => `<div class="pk"><div><b>${kacis(x.n)}</b><small>${['Seviye ' + x.l, x.i + ' ilçe', x.p === 'a' ? 'Android' : 'iPhone'].map(kacis).join(' • ')}</small></div><small>${(d => d < 1 ? 'şimdi' : d + ' dk önce')(Math.max(0, Math.floor((Date.now() - new Date(x.son)) / 60000)))}</small></div>`).join('') || '<p class="not">Şu an kimse yok.</p>';
 }
 setInterval(canliYukle, 60000); document.addEventListener('visibilitychange', () => canliYukle());
@@ -365,7 +368,7 @@ $('#gB').oninput = e => { cfg.gBaslik = e.target.value.trim(); dirty(); };
 $('#gM').oninput = e => { cfg.gMetin = e.target.value.trim(); dirty(); };
 $('#gL').oninput = e => { cfg.gLink = e.target.value.trim(); dirty(); };
 $('#defBtn').onclick = () => { cfg = { ...DEF(), siraP: cfg.siraP, siraK: cfg.siraK }; render(); msg('Varsayılanlar yüklendi. Yayınlamak için kaydet.'); };
-if (location.hash === '#onizleme' && location.hostname === 'localhost') { render(); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); window.cfgTest = () => cfg; user = { getIdToken: async () => 'deneme' }; siraYukle(); canliYukle(); $('#cnY').onclick = canliYukle; return; }
+if (location.hash === '#onizleme' && location.hostname === 'localhost') { render(); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); window.cfgTest = () => cfg; user = { getIdToken: async () => 'deneme' }; siraYukle(); canliYukle(); $('#cnY').onclick = () => canliYukle(true); return; }
 // Firebase ayarı ana panel sayfasından okunur
 const t = await (await fetch('../index.html', { cache: 'no-store' })).text(), m = t.match(/const\s+CFG\s*=\s*\{([\s\S]*?)\}/), fb = {};
 if (m) for (const x of m[1].matchAll(/(\w+)\s*:\s*'([^']*)'/g)) fb[x[1]] = x[2];
@@ -385,7 +388,7 @@ onAuthStateChanged(auth, async u => {
   // Kasa paketleri 27 Aralık 2026'da 15 dk / 30 dk / 1 saatten 1 / 2 / 6 saate çıktı (kullanıcı). Eski değerler kayıtlıysa bir kez çevrilir, Kaydet'e basınca yayına girer.
   const kasaYeni = !cfg.kasaV && +cfg.dk1 === 15 && +cfg.dk2 === 30 && +cfg.dk3 === 60; if (kasaYeni) { cfg.dk1 = 60; cfg.dk2 = 120; cfg.dk3 = 360; } cfg.kasaV = 1;
   if (kasaYeni) msg('Kasa paketleri 1, 2 ve 6 saate çevrildi. Yayınlamak için kaydet.');
-  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); if (yeniVar()) kaynak = 'yeni'; siraYukle(); if (sekme === 'Satın almalar') satisYukle(); $('#cnY').onclick = canliYukle; canliYukle();
+  render(); $('#app').classList.remove('hidden'); $('#bar').classList.remove('hidden'); if (yeniVar()) kaynak = 'yeni'; siraYukle(); if (sekme === 'Satın almalar') satisYukle(); $('#cnY').onclick = () => canliYukle(true); canliYukle();
 });
 $('#saveBtn').onclick = async () => {
   try { const now = Date.now(); await setDoc(doc(db, ...DOC), { json: JSON.stringify(cfg), updatedAt: now, by: user.email }); $('#last').textContent = new Date(now).toLocaleString('tr-TR'); msg('Kaydedildi ve yayınlandı'); }
