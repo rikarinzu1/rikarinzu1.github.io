@@ -1,5 +1,14 @@
 [
  {
+  "s": 7,
+  "o": "40aa4b1baa4227d6680560de55ead813034d98d633aa66717f099d5bf209237a",
+  "yi": 77,
+  "ya": 1890,
+  "not": "Külçe fiyatı mağazadan doğru okunur",
+  "t": "2026-12-31T09:04:54.942Z",
+  "b": 2758862
+ },
+ {
   "s": 6,
   "o": "a4cbfa3a76e6c6bbda9bcb66000100b3e2b00c8be18e8ebe0a36d110c24ed261",
   "yi": 77,
@@ -25,14 +34,5 @@
   "not": "Fabrika satma: külçeyle kurulan da satılır, günde 2 satış",
   "t": "2026-12-28T22:12:27.437Z",
   "b": 2749647
- },
- {
-  "s": 3,
-  "o": "6d7fa44a34fa7e6a37c0df4cb3cfd70d30408162aed53d2b82c1c9d7e1bca168",
-  "yi": 77,
-  "ya": 1890,
-  "not": "Yarışı baştan başlat düğmesi + fabrika satma",
-  "t": "2026-12-28T21:31:11.361Z",
-  "b": 2748967
  }
 ]
