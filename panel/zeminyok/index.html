@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Zemin Yok · Kontrol Paneli</title>
+<style>
+:root{color-scheme:dark;--ink:#efe4c8;--soft:#b9ad92;--line:#ffffff1f;--kart:#1d1a14;--led:#ff9a4a;--kir:#8f2015}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}[hidden]{display:none!important}
+body{background:#0b0a08;color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--kir)}header h1{font-size:18px;flex:1}header small{font-size:13px}
+nav{position:sticky;top:0;z-index:3;background:#14120e;border-bottom:1px solid var(--line);display:flex;gap:6px;padding:9px 14px;overflow-x:auto}nav button{background:none;white-space:nowrap}nav button.on{background:var(--led);color:#14201f}
+main{max-width:820px;margin:0 auto;padding:18px 16px 60px}.card{background:var(--kart);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}.card h2{font-size:18px;color:var(--led);margin-bottom:4px}
+p,small{font-size:14px;color:var(--soft);line-height:1.45}small{display:block}.a{margin-top:14px}.a>b{display:block;font-size:15px;margin-bottom:5px}.s{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input,select,textarea{background:#0d0c09;color:var(--ink);border:1.5px solid #ffffff3a;border-radius:9px;padding:10px;font-size:16px}input[type=text],textarea{width:100%}textarea{min-height:80px;resize:vertical}input[type=number]{width:140px}input[type=range]{flex:1;min-width:160px;accent-color:var(--led)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--led)}label.o{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600}
+:focus-visible{outline:3px solid #ffe08a;outline-offset:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:#24402f;color:var(--ink);font-size:15px}button:disabled{opacity:.5}.g{background:var(--led);color:#14201f}.k{background:var(--kir)}.m{padding:8px 12px;font-size:14px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.r.giz{opacity:.55}
+#msg{position:sticky;bottom:12px;background:#14201f;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-weight:700}#msg.k_{border-color:#ff8d7c;color:#ffb3a7}#msg:empty{display:none}
+dialog{margin:auto;border:0;border-radius:16px;padding:22px;max-width:430px;width:calc(100% - 32px);color:var(--ink);background:var(--kart)}dialog::backdrop{background:#000a}dialog h3{color:var(--led);margin-bottom:8px}dialog .s{justify-content:flex-end;margin-top:18px}
+a{color:var(--led)}
+</style></head><body>
+<header><h1>Zemin Yok Paneli</h1><small id="who"></small><button id="out" class="m" hidden>Çıkış</button></header>
+<nav id="nav" hidden></nav>
+<main>
+<div class="card" id="login"><h2>Yönetici girişi</h2><p id="lm">Yalnızca destek@izeagames.com hesabıyla girilir.</p><br><button class="g" id="in">Google ile giriş yap</button></div>
+<div id="app" hidden>
+<section data-s="hediye"><div class="card"><h2>Hediye gönder</h2><p>Oyuncu bir kez alır. Oyunu açık değilse bir sonraki açılışta "Sana hediye var" penceresi çıkar.</p>
+ <div class="a"><b>Kime</b><select id="hW" aria-label="Kime"><option value="kod">Yalnız şu oyuncuya</option><option value="hep">Herkese</option></select></div>
+ <div class="a" id="hKA"><b>Oyuncu kodu</b><input type="text" id="hK" placeholder="MVJK-SR2D" autocomplete="off" autocapitalize="characters" aria-label="Oyuncu kodu"><small>Oyunda Ayarlar'da yazar. Birden çok kod için araya virgül koy.</small></div>
+ <div class="s a"><label>Elmas <input type="number" id="hV" min="0" max="5000" value="0"></label><label>Jeton <input type="number" id="hP" min="0" max="1000000" value="0"></label></div>
+ <div class="a"><b>Not</b><input type="text" id="hN" maxlength="160" placeholder="IZEA Games ekibinden." aria-label="Not"></div>
+ <div class="a"><b>Son alma günü</b><select id="hB" aria-label="Son alma günü"><option value="7">1 hafta</option><option value="1">1 gün</option><option value="3">3 gün</option><option value="30">1 ay</option><option value="0">Süresiz</option></select></div>
+ <div class="s"><button class="g" id="hG">Hediyeyi gönder</button></div></div>
+ <div class="card"><h2>Gönderilenler</h2><div id="hL"></div></div></section>
+<section data-s="duyuru"><div class="card"><h2>Duyuru</h2><p>Her oyuncu bir kez görür. Yeniden yayınlayınca herkes yeniden görür.</p>
+ <div class="a"><b>Başlık</b><input type="text" id="dB" maxlength="40" placeholder="Haberler" aria-label="Başlık"></div><div class="a"><b>Yazı</b><textarea id="dM" maxlength="400" aria-label="Yazı"></textarea></div>
+ <div class="a"><b>Ne kadar dursun</b><select id="dG" aria-label="Süre"><option value="3">3 gün</option><option value="1">1 gün</option><option value="7">1 hafta</option><option value="0">Süresiz</option></select></div>
+ <div class="s"><button class="g" id="dY">Duyuruyu yayınla</button><button id="dK">Duyuruyu kaldır</button></div><small id="dD" style="margin-top:8px"></small></div></section>
+<section data-s="ayar"><div class="card"><h2>Oyun ayarları</h2><p>Açık oyunlara en geç birkaç dakikada ulaşır, yeni başlayan gecede geçerli olur.</p><div id="aL"></div><div class="s a"><button class="g" id="aK">Kaydet ve yayınla</button><button id="aV">Normale döndür</button></div></div>
+ <div class="card"><h2>Reklam ve iade</h2><label class="o"><input type="checkbox" id="rT"> Deneme reklamı göster</label><small>Oyun mağazada yayına girip AdMob birimleri onaylanınca kapat. Açıkken gerçek reklam geliri olmaz.</small>
+ <label class="o"><input type="checkbox" id="iA"> İade edilen alımın verdiği geri alınsın</label>
+ <div class="a"><b>Kaç iadeden sonra satış kapansın</b><input type="number" id="iM" min="0" max="10" value="2" aria-label="İade sınırı"><small>0 = hiç kapanmaz.</small></div><div class="s"><button class="g" id="rK">Kaydet</button></div></div></section>
+<section data-s="surum"><div class="card"><h2>Zorunlu güncelleme</h2><p>Yapı numarası bundan küçük olan oyuncu, güncellemeden oynayamaz. Numara TestFlight'ta parantez içindeki sayıdır: 1.0.0 (2) için 2. Yalnız o yapı oyuncuların eline geçtikten sonra yükselt. 0 = kapalı.</p>
+ <div class="s a"><label>iPhone <input type="number" id="yI" min="0" max="100000" value="0"></label><label>Android <input type="number" id="yA" min="0" max="100000" value="0"></label></div>
+ <div class="a"><b>"Güncelle" düğmesi nereyi açsın</b><select id="yU" aria-label="Adres"><option value="">App Store</option><option value="itms-beta://">TestFlight</option></select></div><div class="s"><button class="g" id="yK">Kaydet</button></div></div>
+ <div class="card"><h2>Güncelleme paketi</h2><p>Küçük düzeltmeler derleme olmadan paketle gider. <a href="../guncelleme/">Güncelleme paneline git</a></p></div></section>
+<section data-s="sira"><div class="card"><h2>Bu haftaki sıralama</h2><p>Hile yapan ya da kötü ad kullanan oyuncuyu gizle: satırı silinir, bir daha yazılmaz.</p><div class="s"><button id="sY">Yenile</button></div><div id="sL"></div></div><div class="card"><h2>Gizlenenler</h2><div id="sG"></div></div></section>
+<section data-s="satis"><div class="card"><h2>Satın almalar</h2><p>Son 200 alım, iPhone ve Android. Android’de iade edilen alımın yanında İADE yazar.</p><div class="s"><button id="tY">Yenile</button></div><small id="tO" style="margin-top:8px"></small><div id="tL"></div></div></section>
+</div><div id="msg" role="status"></div></main>
+<dialog id="dlg"><h3 id="qB"></h3><p id="qM"></p><div class="s"><button id="qH">Vazgeç</button><button class="g" id="qE"></button></div></dialog>
+<script src="../fb.js"></script>
+<script>
+(async()=>{
+const F=window.FB,$=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e},fmt=n=>Number(n).toLocaleString('tr-TR'),gn=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const msg=(t,k)=>{$('msg').textContent=t;$('msg').className=k?'k_':''},IZIN='destek@izeagames.com',AYAR=[['zor','Zorluk','0 = normal. Artı değer yaratıkları hızlandırır ve kapıyı zorlaştırır, eksi değer kolaylaştırır.',-3,3,.25,0],['jeton','Jeton kazancı','Gece boyunca kazanılan jeton.',.5,3,.1,1],['kota','Kota','Zemine inmesi gereken kişi sayısı.',.7,1.15,.05,1],['hiz','Yürüme hızı','Koridordan gelen herkesin hızı.',.8,1.2,.05,1],['ara','Araya giren reklam','Kaç gecede bir çıksın. 0 = hiç çıkmasın.',0,20,1,3]];
+let db,cfg={},gizli=[];
+const sor=(b,m,e)=>new Promise(r=>{$('qB').textContent=b;$('qM').textContent=m;$('qE').textContent=e;const d=$('dlg');d.returnValue='';$('qH').onclick=()=>d.close('');$('qE').onclick=()=>d.close('evet');d.onclose=()=>r(d.returnValue==='evet');d.showModal()});
+// Oyuncu kodu: oyundaki hesabın aynısı (zeminyok/www/js/panel.js)
+function kodu(u){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<u.length;i++){const c=u.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);const H='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='',x=a>>>0,y=b>>>0;for(let i=0;i<4;i++){s+=H[x&31];x>>>=5}for(let i=0;i<4;i++){s+=H[y&31];y>>>=5}return s}
+const kodY=k=>k.slice(0,4)+'-'+k.slice(4),BEL=()=>F.doc(db,'config','oyun');
+async function oku(){const s=await F.getDoc(BEL());try{cfg=s.exists()?JSON.parse(s.data().json||'{}'):{}}catch{cfg={}}if(!Array.isArray(cfg.hediye))cfg.hediye=[];cfg.sayi??={};cfg.min??={}}
+// Kaydetmeden önce güncel hal yeniden okunur: başka sekmede yapılan değişiklik ezilmesin
+async function yaz(f,ok){msg('Kaydediliyor…');try{await oku();f(cfg);await F.setDoc(BEL(),{json:JSON.stringify(cfg),updatedAt:Date.now()});msg(ok);ciz();return true}catch(e){msg('Kaydedilemedi: '+(e.code||e.message),1);return false}}
+const SEK=[['hediye','Hediye'],['duyuru','Duyuru'],['ayar','Oyun ayarları'],['surum','Güncelleme'],['sira','Sıralama'],['satis','Satın almalar']];
+const ac=k=>{document.querySelectorAll('[data-s]').forEach(s=>s.hidden=s.dataset.s!==k);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));msg('');if(k==='sira')sira();if(k==='satis')satis()};
+SEK.forEach(([k,a])=>{const b=el('button',a);b.dataset.k=k;b.onclick=()=>ac(k);$('nav').append(b)});
+for(const [k,a,n,x,y,z,vr] of AYAR){const d=el('div','','a'),s=el('div','','s'),r=el('input'),o=el('b');r.type='range';r.min=x;r.max=y;r.step=z;r.id='a_'+k;r.setAttribute('aria-label',a);o.id='o_'+k;r.oninput=()=>o.textContent=fmt(+r.value);d.append(el('b',a),el('small',n));s.append(r,o);d.append(s);$('aL').append(d)}
+function ciz(){
+ for(const [k,,,,,,vr] of AYAR){$('a_'+k).value=cfg.sayi[k]??vr;$('o_'+k).textContent=fmt(cfg.sayi[k]??vr)}
+ $('rT').checked=cfg.reklam?.test!==0;$('iA').checked=cfg.iade?.ac!==0;$('iM').value=cfg.iade?.max??2;
+ $('yI').value=cfg.min.ios||0;$('yA').value=cfg.min.and||0;$('yU').value=cfg.min.url||'';
+ const d=cfg.duyuru;$('dD').textContent=d?'Yayında: "'+(d.b||'Haberler')+'"'+(d.bit?', '+gn(d.bit)+' tarihine kadar':', süresiz'):'Yayında duyuru yok.';
+ const L=$('hL');L.textContent='';if(!cfg.hediye.length)L.append(el('p','Henüz hediye gönderilmedi.'));
+ [...cfg.hediye].reverse().forEach(h=>{const r=el('div','','r'),s=el('div'),bt=h.bit&&h.bit<Date.now(),b=el('button',bt?'Listeden sil':'Durdur','m');s.append(el('b',[h.e?fmt(h.e)+' elmas':'',h.j?fmt(h.j)+' jeton':''].filter(Boolean).join(' + ')),el('small',(h.k?h.k.map(kodY).join(', '):'Herkese')+' · '+gn(h.t)+' · '+(bt?'süresi bitti':h.bit?gn(h.bit)+' tarihine kadar':'süresiz')));if(h.n)s.append(el('small',h.n));
+  b.onclick=async()=>{if(await sor(bt?'Listeden silinsin mi?':'Hediye durdurulsun mu?',bt?'Oyuncuların aldıkları değişmez.':'Henüz almayanlar artık alamaz. Alanlarınki geri alınmaz.',bt?'Sil':'Durdur'))yaz(c=>c.hediye=c.hediye.filter(q=>q.id!==h.id),'Hediye kaldırıldı.')};r.append(s,b);L.append(r)})}
+$('hW').onchange=()=>$('hKA').hidden=$('hW').value!=='kod';
+$('hG').onclick=async()=>{const v=Math.round(+$('hV').value)||0,p=Math.round(+$('hP').value)||0,tek=$('hW').value==='kod',k=[...new Set($('hK').value.toUpperCase().split(/[,;\s]+/).map(x=>x.replace(/-/g,'')).filter(Boolean))],g=+$('hB').value,n=$('hN').value.trim();
+ if(v<0||p<0||v>5000||p>1e6||!(v+p))return msg('Elmas (en çok 5.000) ya da jeton (en çok 1.000.000) yaz.',1);if(tek&&(!k.length||k.length>20||!k.every(x=>/^[A-HJ-NP-Z2-9]{8}$/.test(x))))return msg('Oyuncu kodu 8 harf ve rakamdır, örnek: MVJK-SR2D',1);
+ const ne=[v?fmt(v)+' elmas':'',p?fmt(p)+' jeton':''].filter(Boolean).join(' ve ');if(!await sor(tek?k.map(kodY).join(', ')+' için gönderilsin mi?':'HERKESE gönderilsin mi?',ne+' verilecek. Alınan hediye geri alınamaz.','Gönder'))return;
+ const t=Date.now();if(await yaz(c=>c.hediye=[...c.hediye,{id:'h'+t,...(tek?{k}:{}),e:v,j:p,n,t,bit:g?t+g*864e5:0}].slice(-60),'Gönderildi: '+ne)){$('hV').value=$('hP').value=0;$('hN').value=''}};
+$('dY').onclick=async()=>{const b=$('dB').value.trim(),m=$('dM').value.trim(),g=+$('dG').value,t=Date.now();if(!m)return msg('Duyuru yazısını yaz.',1);if(await sor('Duyuru yayınlansın mı?','Bütün oyuncular görecek.','Yayınla'))yaz(c=>c.duyuru={id:'d'+t,b,m,bit:g?t+g*864e5:0},'Duyuru yayında.')};
+$('dK').onclick=()=>yaz(c=>{delete c.duyuru},'Duyuru kaldırıldı.');
+$('aV').onclick=()=>{for(const [k,,,,,,vr] of AYAR){$('a_'+k).value=vr;$('o_'+k).textContent=fmt(vr)}msg('Kaydetmeyi unutma.')};
+$('aK').onclick=()=>{const v=AYAR.map(([k])=>[k,Math.round(+$('a_'+k).value*100)/100]);yaz(c=>{for(const [k,x] of v)c.sayi[k]=x},'Ayarlar yayında.')};
+$('rK').onclick=()=>{const t=$('rT').checked?1:0,a=$('iA').checked?1:0,m=Math.max(0,Math.min(10,Math.round(+$('iM').value)||0));yaz(c=>{c.reklam={test:t};c.iade={ac:a,max:m}},'Kaydedildi.')};
+$('yK').onclick=async()=>{const i=Math.round(+$('yI').value)||0,a=Math.round(+$('yA').value)||0,u=$('yU').value;if((i||a)&&!await sor('Zorunlu güncelleme açılsın mı?','iPhone '+(i||'kapalı')+', Android '+(a||'kapalı')+'. Bu yapıdan eski oyuncular güncellemeden oynayamaz.','Aç'))return;yaz(c=>c.min={ios:i,and:a,url:u},'Kaydedildi.')};
+const hafta=()=>Math.floor((Date.now()-334800000)/604800000);
+async function sira(){const L=$('sL'),G=$('sG');L.textContent='Yükleniyor…';try{const q=await F.getDocs(F.query(F.collection(db,'sira',String(hafta()),'u'),F.orderBy('k','desc'),F.limit(100))),g=await F.getDocs(F.collection(db,'gizli'));gizli=g.docs.map(d=>({id:d.id,...d.data()}));L.textContent='';let n=0;
+  if(q.empty)L.append(el('p','Bu hafta henüz kurtarılan yok.'));q.forEach(d=>{const x=d.data(),r=el('div','','r'),s=el('div'),b=el('button','Gizle','m k');s.append(el('b',++n+'. '+x.n),el('small',fmt(x.k)+' kişi · '+x.g+'. gece · '+(x.c==='a'?'Android':'iPhone')+' · kod '+kodY(kodu(d.id))));b.onclick=async()=>{if(!await sor(x.n+' gizlensin mi?','Bu haftaki satırı silinir, sıralamaya bir daha yazamaz. Oyununa dokunulmaz.','Gizle'))return;try{await F.setDoc(F.doc(db,'gizli',d.id),{n:x.n,t:Date.now()});await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,'lider',d.id));await sira();msg(x.n+' gizlendi.')}catch(e){msg('Olmadı: '+(e.code||e.message),1)}};r.append(s,b);L.append(r)});
+  G.textContent='';if(!gizli.length)G.append(el('p','Kimse gizli değil.'));gizli.forEach(x=>{const r=el('div','','r'),s=el('div'),b=el('button','Geri al','m');s.append(el('b',x.n||'Adsız'),el('small','kod '+kodY(kodu(x.id))));b.onclick=async()=>{try{await F.deleteDoc(F.doc(db,'gizli',x.id));await sira();msg('Geri alındı. Oyuncu bir sonraki gecesinde listeye döner.')}catch(e){msg('Olmadı: '+(e.code||e.message),1)}};r.append(s,b);G.append(r)})}catch(e){L.textContent='';msg('Sıralama okunamadı: '+(e.code||e.message),1)}}
+$('sY').onclick=sira;
+// Satın alma geçmişi: oyunun yazdığı satis belgeleri + Android iade listesi (Şantiye projesinde, herkese açık; içinde kişi bilgisi yok)
+const URUN={baslangic:'Başlangıç paketi',kart:'Gece kartı',reklamsiz:'Reklamları kaldır',kabinZirh:'Zırhlı kabin',kabinAltin:'Altın kabin',elmas80:'80 elmas',elmas450:'450 elmas',elmas1000:'1.000 elmas',elmas2400:'2.400 elmas',elmas6500:'6.500 elmas'};
+async function satis(){const L=$('tL');L.textContent='Yükleniyor…';try{const q=await F.getDocs(F.query(F.collection(db,'satis'),F.orderBy('t','desc'),F.limit(200)));let I={};try{const r=await fetch('https://firestore.googleapis.com/v1/projects/santiye-holding/databases/(default)/documents/config/zeminyok-iade',{cache:'no-store'});if(r.ok)I=JSON.parse((await r.json()).fields?.j?.stringValue||'{}')}catch{}
+  L.textContent='';let i=0;if(q.empty)L.append(el('p','Henüz satın alma yok.'));q.forEach(d=>{const x=d.data(),ia=!!I[d.id];i+=ia;const r=el('div','','r'+(ia?' giz':'')),s=el('div');s.append(el('b',(URUN[x.p]||x.p)+(x.f?' · '+x.f:'')+(ia?' · İADE':'')),el('small',(x.t?.toMillis?gn(x.t.toMillis()):'')+' · '+(x.c==='a'?'Android':'iPhone')+' · '+x.g+'. gece · kod '+kodY(kodu(x.u))+(x.o?' · '+x.o:'')));r.append(s);L.append(r)});$('tO').textContent=q.size?q.size+' alım'+(i?', '+i+' iade':''):''}catch(e){L.textContent='';msg('Satın almalar okunamadı: '+(e.code||e.message),1)}}
+$('tY').onclick=satis;
+let B;try{B=await(await fetch('/zeminyok/baglanti.json',{cache:'no-store'})).json()}catch{$('lm').textContent='Oyunun sunucusu henüz bağlanmadı.';return}
+const app=F.initializeApp({apiKey:B.anahtar,authDomain:B.proje+'.firebaseapp.com',projectId:B.proje},'zemin-panel'),auth=F.getAuth(app);db=F.getFirestore(app);
+$('in').onclick=()=>F.signInWithPopup(auth,new F.GoogleAuthProvider()).catch(e=>{$('lm').textContent=e.code==='auth/unauthorized-domain'?'Firebase bu siteyi henüz tanımıyor: Authentication → Settings → Authorized domains bölümüne izeagames.com ekle.':'Giriş yapılamadı: '+e.code});
+$('out').onclick=()=>F.signOut(auth);
+F.onAuthStateChanged(auth,async u=>{$('out').hidden=!u;$('who').textContent=u?u.email:'';$('login').hidden=!!u;$('app').hidden=$('nav').hidden=true;if(!u)return;if(u.email!==IZIN){$('lm').textContent='Bu hesabın yetkisi yok.';return F.signOut(auth)}try{await oku()}catch(e){$('login').hidden=false;$('lm').textContent='Ayarlar okunamadı: '+(e.code||e.message);return}ciz();$('app').hidden=$('nav').hidden=false;ac('hediye')});
+})();
+</script></body></html>
