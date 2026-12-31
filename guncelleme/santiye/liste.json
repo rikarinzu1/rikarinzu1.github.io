@@ -1,5 +1,14 @@
 [
  {
+  "s": 10,
+  "o": "1e73dcf8e50d7102212c404ed1c495ac5c618e16ced326473ebb7c141b571a58",
+  "yi": 77,
+  "ya": 1890,
+  "not": "Külçe fiyatı ödeme ekranıyla aynı (50 ve 1600)",
+  "t": "2026-12-31T10:19:25.383Z",
+  "b": 2760111
+ },
+ {
   "s": 9,
   "o": "f0001a49e90fc948927fdd9979dc5b387038165d2fe4fee95a58bc7d382f1749",
   "yi": 77,
@@ -25,14 +34,5 @@
   "not": "Külçe fiyatı mağazadan doğru okunur",
   "t": "2026-12-31T09:04:54.942Z",
   "b": 2758862
- },
- {
-  "s": 6,
-  "o": "a4cbfa3a76e6c6bbda9bcb66000100b3e2b00c8be18e8ebe0a36d110c24ed261",
-  "yi": 77,
-  "ya": 1890,
-  "not": "İade koruması: Google Play'den iade edilen külçe geri alınır, 2 iadeden sonra külçe satışı kapanır",
-  "t": "2026-12-30T11:22:18.191Z",
-  "b": 2758185
  }
 ]
