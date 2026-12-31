@@ -1,5 +1,14 @@
 [
  {
+  "s": 9,
+  "o": "f0001a49e90fc948927fdd9979dc5b387038165d2fe4fee95a58bc7d382f1749",
+  "yi": 77,
+  "ya": 1890,
+  "not": "Külçe mağazasında fiyatlar ödeme ekranındakiyle aynı",
+  "t": "2026-12-31T09:38:48.750Z",
+  "b": 2759782
+ },
+ {
   "s": 8,
   "o": "9edc3c3c494bdd1040b613bb6343bf90784ad526df1547a87438d720368ec63a",
   "yi": 77,
@@ -25,14 +34,5 @@
   "not": "İade koruması: Google Play'den iade edilen külçe geri alınır, 2 iadeden sonra külçe satışı kapanır",
   "t": "2026-12-30T11:22:18.191Z",
   "b": 2758185
- },
- {
-  "s": 5,
-  "o": "94d5d4f8b6eeb52fba7b3ad7ea87295e08d4ff525f2574a735239d747d313014",
-  "yi": 77,
-  "ya": 1890,
-  "not": "Donma düzeltmesi: arka planda çizim durur, 3B bina yeniden kurulmaz, zayıf telefonda animasyon kapalı başlar",
-  "t": "2026-12-30T10:50:39.686Z",
-  "b": 2753974
  }
 ]
