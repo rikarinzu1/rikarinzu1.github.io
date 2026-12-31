@@ -1,5 +1,14 @@
 [
  {
+  "s": 8,
+  "o": "9edc3c3c494bdd1040b613bb6343bf90784ad526df1547a87438d720368ec63a",
+  "yi": 77,
+  "ya": 1890,
+  "not": "Külçe fiyatı mağaza her açıldığında yenilenir",
+  "t": "2026-12-31T09:28:23.408Z",
+  "b": 2759387
+ },
+ {
   "s": 7,
   "o": "40aa4b1baa4227d6680560de55ead813034d98d633aa66717f099d5bf209237a",
   "yi": 77,
@@ -25,14 +34,5 @@
   "not": "Donma düzeltmesi: arka planda çizim durur, 3B bina yeniden kurulmaz, zayıf telefonda animasyon kapalı başlar",
   "t": "2026-12-30T10:50:39.686Z",
   "b": 2753974
- },
- {
-  "s": 4,
-  "o": "7016add1fb7e9fe731ffe7fc7734d70ea93f99a09befa94f6d8fe78921a58fab",
-  "yi": 77,
-  "ya": 1890,
-  "not": "Fabrika satma: külçeyle kurulan da satılır, günde 2 satış",
-  "t": "2026-12-28T22:12:27.437Z",
-  "b": 2749647
  }
 ]
