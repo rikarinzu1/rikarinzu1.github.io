@@ -104,7 +104,7 @@ const OYUN = [
   ['santiye', 'Şantiye Holding', async z => { const S = await Promise.allSettled([santiye(ANA, z), (async () => { androidAuth(); return santiye(CFG_A.projectId, z); })()]); if (S[0].status === 'rejected') throw S[0].reason; const e = S[1].reason; if (e) e.p = CFG_A.projectId; return Object.assign(DON.map((_, i) => [S[0].value[i], e ? null : S[1].value[i]]), { e }); }],
   ['cihan', 'Cihan Devleti', z => karma(ANA, 'u', 't', false, 'p', 'android', z, '/mg/cp')],
   ['yetkili', 'Yetkili Servis', yetkili],
-  ['petrol', 'Petrol Patronu', petrol]
+  ['petrol', 'Akaryakıt Patronu', petrol]
 ];
 const el = (t, x) => { const e = document.createElement(t); if (x != null) e.textContent = x; return e; };
 function ciz() {
