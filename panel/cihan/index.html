@@ -300,7 +300,7 @@ async function live() {
   try {
     const now = Date.now(), wk = now - 7 * 864e5, d0 = new Date(); d0.setHours(0, 0, 0, 0);
     const sn = await getDocs(query(collection(db, 'mg', 'cp', 'u'), where('t', '>', wk)));
-    const rows = sn.docs.map(x => x.data()).filter(x => typeof x.t === 'number');
+    const rows = sn.docs.map(x => x.data()).filter(x => typeof x.t === 'number' && !ileri(x.t));
     const cnt = (since, pf) => rows.filter(x => x.t > since && (!pf || x.p === pf)).length;
     const n2 = now - 120000;
     $('#lvNow').textContent = cnt(n2);
@@ -316,7 +316,9 @@ async function live() {
 let plRows = [], plOpen = {}, plBan = {};
 const ARMYN = { kara: '🪖 Kara', jand: '🛡️ Jandarma', deniz: '⚓ Deniz', hava: '🛩️ Hava', ozel: '🎯 Özel Kuvvetler', iha: '🛸 İHA/SİHA', denizalti: '🌊 Denizaltı' };
 function fmtN(n) { n = Math.round(+n || 0); const a = Math.abs(n); if (a < 1000) return '' + n; const u = ['', 'B', 'Mn', 'Mr', 'Tn', 'Kn', 'Kt', 'Sk', 'Sp', 'Ok']; let k = 0, v = a; while (v >= 1000 && k < u.length - 1) { v /= 1000; k++; } return (n < 0 ? '−' : '') + v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0).replace('.', ',') + ' ' + u[k]; }
-function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? '🟢 şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; }
+// Son görülmeyi telefonun saati yazar. Saati ileri olan telefon kapalıyken de "şimdi" görünmesin: ne zaman oynadığı bilinmez, sayaca girmez.
+const ileri = t => t > Date.now() + 120000;
+function ago(t) { if (ileri(t)) return '<span style="color:#ffb347" title="Telefonun saati ileri, son görülme bilinmiyor">⏰ saati yanlış</span>'; const m = Math.round((Date.now() - t) / 60000); return m < 2 ? '🟢 şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; }
 function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 async function loadPlayers() {
   if (!db || !user) return;
@@ -329,7 +331,7 @@ function renderPlayers() {
   const q = ($('#plQ').value || '').toLocaleLowerCase('tr'), so = $('#plSort').value, old = $('#plOld').checked;
   const gd = s => (s.ar || 0) + (s.or || 0) + (s.cb || 0) + (s.ins || 0) + (s.ln || 0) + (s.an || 0);
   let r = plRows.filter(x => (x.s || old) && (!q || ((x.s && (x.s.ld + ' ' + x.s.pt)) || '').toLocaleLowerCase('tr').includes(q)));
-  const key = x => so === 't' ? x.t : !x.s ? -Infinity : so === 'gd' ? gd(x.s) : +x.s[so] || 0; r.sort((a, b) => key(b) - key(a));
+  const key = x => so === 't' ? (ileri(x.t) ? 0 : x.t) : !x.s ? -Infinity : so === 'gd' ? gd(x.s) : +x.s[so] || 0; r.sort((a, b) => key(b) - key(a));
   const withS = plRows.filter(x => x.s).length; $('#plInfo').textContent = `${withS} oyuncu ekonomi bilgisi gönderiyor · ${plRows.length - withS} oyuncu eski sürümde · ${new Date().toLocaleTimeString('tr-TR')}`;
   const pf = p => p === 'ios' ? '🍎' : p === 'android' ? '🤖' : '🌐';
   let h = '<tr><th>Oyuncu</th><th>Son görülme</th><th>Hazine</th><th>Brüt gelir/ay</th><th>Gider/ay</th><th>Net/ay</th><th>Ordu gücü</th><th>Birlik</th><th>Nüfuz</th></tr>';

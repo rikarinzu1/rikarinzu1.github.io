@@ -80,8 +80,9 @@ async function anlar(p, kol, alan, kosul, ust, taze) {
 const say = (L, t) => L.filter(x => x > t).length, esik = () => DON.map(d => Date.now() - d[1] * 60000);
 // Cihazı satırda yazan oyunlar: Android sayılır, iPhone = toplam - Android
 async function karma(p, kol, alan, saatli, cAlan, cDeger, taze, ust) {
-  const E = esik(), [A, ...T] = await Promise.all([anlar(p, kol, alan, suz(cAlan, 'EQUAL', { stringValue: cDeger }), ust, taze), ...E.map(t => adet(p, kol, alan, t, saatli, ust))]);
-  return T.map((n, i) => { const a = Math.min(n, say(A, E[i])); return [n - a, a]; });
+  // Anı telefon yazıyorsa saati ileri olan telefon hep "şimdi" sayılırdı: 2 dakikadan ileri olan düşülür.
+  const E = esik(), G = Date.now() + 120000, [A, F, ...T] = await Promise.all([anlar(p, kol, alan, suz(cAlan, 'EQUAL', { stringValue: cDeger }), ust, taze), saatli ? 0 : adet(p, kol, alan, G, saatli, ust), ...E.map(t => adet(p, kol, alan, t, saatli, ust))]), AF = saatli ? 0 : say(A, G);
+  return T.map((n, i) => { n = Math.max(0, n - F); const a = Math.min(n, say(A, E[i]) - AF); return [n - a, a]; });
 }
 // Şantiye: her cihazın sunucusu ayrı. Sohbet botları (lg = 0,5) oyuncu değildir, düşülür.
 async function santiye(p, taze) {
