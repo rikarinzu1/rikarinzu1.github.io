@@ -1,0 +1,16 @@
+{
+ "oyun": "toplutasima",
+ "l": [
+  {
+   "surum": 4,
+   "yapi": 22,
+   "tarih": "2027-01-01",
+   "not": [
+    "Bütün oyun ayarları artık panelden değişiyor.",
+    "İmza seri sekmesi 3. seviyede kilitli vitrin olarak açılıyor.",
+    "Ayarlar sayfasına telefon kodu ve Güncellemeye bak düğmesi geldi."
+   ],
+   "kb": 990
+  }
+ ]
+}
