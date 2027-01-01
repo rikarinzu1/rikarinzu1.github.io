@@ -2,6 +2,17 @@
  "oyun": "toplutasima",
  "l": [
   {
+   "surum": 5,
+   "yapi": 22,
+   "tarih": "2027-01-01",
+   "not": [
+    "Uzmanlık artık yetenek ağacı: her dünyada üç dal ve bir taç, toplam 55 yetenek. Hepsi açılabiliyor.",
+    "Yeni etkiler: her 10. sefer iki kat, servis süresi, yıpranma, maaş, araç fiyatı, ihale ve daha fazlası.",
+    "Eskiden harcanan uzmanlık puanları geri verildi."
+   ],
+   "kb": 1005
+  },
+  {
    "surum": 4,
    "yapi": 22,
    "tarih": "2027-01-01",
