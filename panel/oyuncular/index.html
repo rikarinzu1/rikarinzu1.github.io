@@ -106,12 +106,18 @@ async function havalimani(taze) {
   hvC ??= await (await fetch('../../havalimaniofisi/baglanti.json', { cache: 'no-store' })).json(); authAl(hvC.proje, hvC.anahtar, 'havalimani-panel');
   return karma(hvC.proje, 'lider', 't', true, 'c', 'a', taze).catch(e => { e.p = hvC.proje; throw e; });
 }
+let atC = null;
+async function anadolu(taze) {
+  atC ??= await (await fetch('../../anadolutechnic/baglanti.json', { cache: 'no-store' })).json(); authAl(atC.proje, atC.anahtar, 'anadolu-panel');
+  return karma(atC.proje, 'lider', 't', true, 'c', 'a', taze).catch(e => { e.p = atC.proje; throw e; });
+}
 const OYUN = [
   ['santiye', 'Şantiye Holding', async z => { const S = await Promise.allSettled([santiye(ANA, z), (async () => { androidAuth(); return santiye(CFG_A.projectId, z); })()]); if (S[0].status === 'rejected') throw S[0].reason; const e = S[1].reason; if (e) e.p = CFG_A.projectId; return Object.assign(DON.map((_, i) => [S[0].value[i], e ? null : S[1].value[i]]), { e }); }],
   ['cihan', 'Cihan Devleti', z => karma(ANA, 'u', 't', false, 'p', 'android', z, '/mg/cp')],
   ['yetkili', 'Yetkili Servis', yetkili],
   ['petrol', 'Akaryakıt Patronu', petrol],
-  ['havalimani', 'Havalimanı Ofisi', havalimani]
+  ['havalimani', 'Havalimanı Ofisi', havalimani],
+  ['anadolu', 'Anadolu Technic', anadolu]
 ];
 const el = (t, x) => { const e = document.createElement(t); if (x != null) e.textContent = x; return e; };
 function ciz() {
