@@ -2,6 +2,21 @@
  "oyun": "toplutasima",
  "l": [
   {
+   "surum": 8,
+   "yapi": 22,
+   "tarih": "2027-01-02",
+   "not": [
+    "İşteki aracın hattı satılınca oyunun donması düzeldi",
+    "Mağaza: Kartlar sekmesi satışa bağlandı, geri yükleme, destek ve gizlilik düğmeleri eklendi",
+    "Boş hatta \"Araç ata\" düğmesi, garajda bütün düğmeler ekranda",
+    "Yapılamayacak görev gelmez, bozuk araç için kredi düğmesi",
+    "Yeni şirket kurunca buluttaki eski kaydın sorulmadan silinmesi düzeldi",
+    "Holding devri haftalık sefer sayını ve destek sürelerini korur",
+    "Yol kamerası düğmenin yerine gelmez"
+   ],
+   "kb": 1056
+  },
+  {
    "surum": 7,
    "yapi": 22,
    "tarih": "2027-01-02",
