@@ -1,5 +1,14 @@
 [
  {
+  "s": 6,
+  "o": "97366571544f6f074c5dd6621ddb05a7680662e830d07f5f4fadeb23f3f04d27",
+  "yi": 2,
+  "ya": 999999999,
+  "not": "Yapıyı hemen bitirmek en az 1 varil, uzun işlerde biraz daha pahalı",
+  "t": "2027-01-02T19:20:30.912Z",
+  "b": 540575
+ },
+ {
   "s": 5,
   "o": "e1fb429a95130bb1542c3cc430330c72895e38a1a982ceed9c7bc3e15f3101d4",
   "yi": 2,
@@ -25,14 +34,5 @@
   "not": "Ödemeye geçişteki takılma giderildi, Ayarlar sadeleşti",
   "t": "2027-01-02T13:15:47.532Z",
   "b": 398965
- },
- {
-  "s": 2,
-  "o": "32da7d285adf48c6613670423a721321930cc2b8dfe5f663ba1c780f813edc80",
-  "yi": 2,
-  "ya": 999999999,
-  "not": "Telefon daha az ısınır",
-  "t": "2027-01-02T12:30:39.297Z",
-  "b": 378158
  }
 ]
