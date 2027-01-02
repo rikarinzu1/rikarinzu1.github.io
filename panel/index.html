@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
       <button data-t="yaris">🏁 Yarış</button>
       <button data-t="kulce">🪙 Külçe</button>
       <button data-t="borsa">🏢 Borsa</button>
-      <button data-t="sikayet">⚠️ Şikayetler</button>
+      <button data-t="sikayet">⚠️ Şikayet ve hatalar</button>
       <button data-t="sohbet">💬 Canlı sohbet</button>
       <button data-t="dm">✉️ Özel mesaj <i id="dmBadge" style="font-style:normal"></i></button>
       <button data-t="asistan">🤖 Asistan <i id="asBadge" style="font-style:normal"></i></button>
@@ -149,7 +149,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
     </section>
 
     <section id="t-sikayet" class="hidden">
-      <div class="card"><h2>Şikayetler</h2><div class="mut">Oyuncuların bildirdiği firmalar. İnceleyip sil.</div><div id="repList" style="margin-top:10px">Yükleniyor…</div></div>
+      <div class="card"><h2>Şikayetler</h2><div class="mut">Oyuncuların bildirdiği firmalar ve oyun içinden gelen hata bildirimleri (🐞: satırdaki oyuncu bildirenin kendisidir). İnceleyip sil.</div><div id="repList" style="margin-top:10px">Yükleniyor…</div></div>
     </section>
 
     <section id="t-sohbet" class="hidden">
@@ -707,8 +707,8 @@ async function loadReports(){
     if (!s.size) return $('repList').innerHTML = '<div class="mut">Şikayet yok 🎉</div>';
     const rows = [];
     for (const d of s.docs){ const r = d.data(); let name = r.target; try { const p = await FB.getDoc(FB.doc(wdb(), 'players', r.target)); if (p.exists()) name = p.data().name + ' (' + p.data().code + ')'; } catch(e){}
-      rows.push('<tr><td>' + new Date(r.at).toLocaleString('tr-TR') + '</td><td>' + esc(name) + '</td><td><span class="pill">' + esc(r.reason) + '</span></td><td><button class="btn gh sm" onclick="delRep(\'' + d.id + '\')">Sil</button></td></tr>'); }
-    $('repList').innerHTML = '<table><tr><th>Tarih</th><th>Şikayet edilen</th><th>Sebep</th><th></th></tr>' + rows.join('') + '</table>';
+      rows.push('<tr><td>' + new Date(r.at).toLocaleString('tr-TR') + '</td><td>' + esc(name) + '</td><td><span class="pill">' + esc(r.reason) + '</span>' + (r.tur === 'hata' && r.bilgi ? '<div class="mut">' + esc(r.bilgi) + '</div>' : '') + '</td><td><button class="btn gh sm" onclick="delRep(\'' + d.id + '\')">Sil</button></td></tr>'); }
+    $('repList').innerHTML = '<table><tr><th>Tarih</th><th>Oyuncu</th><th>Sebep</th><th></th></tr>' + rows.join('') + '</table>';
   } catch(e){ $('repList').textContent = 'Okunamadı: ' + (e.code||e.message); }
 }
 async function delRep(id){ try { await FB.deleteDoc(FB.doc(wdb(), 'reports', id)); loadReports(); } catch(e){ toast('Silinemedi'); } }

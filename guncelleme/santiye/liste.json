@@ -1,5 +1,14 @@
 [
  {
+  "s": 11,
+  "o": "ef072c971335bd2e1dc152c3f737077a0c1924f85bb12bdf70d008d55f94cd1a",
+  "yi": 77,
+  "ya": 1890,
+  "not": "Takılan bina arızası düzeldi, oyun içinden hata bildir",
+  "t": "2027-01-02T14:35:14.580Z",
+  "b": 2765344
+ },
+ {
   "s": 10,
   "o": "1e73dcf8e50d7102212c404ed1c495ac5c618e16ced326473ebb7c141b571a58",
   "yi": 77,
@@ -25,14 +34,5 @@
   "not": "Külçe fiyatı mağaza her açıldığında yenilenir",
   "t": "2026-12-31T09:28:23.408Z",
   "b": 2759387
- },
- {
-  "s": 7,
-  "o": "40aa4b1baa4227d6680560de55ead813034d98d633aa66717f099d5bf209237a",
-  "yi": 77,
-  "ya": 1890,
-  "not": "Külçe fiyatı mağazadan doğru okunur",
-  "t": "2026-12-31T09:04:54.942Z",
-  "b": 2758862
  }
 ]
