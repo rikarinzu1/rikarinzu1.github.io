@@ -2,6 +2,17 @@
  "oyun": "toplutasima",
  "l": [
   {
+   "surum": 7,
+   "yapi": 22,
+   "tarih": "2027-01-02",
+   "not": [
+    "Mağaza oyunun başından beri açık.",
+    "Başlangıç Paketi Mağaza'nın en üstünde. 2. seviyeye gelen oyuncuya bir kez teklif edilir.",
+    "Günün fırsatları yalnız açık bölümlerin ürünlerini gösterir."
+   ],
+   "kb": 1049
+  },
+  {
    "surum": 6,
    "yapi": 22,
    "tarih": "2027-01-02",
