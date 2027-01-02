@@ -2,6 +2,16 @@
  "oyun": "toplutasima",
  "l": [
   {
+   "surum": 9,
+   "yapi": 22,
+   "tarih": "2027-01-02",
+   "not": [
+    "Apple ile giriş: daha önce bağladığın hesaba yeniden girerken çıkan hata düzeldi",
+    "Giriş olmazsa ekranda sebebi yazar"
+   ],
+   "kb": 1062
+  },
+  {
    "surum": 8,
    "yapi": 22,
    "tarih": "2027-01-02",
