@@ -2,6 +2,19 @@
  "oyun": "toplutasima",
  "l": [
   {
+   "surum": 6,
+   "yapi": 22,
+   "tarih": "2027-01-02",
+   "not": [
+    "Kurumsal renk artık bütün ekranların rengini değiştirir. Altı renk, altı ayrı tema.",
+    "Şirket seviyesinin ne kadar dolduğu üst soldaki barda görünür.",
+    "Yeni oyuncuya adım adım eğitici geldi. Ayarlar'dan yeniden açılabilir.",
+    "Yol kamerası Ayarlar'dan açılıp kapanır, oyuncuya birkaç sefer sonra anlatılır.",
+    "Araç döner dönmez Hasılatı topla düğmesine basınca para hemen alınır."
+   ],
+   "kb": 1044
+  },
+  {
    "surum": 5,
    "yapi": 22,
    "tarih": "2027-01-01",
