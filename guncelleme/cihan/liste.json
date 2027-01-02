@@ -1,5 +1,14 @@
 [
  {
+  "s": 8,
+  "o": "7c0a31cee2c5e255d6e2eab49986da0b8fa000eca831c4e2b3cb87e9ebe4f306",
+  "yi": 84,
+  "ya": 29,
+  "not": "Açılış hikâyesinde müzik yok, oyun Türkiye'den açılır, Ayarlar'a gizlilik politikası geldi",
+  "t": "2027-01-02T18:43:44.444Z",
+  "b": 3914908
+ },
+ {
   "s": 7,
   "o": "f5ebee767987cb279394f57ffc0f3f6a3a497e74985765e14ef3a0f45a9686c8",
   "yi": 84,
@@ -25,14 +34,5 @@
   "not": "Mağazaya kıyafet, makam odası, devletin hayvanı, harita teması ve unvanlar geldi",
   "t": "2026-12-31T10:09:40.048Z",
   "b": 3912266
- },
- {
-  "s": 4,
-  "o": "f3f32ec7c2f0b5bec3ce170a017918bc8f9ce4f1f88d211c14b07c95a27552c0",
-  "yi": 999999999,
-  "ya": 29,
-  "not": "Madalya satın alımı Google'a doğrulatılır; panelden geri alınan madalya oyuncunun telefonundan da silinir",
-  "t": "2026-12-31T08:44:57.597Z",
-  "b": 3072174
  }
 ]
