@@ -111,13 +111,33 @@ async function anadolu(taze) {
   atC ??= await (await fetch('../../anadolutechnic/baglanti.json', { cache: 'no-store' })).json(); authAl(atC.proje, atC.anahtar, 'anadolu-panel');
   return karma(atC.proje, 'lider', 't', true, 'c', 'a', taze).catch(e => { e.p = atC.proje; throw e; });
 }
+// Haftalık sıralamaya yazan oyunlar (sira/{hafta}/u): son iki hafta ve varsa tüm zamanlar listesi kişi kişi birleştirilir, kimse iki kez sayılmaz.
+// İlk okumadan sonra yalnız yeni yazılan satırlar istenir; "Yenile" hepsini baştan okur.
+const hafta = {};
+async function haftalik(p, ek, taze) {
+  const h = Math.floor((Date.now() - 334800000) / 604800000), H = !taze && hafta[p] || { son: Date.now() - 7 * 864e5, K: new Map() };
+  const R = await Promise.all([['u', '/sira/' + h], ['u', '/sira/' + (h - 1)], ...ek.map(k => [k, ''])].map(([kol, ust]) => sor(p, 'runQuery', { structuredQuery: { from: [{ collectionId: kol }], select: { fields: [{ fieldPath: 't' }, { fieldPath: 'c' }] }, where: suz('t', 'GREATER_THAN', zaman(H.son, true)), limit: 10000 } }, ust)));
+  for (const x of R.flat()) if (x.document) { const f = x.document.fields, k = x.document.name.split('/').pop(), t = +new Date(f.t.timestampValue); if (!(H.K.get(k)?.t >= t)) H.K.set(k, { t, a: f.c?.stringValue === 'a' ? 1 : 0 }); H.son = Math.max(H.son, t); }
+  hafta[p] = H; const L = [...H.K.values()]; return esik().map(e => [0, 1].map(c => L.filter(x => x.a === c && x.t > e).length));
+}
+async function toplu(taze) {
+  const p = 'toplu-tasima-be627'; authAl(p, 'AIzaSyAmiNB03cjsfWzugg0mHvi6S-egCayqV3s', 'toplu-panel');
+  return haftalik(p, [], taze).catch(e => { e.p = p; throw e; });
+}
+let zmC = null;
+async function zemin(taze) {
+  zmC ??= await (await fetch('../../zeminyok/baglanti.json', { cache: 'no-store' })).json(); authAl(zmC.proje, zmC.anahtar, 'zemin-panel');
+  return haftalik(zmC.proje, ['lider'], taze).catch(e => { e.p = zmC.proje; throw e; });
+}
 const OYUN = [
   ['santiye', 'Şantiye Holding', async z => { const S = await Promise.allSettled([santiye(ANA, z), (async () => { androidAuth(); return santiye(CFG_A.projectId, z); })()]); if (S[0].status === 'rejected') throw S[0].reason; const e = S[1].reason; if (e) e.p = CFG_A.projectId; return Object.assign(DON.map((_, i) => [S[0].value[i], e ? null : S[1].value[i]]), { e }); }],
   ['cihan', 'Cihan Devleti', z => karma(ANA, 'u', 't', false, 'p', 'android', z, '/mg/cp')],
   ['yetkili', 'Yetkili Servis', yetkili],
   ['petrol', 'Akaryakıt Patronu', petrol],
   ['havalimani', 'Havalimanı Ofisi', havalimani],
-  ['anadolu', 'Anadolu Technic', anadolu]
+  ['anadolu', 'Anadolu Technic', anadolu],
+  ['toplu', 'Toplu Taşıma', toplu],
+  ['zemin', 'Zemin Yok', zemin]
 ];
 const el = (t, x) => { const e = document.createElement(t); if (x != null) e.textContent = x; return e; };
 function ciz() {
