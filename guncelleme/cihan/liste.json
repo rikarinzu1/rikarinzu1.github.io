@@ -1,5 +1,14 @@
 [
  {
+  "s": 7,
+  "o": "f5ebee767987cb279394f57ffc0f3f6a3a497e74985765e14ef3a0f45a9686c8",
+  "yi": 84,
+  "ya": 29,
+  "not": "Kazanılan ülke artık kaybolmaz; cephe 100 olunca savaş biter",
+  "t": "2027-01-02T10:01:23.484Z",
+  "b": 3913985
+ },
+ {
   "s": 6,
   "o": "00adb94558a74916d9fec55ac51dd922224fb0cb341c19d1d97db5df4bb0c15b",
   "yi": 84,
@@ -25,14 +34,5 @@
   "not": "Madalya satın alımı Google'a doğrulatılır; panelden geri alınan madalya oyuncunun telefonundan da silinir",
   "t": "2026-12-31T08:44:57.597Z",
   "b": 3072174
- },
- {
-  "s": 3,
-  "o": "092ccac8afcc14efd34c4984da6a1cbe89b5c14f1421641faf6a2eb1fd110e90",
-  "yi": 999999999,
-  "ya": 29,
-  "not": "Dünya haritasını döndürünce arkada ve kutupta çıkan yırtık düzeltildi",
-  "t": "2026-12-30T23:59:11.437Z",
-  "b": 3066895
  }
 ]
