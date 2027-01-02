@@ -86,6 +86,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20p
 <div class="card"><h2>Oto galeri</h2><p>5. semtten sonra açılan galeri. Galeri olan oyun sürümünde geçerli.</p><div id="gal"></div></div>
 <div class="card"><h2>Yeni araba ekle</h2><p>Oyundaki bir 3D modelden yeni adlı, yeni fiyatlı araba yapar. Yepyeni bir 3D model eklemek buradan olmaz; modeli Meshy'den indirip Claude'a vermen gerekir, o paketleyince “Araba paketleri”nde görünür.</p>
 <label class="al"><span>Model</span><select id="yaBaz"></select></label><label class="al"><span>Araba adı</span><input type="text" id="yaAd" maxlength="24"></label><label class="al"><span>Model yılı</span><input type="number" id="yaYil" placeholder="2020"></label><label class="al"><span>Tür</span><select id="yaTur"></select></label><label class="al"><span>Hangi semtten itibaren gelsin</span><select id="yaBolge"></select></label><label class="al"><span>Kademe (0-6, büyüdükçe değerli)</span><input type="number" id="yaKad" placeholder="1"></label><label class="al"><span>Galeri fiyatı, milyon ₺ (boş: oyun hesaplar)</span><input type="number" id="yaFiy"></label><label class="al"><span>Galeride açıldığı seviye (boş: hemen)</span><input type="number" id="yaSev"></label><label class="al"><span>Yalnız VIP getirsin</span><input type="checkbox" id="yaVip" style="width:22px;height:22px"></label><button type="button" class="gold" id="yaEkle">Arabayı ekle</button><p id="yaMsg"></p><div id="yaL"></div></div>
+<div class="card"><h2>Günlük giriş</h2><p>Oyuncu her gün bir hediye alır, yedinci günden sonra baştan başlar. Kaçırılan gün diziyi bozmaz. Süreler yalnız oyun açıkken işler. Kalıcı hızı ya da Zeki Usta'sı olan oyuncuya o günün yerine başka bir hızlandırma verilir. <b>Günlük giriş güncellemesini (içerik 3) alan oyunlarda çalışır.</b></p><div class="it"><div><b>Günlük giriş açık</b><small>Kapatınca hiç kimseye çıkmaz.</small></div><label class="sw"><input type="checkbox" id="ggAc" aria-label="Günlük giriş açık"><i></i></label></div><div id="ggL"></div><p><button type="button" id="ggSif">Hazır listeye döndür</button></p></div>
 <div class="card"><h2>Etkinlikler</h2><p>Tarih aralığında seçtiğin ayarlar kendiliğinden geçer, bitince eski hâline döner. Saat sunucudan alınır.</p><button type="button" class="gold" id="etEkle">Yeni etkinlik</button><div id="etL"></div></div>
 <div class="card"><h2>Oyun verileri</h2><p>Araba adları, renkler, semtler, hedefler, fiyat tabloları, ofisler, galeri… Sarı çerçeve: değiştirilmiş.</p><label class="al"><span>Tablo</span><select id="vSec"></select></label><label class="al"><span>Ara</span><input type="text" id="vAra"></label><p><span id="vSay"></span> <button type="button" id="vSil">Bu tabloyu varsayılana döndür</button></p><div id="vL"></div></div>
 <div class="card"><h2>Yazılar</h2><p>Ekranda gördüğün yazıyı birebir yaz (listeden de seçebilirsin), yerine ne yazsın onu ver. İçinde sayı ya da isim olan uzun cümlelerde yalnız sabit yazı birebir eşleşirse değişir.</p><label class="al"><span>Ekrandaki yazı</span><input type="text" id="yzE" list="yzD"><datalist id="yzD"></datalist></label><label class="al"><span>Yeni yazı</span><input type="text" id="yzY"></label><button type="button" class="gold" id="yzEkle">Değiştir</button><p id="yzMsg"></p><div id="yzL"></div></div>
@@ -146,7 +147,9 @@ const ARIZA = [['Motor', 'm', { 0: 'Tekleme', 1: 'Kapakta yağ kaçağı', 2: 'K
  ['İç mekân', 'k', ['Koltukta yırtık ve leke', 'Sarkmış tavan', 'Soyulmuş direksiyon', 'Çatlak torpido', 'Kırık konsol', 'Ölü gösterge paneli', 'Koltuk çökmüş (yalnız paket arabaları)', 'Polen filtresi tıkalı (yeni sürüm)', 'Kontakta anahtar kırıldı (yeni sürüm)']],
  ['Elektrik', 'e', ['Akü değişimi', 'Kutup oksidi', 'Paslı şase kablosu', 'Kaçak akım (alarm kablosu)', 'Cam kalkmıyor (yalnız paket arabaları)', 'Fren lambası yanmıyor (yeni sürüm)', 'Park sensörü ötüyor (yeni sürüm)']],
  ['Lastik', 'l', { 1: 'Lastiğe çivi batmış (yalnız paket arabaları)' }]];
-const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GAL, ...SIR, ...YED, ...NET, ...GUN].map(q => [q[0], q[3]])), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], etkinlik: [], veri: {}, yazi: {}, mekan: {}, yeniAraba: [], yeniNo: 149, duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '', siraP: '', siraK: '' });
+// Günlük giriş: [tür, dakika], günde en çok iki hediye. Oyundaki varsayılan (ayar.js GUNGIR0) ile aynı olmalı.
+const GGT = [['hz', 'Personel 2x hız'], ['x2', '2x kazanç'], ['dp', '2x tecrübe (DP)'], ['ai', 'Zeki Usta']], GG0 = () => [[['hz', 30]], [['dp', 30]], [['hz', 45]], [['x2', 30]], [['ai', 30]], [['dp', 45]], [['hz', 60], ['x2', 60]]];
+const DEF = () => ({ ...Object.fromEntries([...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GAL, ...SIR, ...YED, ...NET, ...GUN].map(q => [q[0], q[3]])), gunGirAc: 1, gunGir: GG0(), gizli: [], arizaKapali: [], arizaSik: {}, arabaKapali: [], paket: [], etkinlik: [], veri: {}, yazi: {}, mekan: {}, yeniAraba: [], yeniNo: 149, duyuru: DY0(), kampanya: '', gBaslik: '', gMetin: '', gLink: '', siraP: '', siraK: '' });
 let cfg = DEF(), db, user;
 // ---------- oyuncu sıralaması ve gizleme (Firestore REST; satırın ilk yazılma zamanı yalnız burada gelir) ----------
 // Sıralamanın iki yeri var: 1.0.6'dan itibaren oyunun kendi Firebase projesi (cfg.siraP/siraK), daha eski sürümlerde santiye-holding.
@@ -403,7 +406,7 @@ $('#saveBtn').onclick = async () => {
   catch (e) { msg('Kaydedilemedi: ' + (e.code || e.message)); }
 };
 // ---------- sekmeler ----------
-const SEKME = [['Arabalar', ['Araba paketleri', 'Arabalar', 'Yeni araba ekle', 'Kendi arabası']], ['Etkinlik', ['Etkinlikler']], ['Ekonomi', ['Gelir, fiyatlar ve hız', 'Bahşiş', 'Tecrübe ve sen yokken', 'Kafeterya', 'Özel atölye']], ['Galeri', ['Oto galeri']], ['Mekanlar', ['Mekanlar']], ['Oyun verileri', ['Oyun verileri']], ['Yazılar', ['Yazılar']], ['Arızalar', ['Arızalar']], ['Mağaza', ['Reklam ayarları', 'Mağaza ayarları']], ['Satın almalar', ['Satın almalar']], ['Duyuru', ['Duyuru ekranı', 'Güncelleme duyurusu']], ['Oyuncular', ['Oyuncu sıralaması', 'Oyuncunun yedeğini bul', 'Otomatik yedek', 'Sıralama: Çok yakında', 'İnternet zorunluluğu']]];
+const SEKME = [['Arabalar', ['Araba paketleri', 'Arabalar', 'Yeni araba ekle', 'Kendi arabası']], ['Günlük giriş', ['Günlük giriş']], ['Etkinlik', ['Etkinlikler']], ['Ekonomi', ['Gelir, fiyatlar ve hız', 'Bahşiş', 'Tecrübe ve sen yokken', 'Kafeterya', 'Özel atölye']], ['Galeri', ['Oto galeri']], ['Mekanlar', ['Mekanlar']], ['Oyun verileri', ['Oyun verileri']], ['Yazılar', ['Yazılar']], ['Arızalar', ['Arızalar']], ['Mağaza', ['Reklam ayarları', 'Mağaza ayarları']], ['Satın almalar', ['Satın almalar']], ['Duyuru', ['Duyuru ekranı', 'Güncelleme duyurusu']], ['Oyuncular', ['Oyuncu sıralaması', 'Oyuncunun yedeğini bul', 'Otomatik yedek', 'Sıralama: Çok yakında', 'İnternet zorunluluğu']]];
 let sekme = localStorage.getItem('ys.sekme') || 'Arabalar';
 function sekmeCiz() {
   if (!SEKME.some(s => s[0] === sekme)) sekme = 'Arabalar';
@@ -457,6 +460,16 @@ function yaziCiz() {
   const L = Object.entries(cfg.yazi);
   $('#yzL').innerHTML = L.map(([k, v], i) => `<div class="pk"><div><small>${kacis(k)}</small><b>${kacis(v)}</b></div><button data-yz="${i}">Geri al</button></div>`).join('') || '<p class="not">Henüz değiştirilen yazı yok.</p>';
   document.querySelectorAll('[data-yz]').forEach(e => e.onclick = () => { delete cfg.yazi[L[+e.dataset.yz][0]]; yaziCiz(); dirty(); });
+}
+// ---------- günlük giriş ----------
+function gunlukCiz() {
+  const D = GG0(); if (!Array.isArray(cfg.gunGir)) cfg.gunGir = D;
+  cfg.gunGir = D.map((d, i) => { const g = (Array.isArray(cfg.gunGir[i]) ? cfg.gunGir[i] : []).filter(q => Array.isArray(q) && GGT.some(t => t[0] === q[0]) && +q[1] >= 1).slice(0, 2).map(q => [q[0], Math.min(240, Math.round(+q[1]))]); return g.length ? g : d; });
+  $('#ggAc').checked = cfg.gunGirAc !== 0; const S = 'font:inherit;background:#0a1119;color:#fff;border:1px solid #ffffff3a;border-radius:9px;padding:9px';
+  const kutu = (i, j) => { const q = cfg.gunGir[i][j]; return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-gt="${i}|${j}" aria-label="${i + 1}. gün ${j + 1}. hediye" style="${S}">${j ? '<option value="">İkinci hediye yok</option>' : ''}${GGT.map(t => `<option value="${t[0]}"${q && q[0] === t[0] ? ' selected' : ''}>${t[1]}</option>`).join('')}</select>${q ? `<label class="num"><input type="number" data-gd="${i}|${j}" min="1" max="240" step="5" value="${q[1]}" aria-label="${i + 1}. gün ${j + 1}. hediye süresi">dakika</label>` : ''}</div>`; };
+  $('#ggL').innerHTML = cfg.gunGir.map((g, i) => `<div class="it" style="align-items:flex-start"><div><b>${i + 1}. gün</b></div><div style="display:grid;gap:8px">${kutu(i, 0)}${kutu(i, 1)}</div></div>`).join('');
+  $('#ggL').querySelectorAll('[data-gt]').forEach(x => x.onchange = () => { const [i, j] = x.dataset.gt.split('|').map(Number), g = cfg.gunGir[i]; if (!x.value) g.splice(j, 1); else g[j] = [x.value, g[j] ? g[j][1] : 30]; dirty(); gunlukCiz(); });
+  $('#ggL').querySelectorAll('[data-gd]').forEach(x => x.onchange = () => { const [i, j] = x.dataset.gd.split('|').map(Number); cfg.gunGir[i][j][1] = Math.min(240, Math.max(1, Math.round(+x.value || 30))); x.value = cfg.gunGir[i][j][1]; dirty(); });
 }
 // ---------- etkinlikler ----------
 const AYARLAR = () => [...REK, ...MAG, ...KAF, ...GEL, ...BAH, ...XP, ...ATL, ...OTO, ...GAL].filter(q => q.length > 4);
@@ -522,12 +535,14 @@ function ekCiz() {
   for (const k of ['veri', 'yazi', 'mekan']) if (!cfg[k] || typeof cfg[k] !== 'object' || Array.isArray(cfg[k])) cfg[k] = {};
   for (const k of ['etkinlik', 'yeniAraba']) if (!Array.isArray(cfg[k])) cfg[k] = [];
   cfg.etkinlik.forEach(e => e.ayar = e.ayar || {});
-  veriCiz(); yaziCiz(); etkinlikCiz(); yeniCiz(); mekanCiz(); sekmeCiz();
+  veriCiz(); yaziCiz(); gunlukCiz(); etkinlikCiz(); yeniCiz(); mekanCiz(); sekmeCiz();
 }
 $('#vSec').onchange = e => { vSec = e.target.value; veriCiz(); };
 $('#vAra').oninput = e => { vAra = e.target.value; $('#vL').innerHTML = tabloHTML(vSec, vAra); veriBagla($('#vL')); };
 $('#vSil').onclick = () => { for (const k in cfg.veri) if (k.startsWith(vSec + '|')) delete cfg.veri[k]; veriCiz(); dirty(); };
 $('#yzEkle').onclick = () => { const k = $('#yzE').value.replace(/\s+/g, ' ').trim(), v = $('#yzY').value.replace(/[<>&"]/g, '').trim(); if (!k || !v) { $('#yzMsg').textContent = 'İki kutuyu da doldur.'; return; } cfg.yazi[k] = v; $('#yzE').value = $('#yzY').value = ''; $('#yzMsg').textContent = 'Eklendi.'; yaziCiz(); dirty(); };
+$('#ggAc').onchange = () => { cfg.gunGirAc = $('#ggAc').checked ? 1 : 0; dirty(); };
+$('#ggSif').onclick = () => { cfg.gunGir = GG0(); gunlukCiz(); dirty(); };
 $('#etEkle').onclick = () => { const now = Date.now(); cfg.etkinlik.push({ id: 'e' + now, ad: 'Hafta sonu etkinliği', metin: '', bas: now, bit: now + 2 * 864e5, acik: 0, ayar: {} }); etkinlikCiz(); dirty(); };
 $('#yaEkle').onclick = yeniEkle;
 yukleVeri();
