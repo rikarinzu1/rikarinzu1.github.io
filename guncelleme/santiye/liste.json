@@ -1,5 +1,14 @@
 [
  {
+  "s": 12,
+  "o": "79aa67b087f001970e9436819afffe8e7b4ae86816835664d476d649b550e78c",
+  "yi": 77,
+  "ya": 1890,
+  "not": "Android hız alımı Google'a onaylanıyor; iPhone'da yarım kalan külçe alımı tamamlanıyor",
+  "t": "2027-01-02T19:19:28.285Z",
+  "b": 2774016
+ },
+ {
   "s": 11,
   "o": "ef072c971335bd2e1dc152c3f737077a0c1924f85bb12bdf70d008d55f94cd1a",
   "yi": 77,
@@ -25,14 +34,5 @@
   "not": "Külçe mağazasında fiyatlar ödeme ekranındakiyle aynı",
   "t": "2026-12-31T09:38:48.750Z",
   "b": 2759782
- },
- {
-  "s": 8,
-  "o": "9edc3c3c494bdd1040b613bb6343bf90784ad526df1547a87438d720368ec63a",
-  "yi": 77,
-  "ya": 1890,
-  "not": "Külçe fiyatı mağaza her açıldığında yenilenir",
-  "t": "2026-12-31T09:28:23.408Z",
-  "b": 2759387
  }
 ]
